@@ -4,9 +4,11 @@
 
 **当前结果：** 已构建 HAP 并安装运行于 HarmonyOS API 24 模拟器；本地与 HTTPS 页面通信、页面切换重新注入、mock 模型网络链路已验收，10 项自动检查通过。真实大模型和 OpenHarmony 设备尚未验证。
 
-公开仓库：[wuwubxw/P25-AgentShell](https://github.com/wuwubxw/P25-AgentShell)。安装包见仓库 Releases；它是 unsigned 开发验收包，不是正式签名发布版。
+公开仓库：[wuwubxw/P25-AgentShell](https://github.com/wuwubxw/P25-AgentShell)。[下载 v0.1.1 安装包](https://github.com/wuwubxw/P25-AgentShell/releases/tag/v0.1.1)；它是 unsigned 开发验收包，不是正式签名发布版。
 
-<img src="docs/images/02-module-and-page.jpeg" alt="模拟器中网页发消息与模块调用均成功" width="330" />
+v0.1.1 已移除界面底部的调试日志与 JSON 回包，连接和测试结果使用普通中文提示。
+
+<img src="docs/images/06-clean-interface.jpeg" alt="不显示调试日志和 JSON 的新版界面" width="330" />
 
 ## 先看哪里
 
@@ -33,10 +35,10 @@ Hvigor 不接受中文工程路径，所以源码保留本目录，构建脚本�
 
 ## App 里的验收按钮
 
-1. 启动后显示“网页已经打开”的本地页，等待“BRIDGE_READY”。
-2. 点 App 的“通信测试”，应显示 `PING_OK`。
-3. 点网页的“网页 → App”，网页显示 `OK`，App 显示 `PAGE_EVENT`。
-4. 点 App 的“模块测试”，显示 `MODULE_OK` 和 echo 测试结果。这是 A 的演示模块，不是 B/D 实现。
+1. 启动后显示“欢迎使用网页助手”的本地页，等待“网页已连接”。
+2. 点 App 的“通信测试”，应显示“连接正常”。
+3. 点网页的“发送测试消息”，网页显示“助手已收到你的消息”，App 显示“消息已收到”。
+4. 点 App 的“模块测试”，显示“测试完成，网页已回应”。这是 A 的演示模块，不是 B/D 实现；JSON 结果不展示在界面上。
 5. 输入 `https://example.com` 点“打开”，再次等待连接，再点“通信测试”。
 6. 返回“本地页”，检查脚本重新注入。无网络时本地页仍可测试通信。
 

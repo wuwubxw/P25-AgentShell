@@ -1,13 +1,13 @@
-✔ real bootstrap: ping round trip and page-initiated telemetry (7.2429ms)
-✔ B/D module dispatch handles async JSON result and rejects duplicate id (4.752ms)
-✔ bad envelopes, stale session, huge input and missing module fail explicitly (1.8831ms)
-✔ module throw/undefined/huge output and unknown operation never report success (2.3187ms)
-✔ pagehide prevents stale asynchronous callbacks, reinstall uses new session (2.0047ms)
-✔ native + JS actual transport: readiness, async module, rejected message, navigation cancellation (168.74ms)
-✔ native timeout clears pending request; invalid wire cannot resolve it (80.513ms)
-✔ relay real loopback HTTP: mock explicitly labelled, invalid input and browser access rejected (128.0383ms)
-✔ relay live adapter contract with stub upstream: credentials stay upstream, no redirect, errors redacted (25.8462ms)
-✔ actual native ModelGateway logic + real loopback relay; resource destroyed on success and HTTP failure (41.605ms)
+✔ real bootstrap: ping round trip and page-initiated telemetry (8.8902ms)
+✔ B/D module dispatch handles async JSON result and rejects duplicate id (6.1274ms)
+✔ bad envelopes, stale session, huge input and missing module fail explicitly (2.6968ms)
+✔ module throw/undefined/huge output and unknown operation never report success (2.4262ms)
+✔ pagehide prevents stale asynchronous callbacks, reinstall uses new session (1.9137ms)
+✔ native + JS actual transport: readiness, async module, rejected message, navigation cancellation (166.1586ms)
+✔ native timeout clears pending request; invalid wire cannot resolve it (79.4801ms)
+✔ relay real loopback HTTP: mock explicitly labelled, invalid input and browser access rejected (131.552ms)
+✔ relay live adapter contract with stub upstream: credentials stay upstream, no redirect, errors redacted (22.2993ms)
+✔ actual native ModelGateway logic + real loopback relay; resource destroyed on success and HTTP failure (40.0777ms)
 ℹ tests 10
 ℹ suites 0
 ℹ pass 10
@@ -15,4 +15,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 895.7402
+ℹ duration_ms 945.0539

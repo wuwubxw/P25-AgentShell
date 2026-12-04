@@ -8,8 +8,7 @@ import { ModelGateway } from '../platform/ModelGateway';
 @Component
 struct Index {
   @State private address: string = 'https://example.com';
-  @State private status: string = '正在打开本地验收页';
-  @State private logText: string = 'A 平台验收：网页、脚本、双向通信、模型网络接口';
+  @State private status: string = '正在打开页面…';
   @State private ready: boolean = false;
   @State private showModel: boolean = false;
   @State private endpoint: string = 'http://127.0.0.1:8787/ask';
@@ -18,8 +17,12 @@ struct Index {
   @State private busy: boolean = false;
   private controller: webview.WebviewController = new webview.WebviewController();
   private platform: BrowserPlatform = new BrowserPlatform(this.controller, (message: string) => {
-    this.status = message;
-    this.logText = `${message}\n${this.logText}`.slice(0, 1500);
+    // Transport details belong to the implementation, not the user interface.
+    if (message.startsWith('BRIDGE_READY')) {
+      this.status = '网页已连接';
+    } else if (message.startsWith('PAGE_EVENT')) {
+      this.status = '消息已收到';
+    }
   });
   private bridge: NativeBridge = new NativeBridge((raw: string) => this.platform.receive(raw));
   private model: ModelGateway = new ModelGateway();
@@ -42,7 +45,7 @@ struct Index {
       }
     } catch (_) {
       if (generation === this.generation) {
-        this.status = '通信初始化失败，请重新打开页面';
+        this.status = '连接失败，请重新打开页面';
       }
     }
   }
@@ -57,26 +60,25 @@ struct Index {
       this.ready = false;
       this.controller.loadUrl(url);
     } catch (_) {
-      this.status = '网页控制器尚未就绪';
+      this.status = '页面还未准备好，请稍后重试';
     }
   }
 
   private async ping(): Promise<void> {
     try {
-      const reply = await this.platform.ping();
-      this.logText = `PING 返回：${reply}\n${this.logText}`.slice(0, 1500);
-      this.status = 'PING_OK：App → 网页 → App 往返成功';
+      await this.platform.ping();
+      this.status = '连接正常';
     } catch (_) {
-      this.status = 'PING 失败或页面已跳转';
+      this.status = '连接暂时中断，请重试';
     }
   }
 
   private async echo(): Promise<void> {
     try {
-      const result = await this.platform.callModule('demo', 'echo', '{"text":"hello from App"}');
-      this.status = `MODULE_OK：${result}`;
+      await this.platform.callModule('demo', 'echo', '{"text":"hello from App"}');
+      this.status = '测试完成，网页已回应';
     } catch (_) {
-      this.status = '模块调用失败：请先打开本地验收页';
+      this.status = '请先打开本地页，再试一次';
     }
   }
 
@@ -86,7 +88,7 @@ struct Index {
       const reply = await this.model.ask(this.endpoint.trim(), this.prompt);
       this.modelResult = `[${reply.mode === 'mock' ? '模拟响应，非真实模型' : '真实模型接口'}] ${reply.text}`;
     } catch (_) {
-      this.modelResult = '请求失败：请检查中转服务、hdc 端口转发和地址；未自动重试';
+      this.modelResult = '暂时无法获得回答，请检查连接后重试';
     } finally {
       this.busy = false;
     }
@@ -146,7 +148,7 @@ struct Index {
           this.generation++;
           this.ready = false;
           this.platform.reset();
-          this.status = '网页加载中，通信暂不可用';
+          this.status = '正在加载网页…';
         })
         .onPageEnd(() => this.installBridge())
         .onLoadIntercept((event) => {
@@ -163,9 +165,6 @@ struct Index {
           }
         })
         .layoutWeight(1).width('100%')
-      Scroll() {
-        Text(this.logText).fontSize(11).fontColor('#475569').width('100%')
-      }.height(50).width('100%')
     }.padding(12).width('100%').height('100%').backgroundColor('#F4F7FC')
   }
 }

@@ -33,7 +33,7 @@ A 的作用是搭好“房子”：鸿蒙 App 能装、里面能打开网页，�
 
 ## 建议最先一起跑的链路
 
-1. 按 README 构建并运行 App，确认本地页 `PING_OK`、`PAGE_EVENT`、`MODULE_OK`。
+1. 按 README 构建并运行 App，确认本地页显示“连接正常”“消息已收到”“测试完成，网页已回应”。v0.1.1 起不再把内部事件名、日志和 JSON 回包展示给用户；通信协议仍为原来的 v1。
 2. B 交一份真实观察数据；把模块文件放 `entry/src/main/resources/rawfile/modules/`。
 3. 在 `Index.installBridge` 中先安装 bootstrap，再从 resourceManager 读取 B/D 的团队可信脚本并 `runJavaScript`；每次跳页都要重注入。不要注入远程返回的代码。
 4. C 在原生侧调用 `platform.callModule('observer','snapshot','{}')`，生成双方确认的步骤；D 经原生安全判断后接收执行请求。

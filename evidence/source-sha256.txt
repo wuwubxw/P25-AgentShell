@@ -1,5 +1,5 @@
 2b9c8c69fe8491da5eb31b4ea76abd2d774e26fec6188af52e19a27cff936389  entry/src/main/ets/entryability/EntryAbility.ets
-36ee065a6c448d9a989709bf30878f9fa721b74a806d341b59e9d12c4a419356  entry/src/main/ets/pages/Index.ets
+8692cb6cb9e73b1e42b6310bc642d64bcfeb77fdd759c443b5bbd6938d10e5c0  entry/src/main/ets/pages/Index.ets
 3e1d676893342f31dec2db31274828d3401c9c2bedb8583e99f27bc4e332424c  entry/src/main/ets/platform/NativeBridge.ets
 97e152135ab5d7228dd6106617d51eb53ac3d109e10538c7c424b849d452320e  entry/src/main/ets/platform/BrowserPlatform.ets
 913d576672b1e993e0b125a8add189b610fe3c5e193631937a6e958592464efd  entry/src/main/resources/rawfile/platform/bootstrap.js
