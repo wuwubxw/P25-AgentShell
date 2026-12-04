@@ -53,7 +53,7 @@ node .\tools\model-relay.mjs
 & 'D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe' rport tcp:8787 tcp:8787
 ```
 
-App 点“模型接口”，默认地址 `http://127.0.0.1:8787/ask`，点“发送测试问题”。应明确标注“模拟响应，非真实模型”。用完 Ctrl+C 关闭中转；用 `hdc fport ls` 查看任务，再用 `hdc fport rm "tcp:8787 tcp:8787"` 移除这条转发（hdc 用 fport 管理正向和反向任务）。
+App 点“模型接口”，默认地址 `http://127.0.0.1:8787/ask`，点“发送测试问题”。应明确标注“模拟响应，非真实模型”。用完 Ctrl+C 关闭中转；用 `hdc fport ls` 查看任务，再用 `hdc fport rm tcp:8787 tcp:8787` 移除这条转发（hdc 用 fport 管理正向和反向任务；端口参数不加整体引号）。参见 [官方 hdc 用法](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/hdc/)。
 
 真实模型模式需操作者在当前 PowerShell **自行设置** `MODEL_BASE_URL`（如供应商的 `https://…/v1`）、`MODEL_API_KEY`、`MODEL_NAME`，再运行 `node .\tools\model-relay.mjs --live`。别把真实密钥写入源码、截图、交接文档或 Git。App 地址仍为同一个回环地址。没有有效凭证时不能验证真实模型，不要把 mock 当 live。
 
