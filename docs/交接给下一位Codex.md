@@ -8,6 +8,8 @@ A 的作用是搭好“房子”：鸿蒙 App 能装、里面能打开网页，�
 
 ## 已有内容
 
+接手前先看 [需求说明书](需求说明书.md) 与 [设计说明书](设计说明书.md)，课程四个仓库的用途和当前证据边界见 [参考框架分析](参考框架分析.md)。这些文档完整描述 A 的范围，不表示全项目 Agent 或底层运行调用链已经完成。
+
 | 内容 | 入口 |
 |---|---|
 | App 页面、地址栏、Web 组件 | `entry/src/main/ets/pages/Index.ets` |
@@ -49,8 +51,9 @@ A 的作用是搭好“房子”：鸿蒙 App 能装、里面能打开网页，�
 ## 可以直接发给下一位 Codex 的任务
 
 ```text
-你接手 P25 浏览器端侧 Agent 项目。先读 README.md、docs/交接给下一位Codex.md、
-docs/PROTOCOL.md、docs/验证记录.md、docs/源码锚点.md，然后检查当前源码。
+你接手 P25 浏览器端侧 Agent 项目。先读 README.md、docs/需求说明书.md、docs/设计说明书.md、
+docs/参考框架分析.md、docs/交接给下一位Codex.md、docs/PROTOCOL.md、docs/验证记录.md、
+docs/源码锚点.md，然后检查当前源码。
 
 A 平台已经提供 ArkUI Web 外壳、打包脚本注入、JSON 双向通信、超时与跳页取消、
 原生 ModelGateway 和本机 mock/live 中转。demo.echo 只用于通信验收。
