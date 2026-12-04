@@ -1,0 +1,47 @@
+[
+  {
+    "case": "home",
+    "result": "pass",
+    "observed": "网页已连接"
+  },
+  {
+    "case": "typed-page-to-app",
+    "result": "pass",
+    "observed": "网页说：你好，正在验收新版界面"
+  },
+  {
+    "case": "app-delivery-confirmed",
+    "result": "pass",
+    "observed": "网页已收到回复，双向通信完成。"
+  },
+  {
+    "case": "reply-visible-in-web",
+    "result": "pass",
+    "observed": "收到，新的界面连接正常。"
+  },
+  {
+    "case": "reset-demo",
+    "result": "pass",
+    "observed": "网页已连接"
+  },
+  {
+    "case": "platform-health",
+    "result": "pass",
+    "observed": "网页连接、页面组件、原生扩展均正常。"
+  },
+  {
+    "case": "platform-cancel",
+    "result": "pass",
+    "observed": "取消正常，等待中的平台请求已结束。"
+  },
+  {
+    "case": "frame-isolation",
+    "result": "pass",
+    "observed": "子页面隔离检查通过。"
+  },
+  {
+    "case": "settings",
+    "result": "pass",
+    "observed": "模型请求由 App 发送"
+  }
+]

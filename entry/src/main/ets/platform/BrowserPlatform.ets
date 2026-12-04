@@ -5,6 +5,7 @@ import { CALL_TIMEOUT_MS, MAX_WIRE_LENGTH, ModuleCall, PendingCall, WireMessage,
 export class BrowserPlatform {
   private controller: webview.WebviewController;
   private log: (message: string) => void;
+  private onDemoMessage: (text: string) => void;
   private session: string = '';
   private serial: number = 0;
   private ready: boolean = false;
@@ -13,9 +14,11 @@ export class BrowserPlatform {
   private installing: Promise<void> | undefined = undefined;
   private installingSession: string = '';
 
-  constructor(controller: webview.WebviewController, log: (message: string) => void) {
+  constructor(controller: webview.WebviewController, log: (message: string) => void,
+    onDemoMessage: (text: string) => void = (_text: string) => {}) {
     this.controller = controller;
     this.log = log;
+    this.onDemoMessage = onDemoMessage;
   }
 
   // Invalidate at native navigation entry AND at engine navigation events.
@@ -193,6 +196,11 @@ export class BrowserPlatform {
           this.metrics.failed++;
           call.reject(new Error(msg.error.slice(0, 120)));
         }
+        return 'OK';
+      }
+      if (msg.type === 'page.demo') {
+        if (!msg.payload.trim() || msg.payload.length > 160) { return 'REJECTED_MESSAGE'; }
+        this.onDemoMessage(msg.payload);
         return 'OK';
       }
       if (msg.type === 'page.event' && msg.payload === 'DEMO_PAGE_HELLO') {

@@ -31,6 +31,11 @@ struct Index {
   @State private observerRegistered: boolean = false;
   @State private executorRegistered: boolean = false;
   @State private localTests: boolean = false;
+  @State private demoIncoming: string = '';
+  @State private demoReply: string = '收到啦，网页和 App 已经连通。';
+  @State private demoNotice: string = '在这里回复，消息会真正回到上方网页。';
+  @State private demoSending: boolean = false;
+  @State private demoDelivered: boolean = false;
   @State private metrics: PlatformMetrics = new PlatformMetrics();
   private controller: webview.WebviewController = new webview.WebviewController();
   private generation: number = 0;
@@ -42,6 +47,12 @@ struct Index {
     if (message === 'BRIDGE_READY') { this.status = '网页已连接'; }
     if (message === 'PAGE_EVENT') { this.status = '消息已收到'; }
     this.metrics = this.platform.snapshotMetrics();
+  }, (text: string) => {
+    if (this.trustedPage !== 'resource://rawfile/demo.html') { return; }
+    this.demoIncoming = text;
+    this.demoDelivered = false;
+    this.demoNotice = '在这里回复，消息会真正回到上方网页。';
+    this.status = '收到网页消息';
   });
   private bridge: NativeBridge = new NativeBridge((raw: string) => this.platform.receive(raw), () => {
     try {
@@ -54,6 +65,9 @@ struct Index {
     this.generation++;
     this.ready = false;
     this.trustedPage = '';
+    this.demoIncoming = '';
+    this.demoDelivered = false;
+    this.demoSending = false;
     this.platform.reset();
     this.metrics = this.platform.snapshotMetrics();
   }
@@ -220,6 +234,24 @@ struct Index {
     } finally { if (generation === this.modelGeneration) { this.busy = false; } }
   }
 
+  private async replyToDemo(): Promise<void> {
+    const generation = this.generation;
+    if (!this.ready || this.trustedPage !== 'resource://rawfile/demo.html' || !this.demoReply.trim()) { return; }
+    this.demoSending = true;
+    try {
+      const result = JSON.parse(await this.platform.callModule('demo', 'reply', JSON.stringify({ text: this.demoReply }))) as DemoReply;
+      if (generation !== this.generation) { return; }
+      if (!result.delivered) { throw new Error('DEMO_NOT_DELIVERED'); }
+      this.demoDelivered = true;
+      this.demoNotice = '网页已收到回复，双向通信完成。';
+      this.status = '消息已送回网页';
+    } catch (_) {
+      if (generation === this.generation) { this.demoNotice = '回复未送达，请检查连接后重试。'; }
+    } finally {
+      if (generation === this.generation) { this.demoSending = false; this.metrics = this.platform.snapshotMetrics(); }
+    }
+  }
+
   onPageHide(): void { this.platform.cancelAll(); this.cancelModel(); }
 
   aboutToDisappear(): void {
@@ -232,38 +264,69 @@ struct Index {
   @Builder
   sectionTitle(title: string, subtitle: string) {
     Column({ space: 6 }) {
-      Text(title).fontSize(23).fontWeight(FontWeight.Bold).fontColor('#0F172A').width('100%')
-      Text(subtitle).fontSize(13).fontColor('#64748B').width('100%')
-    }.width('100%').margin({ bottom: 18 })
+      Text(title).fontSize(26).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%')
+      Text(subtitle).fontSize(13).fontColor('#71808B').lineHeight(20).width('100%')
+    }.width('100%').margin({ bottom: 4 })
+  }
+
+  @Builder
+  metric(value: string, label: string) {
+    Column({ space: 5 }) {
+      Text(value).fontSize(25).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%')
+      Text(label).fontSize(12).fontColor('#71808B').width('100%')
+    }.padding(16).backgroundColor('#F4F7FA').borderRadius(14).layoutWeight(1)
+  }
+
+  @Builder
+  moduleRow(mark: string, title: string, detail: string, installed: boolean) {
+    Row({ space: 12 }) {
+      Text(mark).fontSize(13).fontWeight(FontWeight.Bold).fontColor(installed ? '#087F72' : '#71808B')
+        .width(34).height(34).textAlign(TextAlign.Center).borderRadius(10)
+        .backgroundColor(installed ? '#E1F4ED' : '#F0F3F7')
+      Column({ space: 3 }) {
+        Text(title).fontSize(14).fontWeight(FontWeight.Medium).fontColor('#243D47').width('100%')
+        Text(detail).fontSize(11).fontColor('#71808B').width('100%')
+      }.layoutWeight(1)
+      Text(installed ? '已接入' : '待接入').fontSize(11).fontColor(installed ? '#087F72' : '#88939D')
+    }.width('100%').padding({ top: 8, bottom: 8 })
   }
 
   build() {
     Column() {
-      Row() {
-        Text('网页助手').fontSize(22).fontWeight(FontWeight.Bold).fontColor('#0F172A')
-        Blank()
-        Text(this.ready ? '已连接' : this.loading ? '连接中' : '未连接').fontSize(12)
-          .fontColor(this.ready ? '#047857' : '#64748B').backgroundColor(this.ready ? '#D1FAE5' : '#E2E8F0')
-          .padding({ left: 10, right: 10, top: 5, bottom: 5 }).borderRadius(16)
-      }.width('100%').padding(16)
-      Row({ space: 8 }) {
-        TextInput({ text: this.address, placeholder: '输入网站地址' }).height(40)
-          .onChange((value: string) => this.address = value).layoutWeight(1).backgroundColor('#EEF2F6')
-        Button('前往').fontSize(14).height(38).enabled(this.attached).onClick(() => this.openPage())
-      }.padding({ left: 16, right: 16, bottom: 10 }).visibility(this.tab === 0 ? Visibility.Visible : Visibility.None)
+      Row({ space: 10 }) {
+        Text('↗').fontSize(25).fontWeight(FontWeight.Bold).fontColor(Color.White)
+          .width(38).height(38).textAlign(TextAlign.Center).backgroundColor('#087F72').borderRadius(13)
+        Column({ space: 3 }) {
+          Text('网页助手').fontSize(19).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%')
+          Text('浏览与连接，都在这里').fontSize(10).fontColor('#71808B').width('100%')
+        }.layoutWeight(1)
+        Text(this.ready ? '已连接' : this.loading ? '连接中' : '未连接').fontSize(11)
+          .fontColor(this.ready ? '#087F72' : '#71808B').backgroundColor(this.ready ? '#E1F4ED' : '#E9EDF2')
+          .padding({ left: 10, right: 10, top: 7, bottom: 7 }).borderRadius(20)
+      }.width('100%').padding({ top: 15, bottom: 15, left: 5, right: 5 })
       if (this.tab === 0) {
-        Row({ space: 12 }) {
-          Button('后退', { type: ButtonType.Normal }).backgroundColor('#EEF2F6').fontColor('#334155')
-            .fontSize(12).height(30).borderRadius(7).enabled(this.attached && this.canBack).onClick(() => this.back())
-          Button('首页', { type: ButtonType.Normal }).backgroundColor('#EEF2F6').fontColor('#334155')
-            .fontSize(12).height(30).borderRadius(7).enabled(this.attached).onClick(() => this.home())
-          Button(this.loading ? '停止' : '刷新', { type: ButtonType.Normal }).backgroundColor('#EEF2F6')
-            .fontColor('#334155').fontSize(12).height(30).borderRadius(7).enabled(this.attached)
+        Row({ space: 8 }) {
+          TextInput({ text: this.address, placeholder: '输入网站地址' }).height(43).fontSize(13)
+            .onChange((value: string) => this.address = value).layoutWeight(1).backgroundColor(Color.White).borderRadius(13)
+            .onSubmit(() => this.openPage())
+          Button('前往', { type: ButtonType.Normal }).fontSize(13).height(43).borderRadius(13)
+            .backgroundColor('#087F72').enabled(this.attached).onClick(() => this.openPage())
+        }.width('100%')
+        Row({ space: 6 }) {
+          Button('后退', { type: ButtonType.Normal }).backgroundColor(Color.Transparent).fontColor('#526670')
+            .fontSize(12).height(32).enabled(this.attached && this.canBack).onClick(() => this.back())
+          Button('首页', { type: ButtonType.Normal }).backgroundColor(Color.Transparent).fontColor('#526670')
+            .fontSize(12).height(32).enabled(this.attached).onClick(() => this.home())
+          Button(this.loading ? '停止' : '刷新', { type: ButtonType.Normal }).backgroundColor(Color.Transparent)
+            .fontColor('#526670').fontSize(12).height(32).enabled(this.attached)
             .onClick(() => { if (this.loading) { this.stop(); } else { this.reload(); } })
           Blank()
-        }.width('100%').padding({ left: 16, right: 16, bottom: 8 })
-        Text(this.status).fontSize(12).fontColor('#64748B').width('100%').padding({ left: 16, bottom: 8 })
-        if (this.loading) { Progress({ value: this.progress, total: 100, type: ProgressType.Linear }).width('100%') }
+          Text(this.status).fontSize(10).fontColor('#71808B').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1).textAlign(TextAlign.End)
+        }.width('100%').padding({ top: 4, bottom: 4 })
+        if (this.loading) {
+          Progress({ value: this.progress, total: 100, type: ProgressType.Linear }).color('#087F72').width('100%')
+        }
       }
       Stack() {
         Web({ src: $rawfile('demo.html'), controller: this.controller })
@@ -302,86 +365,139 @@ struct Index {
             Button('返回首页').onClick(() => this.home())
           }.width('100%').height('100%').justifyContent(FlexAlign.Center).backgroundColor('#F8FAFC')
         }
-      }.layoutWeight(1).width('100%').visibility(this.tab === 0 ? Visibility.Visible : Visibility.None)
+      }.layoutWeight(1).width('100%').borderRadius(20).clip(true).visibility(this.tab === 0 ? Visibility.Visible : Visibility.None)
+      if (this.tab === 0 && this.demoIncoming.length > 0) {
+        Column({ space: 8 }) {
+          Row() {
+            Text('APP 收件箱').fontSize(10).fontWeight(FontWeight.Bold).fontColor('#087F72').letterSpacing(1)
+            Blank()
+            Button(this.demoDelivered ? '继续体验' : '重新开始', { type: ButtonType.Normal }).fontSize(11).height(25)
+              .backgroundColor(Color.Transparent).fontColor('#71808B').onClick(() => { if (this.demoDelivered) { this.demoIncoming = ''; } else { this.home(); } })
+          }.width('100%')
+          Text(`网页说：${this.demoIncoming}`).fontSize(14).fontColor('#142B36').width('100%').maxLines(2)
+          if (!this.demoDelivered) {
+            Row({ space: 8 }) {
+              TextInput({ text: this.demoReply, placeholder: '输入给网页的回复' }).maxLength(160).fontSize(12)
+                .height(39).layoutWeight(1).backgroundColor('#F1F6F5')
+                .onChange((value: string) => this.demoReply = value)
+              Button(this.demoSending ? '发送中' : '回复网页', { type: ButtonType.Normal }).fontSize(12)
+                .height(39).borderRadius(11).backgroundColor('#087F72')
+                .enabled(this.ready && !this.demoSending && this.demoReply.trim().length > 0)
+                .onClick(() => this.replyToDemo())
+            }.width('100%')
+          }
+          Text(this.demoNotice).fontSize(11).fontColor('#71808B').width('100%')
+        }.padding(14).margin({ top: 8 }).width('100%').backgroundColor(Color.White).borderRadius(18)
+      }
       if (this.tab === 1) {
         Scroll() {
-          Column({ space: 14 }) {
-            this.sectionTitle('平台连接', '供团队接入与验收的平台状态')
-            Column({ space: 10 }) {
-              Text(this.ready ? '网页与应用连接正常' : '请先打开并连接网页').fontWeight(FontWeight.Medium).width('100%')
-              Text(this.pluginSummary).fontColor('#64748B').fontSize(13).width('100%')
-              Row({ space: 12 }) {
-                Button('运行检查').fontSize(13).enabled(this.ready && !this.checking).onClick(() => this.checkConnection())
-                Button('检查取消').fontSize(13).enabled(this.ready && !this.checking).onClick(() => this.checkCancellation())
+          Column({ space: 16 }) {
+            this.sectionTitle('连接工作台', '先看连接，再检查组件。一眼了解当前状态。')
+            Column({ space: 13 }) {
+              Text('PLATFORM STATUS').fontSize(10).letterSpacing(2).fontColor('#98C8C0').width('100%')
+              Text(this.ready ? '网页与应用连接正常' : '等待网页连接').fontSize(21).fontWeight(FontWeight.Bold)
+                .fontColor(Color.White).width('100%')
+              Text(this.pluginSummary).fontColor('#B4D3D0').fontSize(12).width('100%')
+              Row({ space: 6 }) {
+                Button('运行检查', { type: ButtonType.Normal }).fontSize(12).height(38).borderRadius(10)
+                  .layoutWeight(1).backgroundColor('#DDF6EB').fontColor('#145E53')
+                  .enabled(this.ready && !this.checking).onClick(() => this.checkConnection())
+                Button('检查取消', { type: ButtonType.Normal }).fontSize(12).height(38).borderRadius(10)
+                  .layoutWeight(1).backgroundColor('#294952').fontColor(Color.White)
+                  .enabled(this.ready && !this.checking).onClick(() => this.checkCancellation())
+                Button('检查隔离', { type: ButtonType.Normal }).fontSize(12).height(38).borderRadius(10)
+                  .layoutWeight(1).backgroundColor('#294952').fontColor(Color.White)
+                  .enabled(this.ready && !this.checking).onClick(() => this.checkFrame())
               }.width('100%')
-              Button('检查隔离').fontSize(13).enabled(this.ready && !this.checking).onClick(() => this.checkFrame())
-              Text(this.checkResult).fontSize(13).fontColor('#475569').width('100%')
-            }.padding(16).backgroundColor(Color.White).borderRadius(16).width('100%')
-            Column({ space: 12 }) {
-              Text('连接记录').fontWeight(FontWeight.Medium).width('100%')
-              Text(`页面连接 ${this.metrics.connections} 次 · 完成请求 ${this.metrics.completed} 次`).fontSize(13).width('100%')
-              Text(`取消 ${this.metrics.cancelled} 次 · 超时 ${this.metrics.timeouts} 次 · 等待中 ${this.metrics.pending} 项`)
-                .fontSize(13).width('100%')
-              Text(`最近连接耗时 ${this.metrics.lastConnectMs} 毫秒`).fontSize(13).width('100%')
-              Text('以上为平台通信记录，不是 Agent 任务成功率。').fontSize(11).fontColor('#64748B').width('100%')
-            }.padding(16).backgroundColor(Color.White).borderRadius(16).width('100%')
+              Text(this.checking ? '正在检查，请稍候…' : this.checkResult).fontSize(12).lineHeight(18)
+                .fontColor('#D1E9E4').width('100%')
+            }.padding(20).backgroundColor('#183A43').borderRadius(22).width('100%')
             Column({ space: 10 }) {
-              Text('团队组件').fontWeight(FontWeight.Medium).width('100%')
-              Text('平台自检  ·  已提供').fontSize(14).width('100%')
-              Text(this.observerRegistered ? '网页理解  ·  已注册，待任务验收' : '网页理解  ·  等待 B 接入')
-                .fontSize(14).fontColor('#64748B').width('100%')
-              Text('任务规划  ·  等待 C 接入').fontSize(14).fontColor('#64748B').width('100%')
-              Text(this.executorRegistered ? '动作与校验  ·  已注册，待任务验收' : '动作与校验  ·  等待 D 接入')
-                .fontSize(14).fontColor('#64748B').width('100%')
-            }.padding(16).backgroundColor(Color.White).borderRadius(16).width('100%')
-          }.padding(18).width('100%')
-        }.layoutWeight(1).width('100%')
+              Text('通信概况').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%')
+              Row({ space: 10 }) {
+                this.metric(this.metrics.connections.toString(), '页面连接 / 次')
+                this.metric(this.metrics.completed.toString(), '完成请求 / 次')
+              }.width('100%')
+              Row({ space: 10 }) {
+                this.metric(this.metrics.cancelled.toString(), '取消请求 / 次')
+                this.metric(`${this.metrics.lastConnectMs}`, '最近连接 / 毫秒')
+              }.width('100%')
+              Text(`等待中 ${this.metrics.pending} 项 · 超时 ${this.metrics.timeouts} 次`)
+                .fontSize(12).fontColor('#526670').width('100%')
+              Text('记录的是平台通信，不代表自动任务成功率。').fontSize(10).fontColor('#88939D').width('100%')
+            }.padding(18).backgroundColor(Color.White).borderRadius(20).width('100%')
+            Column({ space: 4 }) {
+              Text('团队组件').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%').margin({ bottom: 8 })
+              this.moduleRow('A', '平台与通信', '网页承载、连接和请求管理', true)
+              this.moduleRow('B', '网页理解', this.observerRegistered ? '已注册，等待任务验收' : '等待队友接入页面理解模块', this.observerRegistered)
+              this.moduleRow('C', '任务规划', '等待队友接入任务规划模块', false)
+              this.moduleRow('D', '动作与校验', this.executorRegistered ? '已注册，等待任务验收' : '等待队友接入执行与校验模块', this.executorRegistered)
+            }.padding(18).backgroundColor(Color.White).borderRadius(20).width('100%')
+          }.padding({ top: 8, bottom: 16, left: 3, right: 3 }).width('100%')
+        }.layoutWeight(1).width('100%').scrollBar(BarState.Off)
       }
       if (this.tab === 2) {
         Scroll() {
-          Column({ space: 14 }) {
-            this.sectionTitle('连接设置', '模型请求在应用侧发送，网页无法读取模型凭证')
-            Column({ space: 12 }) {
-              Text('模型服务').fontWeight(FontWeight.Medium).width('100%')
-              Text('服务地址').fontSize(13).fontColor('#64748B').width('100%')
-              TextInput({ text: this.endpoint, placeholder: 'HTTPS 服务地址' }).onChange((value: string) => this.endpoint = value)
-              Text('开发环境支持本机测试服务；真实模型由团队配置。').fontSize(12).fontColor('#64748B').width('100%')
-              TextArea({ text: this.prompt, placeholder: '输入一个测试问题' }).height(90)
-                .onChange((value: string) => this.prompt = value)
-              Button(this.busy ? '停止请求' : '测试连接').width('100%')
+          Column({ space: 16 }) {
+            this.sectionTitle('连接设置', '配置服务，发一句话，确认网络能否正常回应。')
+            Row({ space: 12 }) {
+              Text('↗').fontSize(28).fontColor('#087F72').width(42)
+              Column({ space: 4 }) {
+                Text('模型请求由 App 发送').fontSize(14).fontWeight(FontWeight.Medium).fontColor('#24534A').width('100%')
+                Text('网页无法读取模型凭证。').fontSize(12).fontColor('#5C7C75').width('100%')
+              }.layoutWeight(1)
+            }.padding(18).width('100%').backgroundColor('#E7F3ED').borderRadius(18)
+            Column({ space: 13 }) {
+              Text('模型服务').fontSize(17).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%')
+              Text('服务地址').fontSize(12).fontColor('#526670').width('100%')
+              TextInput({ text: this.endpoint, placeholder: 'HTTPS 服务地址' }).height(44).fontSize(12)
+                .backgroundColor('#F4F7FA').borderRadius(12).onChange((value: string) => this.endpoint = value)
+              Text('支持 HTTPS 服务或本机测试服务。').fontSize(11).fontColor('#88939D').width('100%')
+              Text('试着问一句').fontSize(12).fontColor('#526670').width('100%')
+              TextArea({ text: this.prompt, placeholder: '输入一个测试问题' }).height(88).fontSize(14)
+                .backgroundColor('#F4F7FA').borderRadius(12).onChange((value: string) => this.prompt = value)
+              Button(this.busy ? '停止请求' : '测试连接', { type: ButtonType.Normal }).width('100%').height(43)
+                .borderRadius(12).backgroundColor(this.busy ? '#AD5947' : '#087F72').fontSize(14)
                 .enabled(this.busy || this.prompt.trim().length > 0)
                 .onClick(() => { if (this.busy) { this.cancelModel(); } else { this.askModel(); } })
-              Text(this.modelResult).fontSize(14).fontColor('#334155').width('100%')
-            }.padding(16).backgroundColor(Color.White).borderRadius(16).width('100%')
-            Text('这是 A 平台接入版本。自动理解、规划与执行由团队组件提供。')
-              .fontSize(12).fontColor('#64748B').width('100%')
-            Row() {
-              Text('本机验收环境').fontSize(14)
-              Blank()
-              Toggle({ type: ToggleType.Switch, isOn: this.localTests }).onChange((enabled: boolean) => {
-                this.localTests = enabled;
-                if (!enabled && this.trustedPage.startsWith('http://')) { this.home(); }
-              })
-            }.width('100%')
-            Text('默认关闭。开启后仅允许本机 8788 端口的四个受控验收页面。')
-              .fontSize(12).fontColor('#64748B').width('100%')
-          }.padding(18).width('100%')
-        }.layoutWeight(1).width('100%')
+              Column({ space: 7 }) {
+                Text('服务回应').fontSize(10).fontColor('#71808B').width('100%')
+                Text(this.modelResult).fontSize(13).fontColor('#294750').lineHeight(21).width('100%')
+              }.padding(14).width('100%').backgroundColor('#F4F7FA').borderRadius(12)
+            }.padding(18).backgroundColor(Color.White).borderRadius(20).width('100%')
+            Column({ space: 10 }) {
+              Row() {
+                Column({ space: 5 }) {
+                  Text('本机验收环境').fontSize(14).fontWeight(FontWeight.Medium).fontColor('#142B36').width('100%')
+                  Text('开发与设备检查时使用').fontSize(11).fontColor('#88939D').width('100%')
+                }.layoutWeight(1)
+                Toggle({ type: ToggleType.Switch, isOn: this.localTests }).selectedColor('#087F72').onChange((enabled: boolean) => {
+                  this.localTests = enabled;
+                  if (!enabled && this.trustedPage.startsWith('http://')) { this.home(); }
+                })
+              }.width('100%')
+              Text('默认关闭，仅放行本机 8788 端口的四个受控验收页面。').fontSize(11).fontColor('#88939D').lineHeight(18).width('100%')
+            }.padding(18).width('100%').backgroundColor(Color.White).borderRadius(20)
+            Text('当前提供网页与通信平台。自动理解、规划和执行由团队组件接入，模拟服务会明确标识。')
+              .fontSize(11).fontColor('#88939D').lineHeight(18).width('100%')
+          }.padding({ top: 8, bottom: 16, left: 3, right: 3 }).width('100%')
+        }.layoutWeight(1).width('100%').scrollBar(BarState.Off)
       }
-      Row({ space: 6 }) {
-        Button('网页', { type: ButtonType.Normal }).layoutWeight(1).height(44).borderRadius(10)
-          .backgroundColor(this.tab === 0 ? '#DBEAFE' : '#F8FAFC').fontColor(this.tab === 0 ? '#1D4ED8' : '#64748B')
+      Row({ space: 7 }) {
+        Button('网页', { type: ButtonType.Normal }).layoutWeight(1).height(43).borderRadius(14).fontSize(14)
+          .backgroundColor(this.tab === 0 ? '#E1F4ED' : Color.White).fontColor(this.tab === 0 ? '#087F72' : '#88939D')
           .onClick(() => this.tab = 0)
-        Button('平台', { type: ButtonType.Normal }).layoutWeight(1).height(44).borderRadius(10)
-          .backgroundColor(this.tab === 1 ? '#DBEAFE' : '#F8FAFC').fontColor(this.tab === 1 ? '#1D4ED8' : '#64748B')
+        Button('平台', { type: ButtonType.Normal }).layoutWeight(1).height(43).borderRadius(14).fontSize(14)
+          .backgroundColor(this.tab === 1 ? '#E1F4ED' : Color.White).fontColor(this.tab === 1 ? '#087F72' : '#88939D')
           .onClick(() => { this.metrics = this.platform.snapshotMetrics(); this.tab = 1; })
-        Button('设置', { type: ButtonType.Normal }).layoutWeight(1).height(44).borderRadius(10)
-          .backgroundColor(this.tab === 2 ? '#DBEAFE' : '#F8FAFC').fontColor(this.tab === 2 ? '#1D4ED8' : '#64748B')
+        Button('设置', { type: ButtonType.Normal }).layoutWeight(1).height(43).borderRadius(14).fontSize(14)
+          .backgroundColor(this.tab === 2 ? '#E1F4ED' : Color.White).fontColor(this.tab === 2 ? '#087F72' : '#88939D')
           .onClick(() => this.tab = 2)
-      }.padding(12).width('100%').backgroundColor(Color.White)
-    }.width('100%').height('100%').backgroundColor('#F1F5F9')
+      }.padding(8).margin({ top: 10, bottom: 8 }).width('100%').backgroundColor(Color.White).borderRadius(20)
+    }.padding({ left: 12, right: 12 }).width('100%').height('100%').backgroundColor('#F3F6F8')
   }
 }
 
 interface HealthReply { available: boolean; protocol: number; }
 interface FrameReply { result: string; }
+interface DemoReply { delivered: boolean; }

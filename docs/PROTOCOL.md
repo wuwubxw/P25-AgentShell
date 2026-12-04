@@ -23,6 +23,12 @@ window.P25Platform.registerModule('observer', async (method, args, context) => {
 
 原生另有 `libp25_bridge.so` 的 `inspectText` 接口，返回文本与 UTF-8 字节数，测量上限为 65536 字节。它只由 ArkTS 导入，不通过 JSProxy 暴露给网页；不要混淆此字节上限和网页信封的字符上限。
 
+## v0.3.0 本地交互演示
+
+`emitDemoMessage(text)` 发出 `page.demo`，payload 是 1～160 个字符的普通文本，不是可执行代码；空白及超限文本拒绝，旧会话拒绝，销毁后不发送。原生 `BrowserPlatform` 的第三个可选回调交付该文本，Index 仅在本地体验页显示收件箱。
+
+App 回复使用 `callModule('demo', 'reply', JSON.stringify({text}))`，仅在网页等待回复时接受同样长度范围的非空文本。网页通过 textContent 显示，返回 `{delivered:true}` 后原生才显示送达；ACK 不等于网页已显示。导航使旧请求失效，演示未回复时重新开始会重新加载本地页。原有 `emitDemoEvent` 和 `demo.echo` 保持兼容。
+
 ## 传输信封
 
 原生 ArkTS 类型：`entry/src/main/ets/platform/Protocol.ets`。跨 JSProxy 边界一律使用 JSON 字符串，内层 payload 也为字符串。
@@ -36,7 +42,7 @@ window.P25Platform.registerModule('observer', async (method, args, context) => {
 | version | 固定数字 1 |
 | session | 由 App 每次主页面导航重新生成；仅用于排除旧消息，不是秘密或认证凭据 |
 | id | App 生成的递增请求编号；结果必须原样返回 |
-| type | `platform.ping`、`platform.describe`、`platform.cancel`、`module.call`、`bridge.result`、`page.event` |
+| type | `platform.ping`、`platform.describe`、`platform.cancel`、`module.call`、`bridge.result`、`page.event`、`page.demo` |
 | payload | JSON 字符串；`page.event` 唯一允许的测试值为 `DEMO_PAGE_HELLO` |
 | ok / error | 结果成功标记与简短错误码；接收 ACK 不代表动作成功 |
 

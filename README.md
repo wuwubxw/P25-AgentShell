@@ -2,10 +2,16 @@
 
 本仓库负责 **A 平台**：鸿蒙 App、网页宿主、团队模块注入与版本握手、原生消息边界、请求生命周期、C++ NAPI 扩展和模型网络通道。页面理解、任务规划、执行校验和撤销分别由 B/C/D 接入；本仓库不把平台自检称为完整 Agent。
 
-当前版本 **0.2.0**。按用户确认使用 HarmonyOS API 24 模拟器作为验收环境。课程正式要求已重新核对，范围与责任划分见 [课程要求对照](docs/课程要求对照.md)。
+当前版本 **0.3.0**。按用户确认使用 HarmonyOS API 24 模拟器作为验收环境。课程正式要求已重新核对，范围与责任划分见 [课程要求对照](docs/课程要求对照.md)。
 
-<img src="docs/images/08-platform-browser.jpeg" alt="网页助手浏览页" width="310" />
-<img src="docs/images/09-platform-checks.jpeg" alt="平台连接和组件检查" width="310" />
+<img src="docs/images/12-workspace-home.jpeg" alt="网页助手浏览页" width="310" />
+<img src="docs/images/15-workspace-platform.jpeg" alt="平台连接和组件检查" width="310" />
+
+## 先试一个看得见的例子
+
+首页填写一句话，点「发给 App」；原生「APP 收件箱」会显示这句话。填写回复、点「回复网页」，网页会显示真正收到的文本。这个演示走实际双向通信，不调用模型、不联网，也不冒充自动任务。点「重新开始体验」可重置。
+
+界面使用统一的青绿色、卡片、紧凑导航与分区；平台页显示连接、通信计数及组件状态，设置页集中管理服务配置和测试回应。
 
 ## 本版提供什么
 
@@ -69,6 +75,10 @@ node --test tests/platform.test.mjs
 
 测试读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并对回环 HTTP 发实际请求；它不替代设备运行。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 `typescript.js`。运行结果见 `evidence/tests.log`。
 
+## 新版界面验收
+
+`python -X utf8 tools/ui-smoke.py` 在已安装新版、显示首页的模拟器上操作真实网页和原生输入框，保存消息往返、重置、平台检查与设置页证据到 `evidence/ui-v0.3.0/`。20 项自动检查输出见 `evidence/tests.log`；其中新增两项检查自定义消息长度、旧会话、销毁及回复文本安全渲染。
+
 ## 受控设备验收
 
 ```powershell
@@ -90,4 +100,4 @@ python -X utf8 tools/device-smoke.py
 
 真实模式由操作者在当前进程环境自行设置 `MODEL_BASE_URL`、`MODEL_API_KEY`、`MODEL_NAME`，再运行 `node tools/model-relay.mjs --live`。密钥不进入 App、网页、日志、截图或 Git。未提供真实凭证时不能验证真实模型，更不能宣称端侧推理完成。
 
-公开仓库：[wuwubxw/P25-AgentShell](https://github.com/wuwubxw/P25-AgentShell)。开发验收安装包和工程包见 [v0.2.0 Release](https://github.com/wuwubxw/P25-AgentShell/releases/tag/v0.2.0)。
+公开仓库：[wuwubxw/P25-AgentShell](https://github.com/wuwubxw/P25-AgentShell)。开发验收安装包和工程包见 [v0.3.0 Release](https://github.com/wuwubxw/P25-AgentShell/releases/tag/v0.3.0)。

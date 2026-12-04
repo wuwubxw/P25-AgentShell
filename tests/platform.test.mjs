@@ -28,6 +28,61 @@ const message = (type, payload = '{}', id = '1', session = 's1') => JSON.stringi
 });
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+test('typed demo messages enforce limits, stale session and disposal', () => {
+  const p = page();
+  const { BrowserPlatform } = nativeModule('BrowserPlatform', {});
+  const incoming = [];
+  const native = new BrowserPlatform({}, () => {}, text => incoming.push(text));
+  native.reset();
+  for (const value of ['', ' ', 'x'.repeat(161), null]) {
+    assert.throws(() => p.window.P25Platform.emitDemoMessage(value), /BAD_DEMO_MESSAGE/);
+  }
+  p.window.P25Platform.emitDemoMessage('中文😀');
+  const wire = p.messages.pop();
+  assert.equal(wire.payload, '中文😀');
+  assert.equal(native.receive(JSON.stringify(wire)), 'REJECTED_ENVELOPE');
+  assert.deepEqual(incoming, []);
+  p.window.P25Platform.dispose();
+  assert.equal(p.window.P25Platform.emitDemoMessage('late'), 'PAGE_CHANGED');
+});
+
+test('actual home page + native transport show typed messages and safely render App replies', async () => {
+  const p = page();
+  const elements = new Map();
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, {
+      value: '', disabled: true, hidden: true, textContent: '',
+      classList: { add() {} }, blur() {}, focus() {}, scrollIntoView() {},
+      set innerHTML(_) { throw new Error('UNSAFE_HTML'); }
+    });
+    return elements.get(id);
+  };
+  p.context.document = { title: 'demo', getElementById: element };
+  const { BrowserPlatform } = nativeModule('BrowserPlatform', {});
+  const incoming = [];
+  const native = new BrowserPlatform({ runJavaScript: async code => vm.runInContext(code, p.context) }, () => {}, text => incoming.push(text));
+  p.window.P25Native.postMessage = raw => native.receive(raw);
+  native.reset();
+  const html = fs.readFileSync(new URL('../entry/src/main/resources/rawfile/demo.html', import.meta.url), 'utf8');
+  vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], p.context);
+  await native.install(source);
+  assert.equal(element('hello').disabled, false);
+  assert.equal(element('bridge').textContent, '连接成功');
+  const text = '<img src=x onerror=alert(1)> 中文😀';
+  element('message').value = text;
+  element('message-form').onsubmit({ preventDefault() {} });
+  assert.deepEqual(incoming, [text]);
+  assert.equal(element('hello').disabled, true);
+  const reply = '<svg onload=alert(1)>回复';
+  assert.deepEqual(JSON.parse(await native.callModule('demo', 'reply', JSON.stringify({ text: reply }))), { delivered: true });
+  assert.equal(element('reply').textContent, reply);
+  assert.equal(element('receipt').hidden, false);
+  assert.equal(element('hello').disabled, false);
+  await assert.rejects(native.callModule('demo', 'reply', '{"text":"unsolicited"}'), /BAD_DEMO_REPLY/);
+  assert.equal(element('reply').textContent, reply);
+  assert.equal(native.receive(message('page.demo', 'x'.repeat(161), 'demo', p.window.P25Platform.session)), 'REJECTED_MESSAGE');
+});
+
 test('real bootstrap: ping round trip and page-initiated telemetry', async () => {
   const p = page();
   assert.equal(p.window.P25Platform.receive(message('platform.ping')), 'ACCEPTED');

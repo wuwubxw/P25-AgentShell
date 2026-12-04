@@ -1,0 +1,26 @@
+✔ real bootstrap: ping round trip and page-initiated telemetry (9.1324ms)
+✔ B/D module dispatch handles async JSON result and rejects duplicate id (3.1023ms)
+✔ bad envelopes, stale session, huge input and missing module fail explicitly (1.8811ms)
+✔ module throw/undefined/huge output and unknown operation never report success (2.2882ms)
+✔ pagehide prevents stale asynchronous callbacks, reinstall uses new session (1.8569ms)
+✔ native + JS actual transport: readiness, async module, rejected message, navigation cancellation (190.9643ms)
+✔ native timeout clears pending request; invalid wire cannot resolve it (90.702ms)
+✔ relay real loopback HTTP: mock explicitly labelled, invalid input and browser access rejected (114.6713ms)
+✔ relay live adapter contract with stub upstream: credentials stay upstream, no redirect, errors redacted (22.1456ms)
+✔ actual native ModelGateway logic + real loopback relay; resource destroyed on success and HTTP failure (42.7704ms)
+✔ required packaged plugin handshake, exported methods and duplicate install (51.8568ms)
+✔ missing required plugin fails closed rather than reporting ready (42.3637ms)
+✔ cancellation reaches plugin AbortSignal and late response cannot complete a cancelled request (47.1831ms)
+✔ synchronous controller failure releases pending entry immediately (40.8854ms)
+✔ native pending limit rejects overflow and navigation clears all waits (40.246ms)
+✔ native navigation and engine caller URL policy rejects credentials and cross-frame callers (12.0966ms)
+✔ native exposed bridge checks caller, message size and rate before forwarding (7.3549ms)
+✔ native model cancellation destroys active request and rejects concurrent work (12.6827ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1142.0029

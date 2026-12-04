@@ -1,24 +1,82 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>网页助手体验页</title><style>
-body{font:16px system-ui;margin:0;padding:24px;color:#152442;background:#f5f8ff}main{max-width:640px;margin:auto}
-button{padding:12px 16px;margin:6px 6px 6px 0;border:0;border-radius:10px;background:#1746a2;color:white}
-section{padding:18px;background:white;border-radius:14px;margin:14px 0}#status{white-space:pre-wrap;overflow-wrap:anywhere}
-</style></head><body><main><h2>欢迎使用网页助手</h2><p>先在这里试试网页与助手的连接。</p>
-<section><b id="bridge">正在连接…</b><p>连接后，点击下方按钮向助手打个招呼。</p>
-<button id="hello" disabled>发送测试消息</button><div id="status" role="status"></div></section>
-<section><p>想浏览网页？在上方输入网址，再点击“前往”。</p><p>在“平台”页检查连接，在“设置”页连接模型服务。自动操作由团队组件提供。</p></section>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网页助手 · 连接体验</title>
+<style>
+:root{color-scheme:light;--ink:#18343d;--muted:#75848c;--green:#087f72;--line:#e7eeed}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fafcfb;font:14px -apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC",system-ui,sans-serif;line-height:1.55}
+main{max-width:620px;margin:auto;padding:22px 19px 25px;background:radial-gradient(ellipse at 100% 0,#e5f3e7 0,transparent 58%)}
+.eyebrow{display:flex;align-items:center;gap:7px;color:var(--green);font-size:10px;font-weight:650;letter-spacing:1px}.dot{width:6px;height:6px;background:#a0b9b1;border-radius:50%;display:inline-block}.dot.live{background:#159a7d}
+h1{font-size:30px;line-height:1.25;letter-spacing:-1px;margin:17px 0 9px;font-weight:750}h1 span{color:var(--green)}.intro{color:var(--muted);font-size:12px;margin:0 0 19px;max-width:280px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 9px 24px #204a3b05}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.cardhead strong{font-size:15px}.badge{color:var(--green);background:#edf6f1;border-radius:20px;padding:4px 8px;font-size:10px;white-space:nowrap}
+.flow{display:flex;align-items:center;gap:8px;margin:14px 0;color:#84928f;font-size:10px}.flow b{padding:5px 9px;background:#f1f5f4;border-radius:7px;font-size:10px;font-weight:500;color:#526b65}.flow .active{color:var(--green);background:#e8f4ec}
+label{display:block;color:#60756f;font-size:11px;margin:0 0 6px}textarea{width:100%;height:64px;resize:vertical;min-height:54px;max-height:120px;border:1px solid #e3ebe6;border-radius:11px;background:#f8faf9;padding:11px;font:inherit;font-size:13px;line-height:1.5;color:var(--ink);outline:none}textarea:focus{border-color:#087f72;box-shadow:0 0 0 3px #087f720a}
+button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:2px solid #087f72;outline-offset:3px}.send{width:100%;margin-top:10px;border:0;border-radius:11px;background:var(--green);color:white;height:42px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;padding:0 14px}.send:disabled{background:#b3cbc2;cursor:default}.hint{font-size:10px;color:#8b9893;margin:10px 0 0}.note{margin-top:10px;font-size:11px;color:#60756f}.receipt{margin-top:13px;padding:13px;background:#edf6f1;border-radius:11px;white-space:pre-wrap;overflow-wrap:anywhere}.receipt small{display:block;color:var(--green);font-size:10px;margin-bottom:5px}.receipt p{margin:0;font-size:13px}.receipt[hidden]{display:none}
+.bottom-title{font-size:12px;font-weight:650;margin:22px 0 9px}.linkcard{display:flex;align-items:center;gap:12px;padding:14px 15px;border:1px solid var(--line);border-radius:15px;background:#fff;text-decoration:none;color:var(--ink)}.linkicon{background:#f0f3f9;border-radius:11px;width:36px;height:36px;display:grid;place-items:center;color:#55718f;font-size:19px}.linkcopy{flex:1}.linkcopy strong{font-size:12px;display:block;font-weight:600}.linkcopy small{font-size:10px;color:var(--muted)}.arrow{color:#8a9a94}.foot{font-size:10px;color:#8b9893;margin:15px 3px 0;line-height:1.7}.reset{background:none;border:0;color:var(--green);padding:7px 0 0;font-size:11px} [aria-live]{min-height:0}
+@media(min-width:500px){main{padding:30px}h1{font-size:36px}.intro{max-width:none}.card{padding:22px}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow"><span class="dot" id="dot"></span>本地体验 · 无需联网</div>
+<h1>从一句消息，<br><span>开始连接。</span></h1>
+<p class="intro">把消息发给 App，再从 App 回复。亲手体验网页与应用之间的双向通信。</p>
+<section class="card" aria-labelledby="demo-title">
+ <div class="cardhead"><strong id="demo-title">试着打个招呼</strong><span class="badge" id="bridge">正在连接</span></div>
+ <div class="flow" aria-label="网页发送，App 接收，网页显示回复"><b class="active">网页发送</b><span>→</span><b>App 接收</b><span>→</span><b>网页收回复</b></div>
+ <form id="message-form">
+  <label for="message">你想发给 App 的话</label>
+  <textarea id="message" maxlength="160" placeholder="比如：你好，我正在测试连接">你好，网页助手</textarea>
+  <button class="send" id="hello" type="submit" disabled><span id="send-label">发给 App</span><span aria-hidden="true">↗</span></button>
+ </form>
+ <div class="note" id="status" role="status" aria-live="polite"></div>
+ <div class="receipt" id="receipt" hidden><small>APP 的回复</small><p id="reply"></p></div>
+ <p class="hint">只在当前设备传消息，不调用 AI，不产生费用。</p>
+ <button class="reset" id="reset" type="button">重新开始体验</button>
+</section>
+<p class="bottom-title">从这里继续</p>
+<a class="linkcard" href="https://example.com/"><span class="linkicon" aria-hidden="true">◎</span><span class="linkcopy"><strong>打开一个真实网页</strong><small>也可以在顶部地址栏输入 HTTPS 网址</small></span><span class="arrow" aria-hidden="true">↗</span></a>
+<p class="foot">在底部「平台」查看连接与组件，在「设置」接入模型服务。自动理解、规划与操作由团队后续接入。</p>
+</main>
 <script>
+'use strict';
+const field = document.getElementById('message');
+const send = document.getElementById('hello');
+const status = document.getElementById('status');
+let waiting = false;
 window.addEventListener('p25:ready', () => {
  document.getElementById('bridge').textContent = '连接成功';
- document.getElementById('hello').disabled = false;
+ document.getElementById('dot').classList.add('live');
+ send.disabled = false;
  window.P25Platform.registerModule('demo', async (method, args) => {
-   if (method !== 'echo') throw new Error('UNKNOWN_DEMO_METHOD');
-   return { echo: args.text, source: 'bundled-demo' };
- });
+   if (method === 'echo') return { echo: args.text, source: 'bundled-demo' };
+   if (method !== 'reply') throw new Error('UNKNOWN_DEMO_METHOD');
+   if (!waiting || !args || typeof args.text !== 'string' || !args.text.trim() || args.text.length > 160) throw new Error('BAD_DEMO_REPLY');
+   document.getElementById('reply').textContent = args.text;
+   document.getElementById('receipt').hidden = false;
+   status.textContent = '网页 → App → 网页，消息已往返。';
+   waiting = false;
+   send.disabled = false;
+   document.getElementById('send-label').textContent = '再发一条消息';
+   document.getElementById('receipt').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+   return { delivered: true };
+ }, { version: '0.3.0', methods: ['echo', 'reply'] });
 });
-document.getElementById('hello').onclick = () => {
- const reply = window.P25Platform.emitDemoEvent();
- document.getElementById('status').textContent = reply === 'OK' ? '助手已收到你的消息' : '发送失败，请重试';
+document.getElementById('message-form').onsubmit = (event) => {
+ event.preventDefault();
+ if (waiting || send.disabled) return;
+ const value = field.value.trim();
+ if (!value) { status.textContent = '先写一句话，再发给 App。'; field.focus(); return; }
+ field.blur();
+ try {
+   const ack = window.P25Platform.emitDemoMessage(value);
+   if (ack !== 'OK') throw new Error('NOT_ACCEPTED');
+   waiting = true;
+   send.disabled = true;
+   document.getElementById('receipt').hidden = true;
+   document.getElementById('send-label').textContent = '等待 App 回复';
+   status.textContent = 'App 已收到，请在屏幕下方的收件箱回复。';
+ } catch (_) { status.textContent = '消息没有送达，请重新开始体验。'; }
 };
-</script></main></body></html>
+document.getElementById('reset').onclick = () => location.reload();
+</script></body></html>

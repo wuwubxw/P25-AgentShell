@@ -15,3 +15,6 @@ evidence/emulator-screen.jpeg
 evidence/layout-model-panel.json
 evidence/a-platform/current.json
 deliverables/
+
+evidence/ui-v0.3.0/current.json
+**/__pycache__/

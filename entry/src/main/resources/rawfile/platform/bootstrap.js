@@ -51,6 +51,11 @@
       emitDemoEvent() {
         return send(envelope('page-hello', 'page.event', 'DEMO_PAGE_HELLO', true, ''));
       },
+      emitDemoMessage(text) {
+        if (!active) return 'PAGE_CHANGED';
+        if (typeof text !== 'string' || !text.trim() || text.length > 160) throw new Error('BAD_DEMO_MESSAGE');
+        return send(envelope('page-demo', 'page.demo', text, true, ''));
+      },
       receive(raw) {
         if (!active) return 'PAGE_CHANGED';
         if (typeof raw !== 'string' || raw.length > MAX) return 'REJECTED_SIZE';
