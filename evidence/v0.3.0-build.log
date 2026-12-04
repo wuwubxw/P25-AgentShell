@@ -1,0 +1,43 @@
+> hvigor [32mFinished :entry:clean... after 4 ms [39m
+> hvigor WARN: The version number of the 'entry' module does not comply with the SemVer specification.
+               This will affect the installation and publication by ohpm.
+               Make sure the value of version in the oh-package.json5 file of the module complies with the SemVer specification.
+> hvigor [32mFinished :entry:default@PreBuild... after 353 ms [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 2 ms [39m
+> hvigor [32mFinished :entry:default@GenerateMetadata... after 9 ms [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 70 ms [39m
+> hvigor [32mFinished :entry:default@MergeProfile... after 10 ms [39m
+> hvigor [32mFinished :entry:default@CreateBuildProfile... after 8 ms [39m
+> hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgContextInfo... after 25 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 11 ms [39m
+> hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 2 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 6 s 701 ms [39m
+> hvigor [32mFinished :entry:default@MakePackInfo... after 8 ms [39m
+> hvigor [32mFinished :entry:default@SyscapTransform... after 3 ms [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 186 ms [39m
+> hvigor [32mFinished :entry:default@ProcessRouterMap... after 10 ms [39m
+> hvigor [32mFinished :entry:default@ProcessShareConfig... after 7 ms [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 4 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 2 s 796 ms [39m
+> hvigor [32mFinished :entry:default@ProcessResource... after 10 ms [39m
+> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 19 ms [39m
+> hvigor [32mFinished :entry:default@ProcessLibs... after 91 ms [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 280 ms [39m
+> hvigor [32mFinished :entry:default@DoNativeStrip... after 161 ms [39m
+> hvigor WARN: WARN: ArkTS:WARN File: <BUILD_DIR>/entry/src/main/ets/platform/ModelGateway.ets:37:30
+ Function may throw exceptions. Special handling is required.
+
+
+> hvigor [32mFinished :entry:default@CompileArkTS... after 12 s 488 ms [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 9 ms [39m
+> hvigor [32mFinished :entry:default@CacheNativeLibs... after 300 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 7 ms [39m
+> hvigor [32mFinished :entry:default@ProcessCompiledResources... after 2 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 842 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 13 ms [39m
+> hvigor WARN: No signingConfig found for product default
+> hvigor [32mFinished :entry:default@SignHap... after 3 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 3 ms [39m
+> hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 30 s 783 ms [39m

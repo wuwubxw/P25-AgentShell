@@ -4,7 +4,7 @@ $sourceRoot = Split-Path -Parent $PSScriptRoot
 # Hvigor rejects Chinese paths. Build a fresh ASCII copy, leaving source untouched.
 $buildRoot = Join-Path $env:TEMP ('p25-build-' + [guid]::NewGuid().ToString('N').Substring(0, 10))
 New-Item -ItemType Directory -Path $buildRoot | Out-Null
-& robocopy $sourceRoot $buildRoot /E /XD .hvigor oh_modules node_modules build .git .local evidence /XF local.properties /NFL /NDL /NJH /NJS | Out-Null
+& robocopy $sourceRoot $buildRoot /E /XD .hvigor oh_modules node_modules build .git .local evidence deliverables /XF local.properties /NFL /NDL /NJH /NJS | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "Source staging failed: $LASTEXITCODE" }
 Write-Host "Build directory: $buildRoot"
 Push-Location $buildRoot

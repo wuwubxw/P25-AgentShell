@@ -1,5 +1,11 @@
 # A 与 B/C/D 的接线约定（v1）
 
+## v0.4.0 助手前端接口
+
+网页传输信封仍兼容 v1；新增原生 B/C/D 契约 v1，见 [A助手接入指南](A助手接入指南.md) 和 `AssistantContracts.ets`。旧 Step 讨论草案由该契约的 AssistantStep、PageSnapshot、ActionRequest/Result、UndoRequest/Result 取代。
+
+正常前端调用路径为：用户输入 → B snapshot → C respond → 回答，或计划预览 → 原生用户确认 → D execute → 结果 → D undo（有回执时）。C 为原生端口，不直接暴露给网页。页面/session/revision 与返回值均在 A 校验；D 仍独立检查 DOM 是否变化、风险与授权。
+
 ## 一句话说明
 
 App 发出带编号的消息，网页处理后把相同编号的结果发回来；5 秒没回复就报超时，跳页就取消旧请求。
@@ -75,7 +81,7 @@ handler 可以同步或异步；返回值须能 JSON 序列化。当前支持主
 
 必须把网页内容及回传消息视为不可信输入。JSProxy 可能对所有 frame 可见；会话号在网页内可见，同页恶意代码能伪造结果。**安全授权、敏感操作确认和最终可信结果判断不能只依靠网页消息，必须由 D 在原生可信层实现。** 目前没有给网页赋予任何原生敏感权限。
 
-## C 与 D 要共同确定的 Step（讨论草案，不是已实现功能）
+## 旧版 Step 讨论草案（v0.4.0 已由 AssistantContracts 取代）
 
 ```json
 {

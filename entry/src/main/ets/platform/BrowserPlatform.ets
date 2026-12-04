@@ -94,6 +94,8 @@ export class BrowserPlatform {
     return this.ready;
   }
 
+  currentSession(): string { return this.session; }
+
   snapshotMetrics(): PlatformMetrics {
     const snapshot = new PlatformMetrics();
     snapshot.connections = this.metrics.connections;

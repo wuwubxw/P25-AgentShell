@@ -1,0 +1,67 @@
+[
+  {
+    "case": "normal-panel",
+    "result": "pass",
+    "observed": "助手面板"
+  },
+  {
+    "case": "missing-modules",
+    "result": "pass",
+    "observed": "等待模块接入"
+  },
+  {
+    "case": "clear-history",
+    "result": "pass",
+    "observed": "用户对话已清空"
+  },
+  {
+    "case": "fixture-labelled",
+    "result": "pass",
+    "observed": "接口演练 · 模拟数据，不调用 AI，不操作实际网页"
+  },
+  {
+    "case": "fixture-answer",
+    "result": "pass",
+    "observed": "已返回结果"
+  },
+  {
+    "case": "plan-preview",
+    "result": "pass",
+    "observed": "等待你确认"
+  },
+  {
+    "case": "plan-rejected",
+    "result": "pass",
+    "observed": "已停止"
+  },
+  {
+    "case": "fixture-result",
+    "result": "pass",
+    "observed": "已完成：模拟结果：演练步骤已返回，实际网页未被修改。"
+  },
+  {
+    "case": "fixture-undo",
+    "result": "pass",
+    "observed": "撤销结果：模拟撤销已返回，实际网页未被修改。"
+  },
+  {
+    "case": "cancel",
+    "result": "pass",
+    "observed": "已停止"
+  },
+  {
+    "case": "exit-fixture",
+    "result": "pass",
+    "observed": "正常绑定已恢复，模拟标识消失"
+  },
+  {
+    "case": "https-assistant-panel",
+    "result": "pass",
+    "observed": "网页已连接"
+  },
+  {
+    "case": "https-missing-modules",
+    "result": "pass",
+    "observed": "等待模块接入"
+  }
+]

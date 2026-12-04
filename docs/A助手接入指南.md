@@ -1,0 +1,112 @@
+# A 助手前端与团队接入指南
+
+版本：App v0.4.0；原生团队契约 v1；网页传输信封仍为 v1。范围只包含 A 的前端、接线、边界及交接。B/C/D 的算法不包含在内。
+
+## 用户界面已经提供什么
+
+正常首页为「网页区＋原生助手面板」。顶部打开网站；底部支持网页问答/操作任务、输入、发送、停止、展开/收起、对话记录、清空、模块接入状态、等待进度、错误与未接入提示。操作计划会显示目标名称、填写内容和预期结果，用户确认后才调用 D；另有拒绝计划、逐步结果和撤销最近一步。
+
+通信发消息演示移入「平台 → 开发验收 → 通信验收页」。另有「接口演练」，只对专用打包页面启用固定模拟 B/C/D：显著标注模拟数据，不读真实网站、不调用 AI、不执行 DOM 操作。回首页自动恢复正常绑定。正常网站不会因为配置了服务地址就被标成已接入 C。
+
+## 三个接入位置
+
+| 成员 | 实现位置 | A 已有的调用适配器 |
+|---|---|---|
+| B | rawfile/modules 下实现 observer，加入 PluginAssets 清单并声明版本 | WebObserverAdapter.snapshot |
+| C | 原生实现 ReasonerPort，在 TeamBindings.ets 导出 TEAM_REASONER 实例 | AssistantSession 调用 respond/cancel |
+| D | rawfile/modules 下实现 executor，导出 execute 和 undo，加入 PluginAssets | WebExecutorAdapter.execute/undo |
+
+完整类型以 `entry/src/main/ets/platform/AssistantContracts.ets` 为准，状态与校验在 `AssistantSession.ets`。示例位于 `examples/observer.stub.js`、`examples/executor.stub.js` 和 `examples/ReasonerPort.example.ets`；两个 JS 骨架会明确抛出未实现，不默认注入。C 的示例只接问答通道、不提供规划算法，也不默认绑定。
+
+## B：页面快照
+
+原生调用 `observer.snapshot`，参数为 `{session,url,title}`。B 返回：
+
+```json
+{
+  "version": 1,
+  "pageSession": "原样使用参数 session",
+  "url": "原样使用参数 url",
+  "title": "当前页面标题",
+  "revision": "B 为本次观察生成的版本",
+  "summary": "精简页面摘要",
+  "elements": [
+    {"id":"name-1","role":"textbox","name":"姓名","operations":["fill"]}
+  ]
+}
+```
+
+A 要求 session/url 匹配当前原生页面。标题最多 300 字符，revision 非空最多 128，摘要非空最多 6000；最多 120 个元素，ID 唯一且最多 100，role 最多 40，name 最多 100，每项最多 8 个操作名。B 负责可见性、遮挡、动态 DOM、稳定目标及敏感内容过滤，不能把密码、支付资料或隐藏敏感字段送入摘要。A 的结构校验不替代这些语义检查。
+
+## C：回答或计划
+
+原生 `respond(request)` 输入：
+
+- version：1。
+- question：用户本次输入，1～1200 字符。
+- mode：answer 或 task。
+- snapshot：上面的 B 快照。
+- modelEndpoint：设置页当前服务地址；只在原生传递，不给网页。一次请求开始后使用捕获值，后续配置影响下一次请求。
+- history：同一页面会话最近最多 8 条用户/助手对话，每条最多 500 字符；不包含系统接入提示，也不跨页面会话自动带入历史。
+
+C 返回：
+
+```json
+{
+  "version": 1,
+  "pageSession": "快照 pageSession",
+  "snapshotRevision": "快照 revision",
+  "kind": "answer",
+  "source": "live",
+  "text": "给用户的回答或计划说明",
+  "steps": []
+}
+```
+
+kind 为 answer 或 plan；source 为 live（网络真实服务）、local（团队真实端侧实现）、mock（模拟网络回答）或 fixture（专用接口演练）。C 必须准确标注来源，A 不从普通文本推断真实性。mock 回答显示明确标识，mock 计划不得执行；fixture 来源只在打包的接口演练模式接受。
+
+text 非空最多 6000 字符。answer 的 steps 必须为空。plan 只在 task 模式接受，1～12 步，步骤 ID 唯一；目标必须来自当前快照，操作必须由该元素声明支持。
+
+```json
+{
+  "id":"step-1", "operation":"fill", "targetId":"name-1",
+  "value":"测试内容", "expected":"字段显示测试内容"
+}
+```
+
+A 当前允许的操作名为 click、fill、select、check、scroll；value 最多 2000 字符，expected 非空最多 300。A 不执行任意 JS、不信任模型自报的风险等级。当前模式采用整份计划先确认，再逐步交给 D；D 仍须独立检查敏感动作并实现所需的细粒度授权，不能把 A 的确认当作支付等高风险动作的通用授权。
+
+C 的 cancel() 应结束自身网络/推理资源。普通配置默认 TEAM_REASONER=undefined，未接入时前端显示缺少 C，不调用固定回答冒充模型。
+
+## D：执行、校验和撤销
+
+原生调用 `executor.execute`，参数为 `{version:1,snapshot,step}`。D 必须在实际动作前重新核验 session、DOM revision、目标是否仍有效、风险与授权，执行后独立判断结果。
+
+```json
+{
+  "version":1, "pageSession":"快照 pageSession", "snapshotRevision":"快照 revision",
+  "stepId":"step-1", "ok":true, "summary":"给用户看的实际校验结果",
+  "canUndo":true, "receipt":"D 保存撤销信息后返回的不透明回执"
+}
+```
+
+summary 非空最多 1000 字符；receipt 最多 512，canUndo=true 时必须非空。失败也可返回可撤销的已知部分动作回执。错误格式不能被标成成功。A 仅保留最近一次动作的撤销回执，下一步正在执行但结果未知时，不提供旧回执作为“最近一步”的撤销。
+
+撤销调用 `executor.undo({version:1,pageSession,receipt})`，返回 `{version:1,pageSession,ok,summary}`。D 负责真正撤销、单次回执与幂等处理；A 不因停止等待就宣称动作恢复。撤销结果未知时不自动重试。D 可在不可撤销时明确 canUndo=false，不能伪造撤销成功。
+
+## 生命周期和失败行为
+
+- 连接由真实插件名称、版本与方法清单确定，B/D 缺失明确提示。
+- 前端一次只处理一个请求或待确认计划；C 无响应 30 秒后结束等待并尝试取消。网页 RPC 原有超时为 5 秒，D 需据任务设计协作返回，不可盲目重复操作。
+- 主页面导航、错误、刷新、停止及销毁使旧会话失效，旧结果丢弃。应用切后台停止当前任务；保持页面时不把重新显示误认成一次新导航。
+- 跨页任务当前安全地中断，需在新页重新观察/规划；本版不声称跨导航的多步 Agent 已完整实现。
+- 对话最多 40 条，仅在当前 App 页面实例内存保存；不写聊天数据库。新问题不自动发送其他页面的历史。
+- 相同 URL 重载仍生成新 session；snapshotRevision 是 B 的观察版本，不等于 A 的导航 session。
+
+## 给队友的最短接入步骤
+
+1. 读本文件和 AssistantContracts.ets，对齐字段。
+2. B/D 复制骨架并实现真实逻辑，放 rawfile/modules，加入 PluginAssets 的版本清单；不要把骨架直接当完成品。
+3. C 提供原生 ReasonerPort 并在 TeamBindings 导出实例；如果用 ModelGateway，可参考问答适配示例。模型密钥留在中转服务环境。
+4. 运行 `node --test tests/*.test.mjs`，再构建。
+5. 在正常网页中实测 B/C/D；接口演练只验收 A 的前端和接线状态，不能用作真实模型或任务成功率证据。

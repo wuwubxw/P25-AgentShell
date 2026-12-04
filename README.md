@@ -1,103 +1,85 @@
-# P25 浏览器端侧 Agent 框架 A 平台
+# P25 浏览器端侧 Agent 框架 · A 平台
 
-本仓库负责 **A 平台**：鸿蒙 App、网页宿主、团队模块注入与版本握手、原生消息边界、请求生命周期、C++ NAPI 扩展和模型网络通道。页面理解、任务规划、执行校验和撤销分别由 B/C/D 接入；本仓库不把平台自检称为完整 Agent。
+当前 **v0.4.0**。A 已提供「网页区＋原生助手面板」、完整前端状态流程与 B/C/D 接入契约。页面理解、模型问答/规划、执行校验和真正撤销由队友实现；当前普通模式没有把固定回复当成真实 AI。
 
-当前版本 **0.3.0**。按用户确认使用 HarmonyOS API 24 模拟器作为验收环境。课程正式要求已重新核对，范围与责任划分见 [课程要求对照](docs/课程要求对照.md)。
+<img src="docs/images/17-assistant-home.jpeg" alt="网页区与助手面板" width="310" />
+<img src="docs/images/18-assistant-missing.jpeg" alt="明确的模块接入提示" width="310" />
 
-<img src="docs/images/12-workspace-home.jpeg" alt="网页助手浏览页" width="310" />
-<img src="docs/images/15-workspace-platform.jpeg" alt="平台连接和组件检查" width="310" />
+## 现在可以怎么用
 
-## 先试一个看得见的例子
+1. 顶部输入 HTTPS 网址，点「前往」，网站在网页区打开。
+2. 下方选择「网页问答」或「操作任务」，输入内容并发送。
+3. 助手面板显示对话、阶段和结果；未接入时明确列出缺少的 B/C/D，不伪造答案。
+4. 计划返回后展示目标、内容与预期结果，用户可确认或拒绝；执行结果返回后，D 提供有效回执才出现「撤销最近一步」。
 
-首页填写一句话，点「发给 App」；原生「APP 收件箱」会显示这句话。填写回复、点「回复网页」，网页会显示真正收到的文本。这个演示走实际双向通信，不调用模型、不联网，也不冒充自动任务。点「重新开始体验」可重置。
+前端还提供展开/收起、发送/停止、清空对话、最近同页会话上下文、错误恢复及页面切换取消。网页不需要自带聊天功能，对话显示在 App 原生面板。
 
-界面使用统一的青绿色、卡片、紧凑导航与分区；平台页显示连接、通信计数及组件状态，设置页集中管理服务配置和测试回应。
+## 队友从哪里接
 
-## 本版提供什么
+先读 [A助手接入指南](docs/A助手接入指南.md)，完整类型在 [AssistantContracts.ets](entry/src/main/ets/platform/AssistantContracts.ets)。
 
-- **网页宿主**：地址输入、后退、首页、刷新、停止、加载进度和可恢复错误界面。
-- **生命周期**：控制器就绪门控、导航前取消旧会话、主页面错误锁存、迟到结果丢弃。
-- **团队接入**：按资源清单加载可信脚本，校验名称和版本，查询导出方法，支持异步结果。
-- **平台边界**：系统 caller-frame URL 检查、导航白名单、消息大小和速率限制。网页没有原生网络、文件或通用 eval 入口。
-- **原生扩展**：真实 C++ NAPI 字符串往返与 UTF-8 字节测量；独立于 Web JSProxy，不暴露给网页。
-- **取消与网络**：模块 AbortSignal、原生等待清理、模型 HTTP 取消与资源销毁。
-- **接入界面**：网页、平台、设置分区；主界面不展示 JSON 和内部日志，mock 回答保持明确标识。
+| 分工 | 接入位置 | A 已实现 |
+|---|---|---|
+| B 页面理解 | 实现网页 observer.snapshot，加入 PluginAssets 清单 | 快照调用、版本/方法握手、数据与页面身份校验 |
+| C 问答/规划 | 实现原生 ReasonerPort，在 TeamBindings 导出实例 | 问题、同页历史、页面摘要及服务地址传递；回答/计划显示、取消 |
+| D 执行/校验/撤销 | 实现网页 executor.execute、undo，加入 PluginAssets | 计划确认/拒绝、逐步调用、结果校验、撤销回执和状态显示 |
 
-同页恶意代码仍不可信；URL 和 session 不能代替敏感授权。请求取消也不是 D 的动作撤销。
+示例在 `examples/`，两个 JS 骨架明确抛出未实现，不默认注入。C 的 ModelGateway 适配示例仅供问答接线，不包含规划算法。
 
-## 文档入口
+## 开发验收入口
 
-| 文档 | 内容 |
+「平台」页保留 NAPI/网页连接检查、取消、子页边界和真实通信计数，另设开发验收区：
+
+- **接口演练**：仅对专用打包页面启用固定模拟 B/C/D，验证问答、计划确认/拒绝、结果、撤销和停止。界面持续标注模拟数据，不读真实网站、不调用 AI、不执行 DOM 操作。点「首页」退出并恢复正常绑定。
+- **通信验收页**：保留旧版手动网页发消息、App 收件箱回复的演示。
+
+正常首页不再把开发测试当成核心使用流程。平台计数不是 Agent 任务成功率。
+
+## 文档
+
+| 入口 | 用途 |
 |---|---|
-| [课程要求对照](docs/课程要求对照.md) | 正式评分、提交要求和 A 的责任边界 |
-| [需求说明书](docs/需求说明书.md) | 全项目目标与 A 的验收条件 |
-| [A 开发设计文档](docs/A开发设计文档.md) | 按已下载的官方 Word 模板章节组织的 A 设计稿 |
-| [设计说明书](docs/设计说明书.md) | 架构、模块、状态和技术取舍 |
-| [接口约定](docs/PROTOCOL.md) | v1 信封、插件、取消、网络接口 |
+| [A助手接入指南](docs/A助手接入指南.md) | B/C/D 字段、版本、绑定方法、流程与限制 |
+| [需求说明书](docs/需求说明书.md) | 全项目目标与 A 范围 |
+| [A开发设计文档](docs/A开发设计文档.md) | 按课程官方模板章节组织的 A 设计稿 |
+| [设计说明书](docs/设计说明书.md) | 平台架构与取舍 |
+| [PROTOCOL](docs/PROTOCOL.md) | 网页传输信封与原生契约入口 |
+| [课程要求对照](docs/课程要求对照.md) | 课程目标、评分与 A 的责任边界 |
+| [验证记录](docs/验证记录.md) | 各版本真实检查、截图、环境及未验证事项 |
+| [交接入口](docs/交接给下一位Codex.md) | 下一位成员或 Codex 接手顺序 |
 | [源码锚点](docs/源码锚点.md) | 本应用文件、行号和符号 |
-| [参考框架分析](docs/参考框架分析.md) | GitCode 原址、固定快照和静态源码依据 |
-| [系统接口核验](docs/A平台接口核验.md) | SDK 声明和原始问题分析 |
-| [验证记录](docs/验证记录.md) | 自动检查、模拟器结果、截图和未验证事项 |
-| [交接入口](docs/交接给下一位Codex.md) | 队友或下一位 Codex 从这里开始 |
+| [参考框架分析](docs/参考框架分析.md) | 参考仓库的静态证据，不等于上游系统运行链 |
 
-设计稿是 A 的分工材料；团队最终 Word、视频、PPT 和课程平台提交应汇总 B/C/D/E 成果，本仓库没有代团队提交。
+## 构建和安装
 
-## 构建和运行
-
-本机验证工具为 DevEco Studio 6.1.1.300、内置 HarmonyOS SDK 6.1.1.125/API 24。原生目标包含 `arm64-v8a`、`x86_64`；实际运行验证为 Pura 90 模拟器，不等于 ARM64 真机验证。声明最低 API 12，未在该版本设备实测。
+本机使用 DevEco Studio 6.1.1.300、内置 HarmonyOS SDK 6.1.1.125/API 24。用户确认老师允许 HarmonyOS 模拟器。实际运行为 Pura 90 x86_64 模拟器；arm64-v8a 仅构建，未在 ARM64 真机验证。声明最低 API 12，未在该版本设备实测。
 
 ```powershell
 .\tools\build.ps1
 # 其他安装位置：.\tools\build.ps1 -DevEcoHome '你的 DevEco 目录'
-```
-
-Hvigor 不支持中文工程路径，脚本自动复制到英文临时目录，再用 DevEco 自带 Node、Java、ohpm、CMake 编译。依赖为工程内的 native 类型包，无需下载额外应用库。源码、私有缓存、签名和本机配置分别管理；构建产物在 `evidence/entry-default-unsigned.hap`。
-
-本机模拟器接受该 unsigned 包；其他设备需要正常开发者签名，勿降低系统校验。可在 DevEco 打开脚本输出的英文目录运行，也可用 hdc 安装：
-
-```powershell
-& 'D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe' list targets
 & 'D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe' install -r 'evidence\entry-default-unsigned.hap'
 & 'D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe' shell aa start -a EntryAbility -b com.p25.agentshell
 ```
 
-## 队友怎么接入
+脚本自动复制到英文临时目录，再用 DevEco 自带 Node、Java、ohpm、CMake 编译。产物为 unsigned 开发验收包，本机模拟器接受安装，其他设备按正常开发者签名流程处理。签名私钥、本机配置、缓存及课程登录信息不进入仓库。
 
-B/D 实现真实脚本后，放进 `entry/src/main/resources/rawfile/modules/`，在 `PluginAssets.ets` 登记名称、版本与资源路径，按 [PROTOCOL](docs/PROTOCOL.md) 注册方法。版本握手失败时宿主不会标记 ready。示例 stub 不默认注入，也不执行任务。
-
-C 在原生侧使用 `BrowserPlatform.callModule`、`ModelGateway.ask`，为观察和步骤绑定页面会话；不要执行模型返回的任意 JS。D 在原生可信层判断风险、授权和操作结果。当前 visual 路线尚无截图适配器，若选用该路线需另行实现和验收。
-
-## 自动检查
+## 自动检查和设备验收
 
 ```powershell
-node --test tests/platform.test.mjs
+node --test tests/*.test.mjs
+python -X utf8 tools/assistant-smoke.py
 ```
 
-测试读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并对回环 HTTP 发实际请求；它不替代设备运行。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 `typescript.js`。运行结果见 `evidence/tests.log`。
+自动检查读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并发出真实回环 HTTP 请求；不等于系统设备验证。34 项通过记录见 `evidence/tests.log`。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 typescript.js。
 
-## 新版界面验收
+助手设备脚本要求指定的一台模拟器已安装新版并显示正常首页；按实际 UI 定位和输入，记录到 `evidence/assistant-v0.4.0/`，模拟流程和真实网站缺失提示分别记录。默认目标 `127.0.0.1:5555`，可设置 P25_DEVICE、P25_HDC。失败保留部分记录，不将部分通过算作全部通过。旧版 UI 验收脚本和截图仅用于历史核对，不冒充本版结果。
 
-`python -X utf8 tools/ui-smoke.py` 在已安装新版、显示首页的模拟器上操作真实网页和原生输入框，保存消息往返、重置、平台检查与设置页证据到 `evidence/ui-v0.3.0/`。20 项自动检查输出见 `evidence/tests.log`；其中新增两项检查自定义消息长度、旧会话、销毁及回复文本安全渲染。
+## 模型网络与边界
 
-## 受控设备验收
+`ModelGateway` 和 `tools/model-relay.mjs` 已提供原生网络接线。普通配置默认 TEAM_REASONER=undefined，设置页服务测试不会自动将 C 标记为完成。
 
-```powershell
-node tools/platform-fixtures.mjs
-# 另一个终端
-& 'D:\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe' rport tcp:8788 tcp:8788
-python -X utf8 tools/device-smoke.py
-```
+开发测试可运行 `node tools/model-relay.mjs`，配合 `hdc rport tcp:8787 tcp:8787`，在设置页测试原生 HTTP。真实模式由操作者设置 MODEL_BASE_URL、MODEL_API_KEY、MODEL_NAME 后运行 `node tools/model-relay.mjs --live`；密钥只留在中转服务环境。真实模型尚未验证，不能把 mock 或接口演练写成推理通过。
 
-脚本要求指定的一台模拟器正在显示本应用首页。默认目标 `127.0.0.1:5555`，可设置 `P25_DEVICE` 和 `P25_HDC`。它按实际 UI 文本定位按钮，检查 NAPI、异步模块、取消、子页面隔离、真实 HTTPS、主文档与子资源错误、恢复及原生模型 HTTP。失败会停止并保留部分结果，不把部分通过写成全部通过。
+同页恶意代码、网页摘要和模型计划仍是不可信数据；URL/session 不是敏感授权。D 须独立核验 DOM、风险和结果。停止请求不等于动作撤销；跨页任务当前安全中断后需重新观察和规划。A 的计划确认不能替代 D 对支付等高风险动作的专门授权。
 
-受控服务仅监听 `127.0.0.1:8788`；App 的本机验收环境默认关闭，开启时仅放行该端口四个固定网页路径。模型 fixture 回答有明确 mock 标识，并故意延迟以检查取消。它是 A 的生命周期验收，不是 E 的 20 页 Agent 测试集。
-
-用完关闭服务，并运行 `hdc fport rm tcp:8788 tcp:8788` 清理本次转发。
-
-## 模型接入
-
-日常无额度测试可用 `node tools/model-relay.mjs`（端口 8787）；设备端需相应 `hdc rport tcp:8787 tcp:8787`，在设置里输入服务地址和测试问题。
-
-真实模式由操作者在当前进程环境自行设置 `MODEL_BASE_URL`、`MODEL_API_KEY`、`MODEL_NAME`，再运行 `node tools/model-relay.mjs --live`。密钥不进入 App、网页、日志、截图或 Git。未提供真实凭证时不能验证真实模型，更不能宣称端侧推理完成。
-
-公开仓库：[wuwubxw/P25-AgentShell](https://github.com/wuwubxw/P25-AgentShell)。开发验收安装包和工程包见 [v0.3.0 Release](https://github.com/wuwubxw/P25-AgentShell/releases/tag/v0.3.0)。
+公开仓库：[wuwubxw/P25-AgentShell](https://github.com/wuwubxw/P25-AgentShell)。开发安装包、工程 ZIP 与摘要见 [v0.4.0 Release](https://github.com/wuwubxw/P25-AgentShell/releases/tag/v0.4.0)。

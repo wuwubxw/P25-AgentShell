@@ -1,1 +1,1 @@
-{"name":"entry","version":"0.3.0","description":"P25 native Web platform","main":"","author":"P25 A","license":"Apache-2.0","dependencies":{"libp25_bridge.so":"file:./src/main/cpp/types/libp25_bridge"}}
+{"name":"entry","version":"0.4.0","description":"P25 native Web platform","main":"","author":"P25 A","license":"Apache-2.0","dependencies":{"libp25_bridge.so":"file:./src/main/cpp/types/libp25_bridge"}}

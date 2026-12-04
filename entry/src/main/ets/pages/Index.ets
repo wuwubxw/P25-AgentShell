@@ -8,6 +8,11 @@ import { ModelGateway } from '../platform/ModelGateway';
 import { PlatformMetrics, PlatformDescription, TrustedPlugin } from '../platform/Protocol';
 import { PLUGIN_ASSETS } from '../platform/PluginAssets';
 import { isAllowedPage, normalizePage, matchesCaller } from '../platform/NavigationPolicy';
+import { AssistantSession } from '../platform/AssistantSession';
+import { AssistantState, AssistantPorts, AssistantStep, ChatEntry, PageContext } from '../platform/AssistantContracts';
+import { WebObserverAdapter, WebExecutorAdapter } from '../platform/AssistantAdapters';
+import { FixtureObserver, FixtureReasoner, FixtureExecutor } from '../platform/AssistantFixtures';
+import { TEAM_REASONER } from '../platform/TeamBindings';
 
 @Entry
 @Component
@@ -37,6 +42,14 @@ struct Index {
   @State private demoSending: boolean = false;
   @State private demoDelivered: boolean = false;
   @State private metrics: PlatformMetrics = new PlatformMetrics();
+  @State private assistantState: AssistantState = new AssistantState();
+  @State private assistantInput: string = '';
+  @State private assistantMode: string = 'answer';
+  @State private assistantExpanded: boolean = false;
+  @State private assistantEditing: boolean = false;
+  @State private developerPage: boolean = false;
+  @State private interfaceFixture: boolean = false;
+  @State private pageTitle: string = '开始使用';
   private controller: webview.WebviewController = new webview.WebviewController();
   private generation: number = 0;
   private modelGeneration: number = 0;
@@ -60,14 +73,78 @@ struct Index {
     } catch (_) { return false; }
   });
   private model: ModelGateway = new ModelGateway();
+  private chatScroller: Scroller = new Scroller();
+  private assistantInputController: TextInputController = new TextInputController();
+  private assistantIsFixture: boolean = false;
+  private assistant: AssistantSession = this.createAssistant(false);
+
+  private createAssistant(fixture: boolean): AssistantSession {
+    const ports: AssistantPorts = fixture ?
+      { observer: new FixtureObserver(), reasoner: new FixtureReasoner(), executor: new FixtureExecutor() } :
+      { observer: new WebObserverAdapter(this.platform), reasoner: TEAM_REASONER, executor: new WebExecutorAdapter(this.platform) };
+    const session = new AssistantSession(ports, (state: AssistantState) => {
+      this.assistantState = state;
+      setTimeout(() => { try { this.chatScroller.scrollEdge(Edge.Bottom); } catch (_) {} }, 40);
+    });
+    session.configureModelEndpoint(this.endpoint);
+    return session;
+  }
+
+  private connectAssistant(current: string, description: PlatformDescription): void {
+    const fixture = current === 'resource://rawfile/assistant_fixture.html';
+    if (fixture !== this.assistantIsFixture) {
+      this.assistant.pageChanged(); this.assistant = this.createAssistant(fixture); this.assistantIsFixture = fixture;
+    }
+    this.interfaceFixture = fixture;
+    this.developerPage = current === 'resource://rawfile/demo.html';
+    try { this.pageTitle = this.controller.getTitle() || '当前网页'; } catch (_) { this.pageTitle = '当前网页'; }
+    const observer = description.modules.some((info) => info.name === 'observer' && info.methods.includes('snapshot'));
+    const executor = description.modules.some((info) => info.name === 'executor' && info.methods.includes('execute') && info.methods.includes('undo'));
+    const page: PageContext = { session: this.platform.currentSession(), url: current, title: this.pageTitle };
+    this.assistant.connect(page, fixture || observer, fixture || executor, fixture);
+  }
+
+  private async sendAssistant(): Promise<void> {
+    const question = this.assistantInput.trim();
+    if (!question || this.assistantState.busy || this.assistantState.canConfirm) { return; }
+    try { this.assistantInputController.stopEditing(); } catch (_) {}
+    this.assistantEditing = false;
+    this.assistantInput = ''; this.assistantExpanded = true;
+    try { await this.assistant.submit(question, this.assistantMode); } catch (_) {}
+  }
+
+  private openDeveloperPage(fixture: boolean): void {
+    if (!this.attached) { return; }
+    try {
+      this.beginNavigation(); this.tab = 0;
+      this.assistantExpanded = fixture;
+      this.controller.loadUrl(fixture ? $rawfile('assistant_fixture.html') : $rawfile('demo.html'));
+    } catch (_) { this.failPage(); }
+  }
+
+  private phaseLabel(): string {
+    if (this.assistantState.phase === 'observing') { return '读取网页中'; }
+    if (this.assistantState.phase === 'thinking') { return '等待回答中'; }
+    if (this.assistantState.phase === 'confirm') { return '等待你确认'; }
+    if (this.assistantState.phase === 'executing') { return '执行与校验中'; }
+    if (this.assistantState.phase === 'undoing') { return '请求撤销中'; }
+    if (this.assistantState.phase === 'completed') { return '已返回结果'; }
+    if (this.assistantState.phase === 'cancelled') { return '已停止'; }
+    if (this.assistantState.phase === 'error') { return '需要检查'; }
+    if (this.assistantState.phase === 'blocked') { return '等待模块接入'; }
+    return this.ready ? '可以输入问题' : '等待网页连接';
+  }
 
   private invalidate(): void {
+    this.assistant.pageChanged();
     this.generation++;
     this.ready = false;
     this.trustedPage = '';
     this.demoIncoming = '';
     this.demoDelivered = false;
     this.demoSending = false;
+    this.developerPage = false;
+    this.interfaceFixture = false;
     this.platform.reset();
     this.metrics = this.platform.snapshotMetrics();
   }
@@ -126,6 +203,7 @@ struct Index {
       this.pluginSummary = `${description.modules.length} 个页面组件已就绪`;
       this.observerRegistered = description.modules.some((info) => info.name === 'observer');
       this.executorRegistered = description.modules.some((info) => info.name === 'executor');
+      this.connectAssistant(current, description);
       this.metrics = this.platform.snapshotMetrics();
     } catch (_) {
       if (generation === this.generation && !this.failed) {
@@ -151,7 +229,7 @@ struct Index {
     if (!this.attached) { return; }
     try {
       this.beginNavigation();
-      this.controller.loadUrl($rawfile('demo.html'));
+      this.controller.loadUrl($rawfile('workspace.html'));
     } catch (_) { this.failPage(); }
   }
 
@@ -252,13 +330,122 @@ struct Index {
     }
   }
 
-  onPageHide(): void { this.platform.cancelAll(); this.cancelModel(); }
+  onPageHide(): void {
+    if (this.assistantState.busy || this.assistantState.canConfirm) { this.assistant.cancel(); }
+    this.platform.cancelAll(); this.cancelModel();
+  }
 
   aboutToDisappear(): void {
     this.invalidate();
     this.cancelModel();
     try { this.controller.deleteJavaScriptRegister('P25Native'); } catch (_) {}
     this.attached = false;
+  }
+
+  @Builder
+  assistantPanel() {
+    Column({ space: 8 }) {
+      Row({ space: 8 }) {
+        Text('助手面板').fontSize(14).fontWeight(FontWeight.Bold).fontColor('#142B36')
+        Text(this.phaseLabel()).fontSize(10).fontColor('#087F72')
+        Blank()
+        if (this.assistantExpanded) {
+          Button('清空对话', { type: ButtonType.Normal }).height(27).fontSize(10).backgroundColor(Color.Transparent)
+            .fontColor('#71808B').enabled(!this.assistantState.busy && !this.assistantState.canConfirm)
+            .onClick(() => this.assistant.clear())
+        }
+        Button(this.assistantExpanded ? '收起助手' : '展开助手', { type: ButtonType.Normal }).height(27).fontSize(10)
+          .backgroundColor('#EFF5F3').fontColor('#087F72').borderRadius(8)
+          .onClick(() => this.assistantExpanded = !this.assistantExpanded)
+      }.width('100%')
+      if (this.assistantState.demo) {
+        Text('接口演练 · 模拟数据，不调用 AI，不操作实际网页').fontSize(10).fontColor('#9C5C20')
+          .width('100%').padding(8).backgroundColor('#FFF4DF').borderRadius(8)
+      }
+      if (this.assistantExpanded) {
+        Row({ space: 6 }) {
+          Text(this.assistantState.observer ? 'B 网页理解：已接入' : 'B 网页理解：待接入').fontSize(10).fontColor('#71808B')
+          Text(this.assistantState.reasoner ? 'C 问答：已接入' : 'C 问答：待接入').fontSize(10).fontColor('#71808B')
+          Text(this.assistantState.executor ? 'D 执行：已接入' : 'D 执行：待接入').fontSize(10).fontColor('#71808B')
+        }.width('100%')
+        Scroll(this.chatScroller) {
+          Column({ space: 9 }) {
+            if (this.assistantState.messages.length === 0) {
+              Text('围绕当前网页提问，或描述你希望完成的任务。').fontSize(13).fontColor('#526670').width('100%')
+              Text(this.assistantState.detail).fontSize(11).fontColor('#88939D').lineHeight(18).width('100%')
+            }
+            ForEach(this.assistantState.messages, (entry: ChatEntry) => {
+              Column({ space: 5 }) {
+                Text(entry.role === 'user' ? '你' : entry.role === 'assistant' ? '助手' : '接入提示')
+                  .fontSize(10).fontColor('#71808B').width('100%')
+                Text(entry.text).fontSize(13).fontColor('#243D47').lineHeight(20).width('100%')
+              }.padding(11).width('100%').borderRadius(12)
+                .backgroundColor(entry.role === 'user' ? '#E5F3ED' : '#F3F6F8')
+            }, (entry: ChatEntry) => entry.id)
+            if (this.assistantState.busy) {
+              Row({ space: 8 }) {
+                LoadingProgress().width(18).height(18).color('#087F72')
+                Text(this.assistantState.detail).fontSize(12).fontColor('#526670')
+              }.width('100%')
+            }
+            if (this.assistantState.steps.length > 0) {
+              Column({ space: 8 }) {
+                Text('操作计划').fontSize(13).fontWeight(FontWeight.Bold).width('100%')
+                ForEach(this.assistantState.steps, (step: AssistantStep, index: number) => {
+                  Column({ space: 4 }) {
+                    Text(`${index + 1}. ${this.assistantState.stepLabels[index]}`).fontSize(12).fontColor('#294750').width('100%')
+                    if (step.value.length > 0) {
+                      Text(`内容：${step.value}`).fontSize(11).fontColor('#526670').width('100%')
+                    }
+                    Text(`预期：${step.expected}`).fontSize(11).fontColor('#71808B').width('100%')
+                  }.width('100%')
+                })
+                ForEach(this.assistantState.stepResults, (result: string) => {
+                  Text(result).fontSize(12).fontColor('#526670').width('100%')
+                })
+                if (this.assistantState.canConfirm) {
+                  Text('请先检查计划，执行模块仍需独立判断风险。').fontSize(10).fontColor('#9C5C20').width('100%')
+                  Row({ space: 8 }) {
+                    Button('确认执行', { type: ButtonType.Normal }).height(35).fontSize(12).borderRadius(9)
+                      .backgroundColor('#087F72').onClick(() => this.assistant.confirm())
+                    Button('拒绝计划', { type: ButtonType.Normal }).height(35).fontSize(12).borderRadius(9)
+                      .backgroundColor('#EDF2F5').fontColor('#526670').onClick(() => this.assistant.cancel())
+                  }.width('100%')
+                }
+              }.padding(12).width('100%').backgroundColor('#F4F7FA').borderRadius(12)
+            }
+            if (this.assistantState.canUndo && !this.assistantState.busy) {
+              Button('撤销最近一步', { type: ButtonType.Normal }).height(35).fontSize(12).borderRadius(9)
+                .backgroundColor('#FFF0DC').fontColor('#9C5C20').onClick(() => this.assistant.undo())
+            }
+          }.width('100%')
+        }.height(this.assistantEditing ? 70 : 175).width('100%').scrollBar(BarState.Auto)
+      }
+      Row({ space: 6 }) {
+        Button('网页问答', { type: ButtonType.Normal }).fontSize(11).height(27).borderRadius(8)
+          .backgroundColor(this.assistantMode === 'answer' ? '#E1F4ED' : '#F3F6F8').fontColor('#37665B')
+          .enabled(!this.assistantState.busy && !this.assistantState.canConfirm).onClick(() => this.assistantMode = 'answer')
+        Button('操作任务', { type: ButtonType.Normal }).fontSize(11).height(27).borderRadius(8)
+          .backgroundColor(this.assistantMode === 'task' ? '#E1F4ED' : '#F3F6F8').fontColor('#37665B')
+          .enabled(!this.assistantState.busy && !this.assistantState.canConfirm).onClick(() => this.assistantMode = 'task')
+        Blank()
+        Text(this.interfaceFixture ? '模拟演练页' : this.pageTitle).fontSize(10).fontColor('#88939D')
+          .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).layoutWeight(1).textAlign(TextAlign.End)
+      }.width('100%')
+      Row({ space: 8 }) {
+        TextInput({ text: this.assistantInput, placeholder: this.assistantMode === 'answer' ? '问当前网页一个问题' : '描述希望完成的网页任务',
+          controller: this.assistantInputController })
+          .height(42).fontSize(12).maxLength(1200).layoutWeight(1).backgroundColor('#F1F6F5').borderRadius(11)
+          .enabled(!this.assistantState.busy && !this.assistantState.canConfirm)
+          .onChange((value: string) => this.assistantInput = value).onEditChange((editing: boolean) => this.assistantEditing = editing)
+          .onSubmit(() => this.sendAssistant())
+        Button(this.assistantState.busy ? '停止请求' : '发送', { type: ButtonType.Normal }).height(42).fontSize(12)
+          .borderRadius(11).backgroundColor(this.assistantState.busy ? '#AD5947' : '#087F72')
+          .enabled(this.assistantState.busy || (!this.assistantState.canConfirm && this.assistantInput.trim().length > 0))
+          .onClick(() => { if (this.assistantState.busy) { this.assistant.cancel(); } else { this.sendAssistant(); } })
+      }.width('100%')
+      Text('发送后读取当前页摘要；模型服务由团队配置。').fontSize(9).fontColor('#88939D').width('100%')
+    }.padding(12).margin({ top: 8 }).width('100%').backgroundColor(Color.White).borderRadius(18)
   }
 
   @Builder
@@ -304,7 +491,7 @@ struct Index {
           .fontColor(this.ready ? '#087F72' : '#71808B').backgroundColor(this.ready ? '#E1F4ED' : '#E9EDF2')
           .padding({ left: 10, right: 10, top: 7, bottom: 7 }).borderRadius(20)
       }.width('100%').padding({ top: 15, bottom: 15, left: 5, right: 5 })
-      if (this.tab === 0) {
+      if (this.tab === 0 && !this.assistantEditing) {
         Row({ space: 8 }) {
           TextInput({ text: this.address, placeholder: '输入网站地址' }).height(43).fontSize(13)
             .onChange((value: string) => this.address = value).layoutWeight(1).backgroundColor(Color.White).borderRadius(13)
@@ -329,7 +516,7 @@ struct Index {
         }
       }
       Stack() {
-        Web({ src: $rawfile('demo.html'), controller: this.controller })
+        Web({ src: $rawfile('workspace.html'), controller: this.controller })
           .javaScriptAccess(true).domStorageAccess(true).fileAccess(false).mixedMode(MixedMode.None)
           .javaScriptProxy({ object: this.bridge, name: 'P25Native', methodList: ['postMessage'], controller: this.controller })
           .onControllerAttached(() => this.attached = true)
@@ -366,6 +553,7 @@ struct Index {
           }.width('100%').height('100%').justifyContent(FlexAlign.Center).backgroundColor('#F8FAFC')
         }
       }.layoutWeight(1).width('100%').borderRadius(20).clip(true).visibility(this.tab === 0 ? Visibility.Visible : Visibility.None)
+      if (this.tab === 0 && !this.developerPage) { this.assistantPanel() }
       if (this.tab === 0 && this.demoIncoming.length > 0) {
         Column({ space: 8 }) {
           Row() {
@@ -433,6 +621,14 @@ struct Index {
               this.moduleRow('C', '任务规划', '等待队友接入任务规划模块', false)
               this.moduleRow('D', '动作与校验', this.executorRegistered ? '已注册，等待任务验收' : '等待队友接入执行与校验模块', this.executorRegistered)
             }.padding(18).backgroundColor(Color.White).borderRadius(20).width('100%')
+            Column({ space: 10 }) {
+              Text('开发验收').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%')
+              Text('以下为接线检查入口，模拟数据不会被当成真实模型或任务结果。').fontSize(11).fontColor('#71808B').width('100%')
+              Button('接口演练', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
+                .backgroundColor('#E1F4ED').fontColor('#087F72').enabled(this.attached).onClick(() => this.openDeveloperPage(true))
+              Button('通信验收页', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
+                .backgroundColor('#F0F3F7').fontColor('#526670').enabled(this.attached).onClick(() => this.openDeveloperPage(false))
+            }.padding(18).width('100%').backgroundColor(Color.White).borderRadius(20)
           }.padding({ top: 8, bottom: 16, left: 3, right: 3 }).width('100%')
         }.layoutWeight(1).width('100%').scrollBar(BarState.Off)
       }
@@ -451,7 +647,9 @@ struct Index {
               Text('模型服务').fontSize(17).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%')
               Text('服务地址').fontSize(12).fontColor('#526670').width('100%')
               TextInput({ text: this.endpoint, placeholder: 'HTTPS 服务地址' }).height(44).fontSize(12)
-                .backgroundColor('#F4F7FA').borderRadius(12).onChange((value: string) => this.endpoint = value)
+                .backgroundColor('#F4F7FA').borderRadius(12).onChange((value: string) => {
+                  this.endpoint = value; this.assistant.configureModelEndpoint(value);
+                })
               Text('支持 HTTPS 服务或本机测试服务。').fontSize(11).fontColor('#88939D').width('100%')
               Text('试着问一句').fontSize(12).fontColor('#526670').width('100%')
               TextArea({ text: this.prompt, placeholder: '输入一个测试问题' }).height(88).fontSize(14)
