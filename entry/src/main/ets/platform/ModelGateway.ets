@@ -11,7 +11,17 @@ interface GatewayQuestion {
 
 // App-only service. API keys stay in the local relay environment, never in the Web page.
 export class ModelGateway {
+  private active: http.HttpRequest | undefined = undefined;
+
+  cancel(): void {
+    if (this.active) {
+      this.active.destroy();
+      this.active = undefined;
+    }
+  }
+
   async ask(endpoint: string, prompt: string): Promise<GatewayReply> {
+    if (this.active) { throw new Error('MODEL_BUSY'); }
     if (!/^https:\/\/[^\s]+\/ask$/.test(endpoint) &&
       !/^http:\/\/127\.0\.0\.1:[0-9]{2,5}\/ask$/.test(endpoint)) {
       throw new Error('模型地址需为 HTTPS /ask 或本机转发地址');
@@ -23,6 +33,7 @@ export class ModelGateway {
     const question: GatewayQuestion = { prompt: prompt };
     try {
       request = http.createHttp();
+      this.active = request;
       const response = await request.request(endpoint, {
         method: http.RequestMethod.POST,
         header: { 'Content-Type': 'application/json' },
@@ -43,7 +54,10 @@ export class ModelGateway {
       }
       return reply;
     } finally {
-      request?.destroy();
+      if (request && this.active === request) {
+        request.destroy();
+        this.active = undefined;
+      }
     }
   }
 }

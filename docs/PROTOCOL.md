@@ -4,6 +4,25 @@
 
 App 发出带编号的消息，网页处理后把相同编号的结果发回来；5 秒没回复就报超时，跳页就取消旧请求。
 
+v0.2.0 保持信封版本 1，增加模块清单、导出方法和协作取消。以下旧版双参数注册仍兼容，但加入原生必需插件清单时应声明明确的版本。
+
+## v0.2.0 插件与生命周期扩展
+
+团队可信文件在 `PluginAssets.ets` 中列出名称、版本与 rawfile 路径。原生依次注入后查询 `platform.describe`，必需模块缺失或版本不一致时不得进入 ready。`platform_health` 是 A 的真实自检组件，不是 B/D 实现。
+
+```js
+window.P25Platform.registerModule('observer', async (method, args, context) => {
+  // B 的实际实现。长任务应协作响应 context.signal。
+  return { /* 可序列化结果 */ };
+}, { version: '0.1.0', methods: ['snapshot'] });
+```
+
+`platform.describe` 返回 `{protocol:1, modules:[{name,version,methods}]}`。`platform.cancel` 的 payload 是待取消的原请求编号；这是一条不等待最终结果的控制消息。原生先结束等待，页面侧用 AbortController 通知模块并丢弃迟到结果；没有响应信号的外部动作不保证终止，取消不等于业务撤销。
+
+网页到原生还需通过系统 caller-frame URL 检查，以及每条 65536 个 JS 字符、每秒 64 条的桥接上限。当前页面内容仍不可信；同 URL 子框架的身份不能仅靠 URL 区分，任何授权不能仅依靠 session 或网页回包。页面导航、主页面错误、停止和组件退出使原生旧请求失效。
+
+原生另有 `libp25_bridge.so` 的 `inspectText` 接口，返回文本与 UTF-8 字节数，测量上限为 65536 字节。它只由 ArkTS 导入，不通过 JSProxy 暴露给网页；不要混淆此字节上限和网页信封的字符上限。
+
 ## 传输信封
 
 原生 ArkTS 类型：`entry/src/main/ets/platform/Protocol.ets`。跨 JSProxy 边界一律使用 JSON 字符串，内层 payload 也为字符串。
@@ -17,7 +36,7 @@ App 发出带编号的消息，网页处理后把相同编号的结果发回来�
 | version | 固定数字 1 |
 | session | 由 App 每次主页面导航重新生成；仅用于排除旧消息，不是秘密或认证凭据 |
 | id | App 生成的递增请求编号；结果必须原样返回 |
-| type | `platform.ping`、`module.call`、`bridge.result`、`page.event` |
+| type | `platform.ping`、`platform.describe`、`platform.cancel`、`module.call`、`bridge.result`、`page.event` |
 | payload | JSON 字符串；`page.event` 唯一允许的测试值为 `DEMO_PAGE_HELLO` |
 | ok / error | 结果成功标记与简短错误码；接收 ACK 不代表动作成功 |
 

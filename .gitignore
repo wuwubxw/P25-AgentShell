@@ -13,3 +13,5 @@ evidence/*.hap
 evidence/*.png
 evidence/emulator-screen.jpeg
 evidence/layout-model-panel.json
+evidence/a-platform/current.json
+deliverables/

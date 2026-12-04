@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.5.0)
+project(p25_bridge)
+if(DEFINED PACKAGE_FIND_FILE)
+    include(${PACKAGE_FIND_FILE})
+endif()
+add_library(p25_bridge SHARED napi_init.cpp)
+target_link_libraries(p25_bridge PUBLIC libace_napi.z.so)

@@ -1,0 +1,72 @@
+[
+  {
+    "case": "local-connected",
+    "result": "pass",
+    "observed": "网页已连接"
+  },
+  {
+    "case": "native-and-module",
+    "result": "pass",
+    "observed": "网页连接、页面组件、原生扩展均正常。"
+  },
+  {
+    "case": "cooperative-cancel",
+    "result": "pass",
+    "observed": "取消正常，等待中的平台请求已结束。"
+  },
+  {
+    "case": "frame-isolation",
+    "result": "pass",
+    "observed": "子页面隔离检查通过。"
+  },
+  {
+    "case": "https-connected",
+    "result": "pass",
+    "observed": "网页已连接"
+  },
+  {
+    "case": "https-module",
+    "result": "pass",
+    "observed": "网页连接、页面组件、原生扩展均正常。"
+  },
+  {
+    "case": "local-http-fixture",
+    "result": "pass",
+    "observed": "网页已连接"
+  },
+  {
+    "case": "subresource-error-keeps-ready",
+    "result": "pass",
+    "observed": "网页已连接"
+  },
+  {
+    "case": "http-error-ui",
+    "result": "pass",
+    "observed": "暂时无法打开网页"
+  },
+  {
+    "case": "recovered-home",
+    "result": "pass",
+    "observed": "网页已连接"
+  },
+  {
+    "case": "recovered-check",
+    "result": "pass",
+    "observed": "网页连接、页面组件、原生扩展均正常。"
+  },
+  {
+    "case": "native-model-http",
+    "result": "pass",
+    "observed": "模拟服务回应（非真实 AI）\n本机验收服务已收到问题。"
+  },
+  {
+    "case": "native-model-cancel",
+    "result": "pass",
+    "observed": "请求已停止。"
+  },
+  {
+    "case": "native-log-markers",
+    "result": "pass",
+    "observed": "UTF-8=10; main HTTP 503; resource 404; frame isolation"
+  }
+]

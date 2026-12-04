@@ -7,7 +7,7 @@ section{padding:18px;background:white;border-radius:14px;margin:14px 0}#status{w
 </style></head><body><main><h2>欢迎使用网页助手</h2><p>先在这里试试网页与助手的连接。</p>
 <section><b id="bridge">正在连接…</b><p>连接后，点击下方按钮向助手打个招呼。</p>
 <button id="hello" disabled>发送测试消息</button><div id="status" role="status"></div></section>
-<section><p>想浏览网页？在上方输入网址，再点击“打开”。</p><p>目前可体验网页浏览与连接测试，自动操作功能仍在开发中。</p></section>
+<section><p>想浏览网页？在上方输入网址，再点击“前往”。</p><p>在“平台”页检查连接，在“设置”页连接模型服务。自动操作由团队组件提供。</p></section>
 <script>
 window.addEventListener('p25:ready', () => {
  document.getElementById('bridge').textContent = '连接成功';
