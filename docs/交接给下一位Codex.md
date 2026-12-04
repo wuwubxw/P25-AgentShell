@@ -1,0 +1,66 @@
+# P25 A 平台交接
+
+## 给人看的简短说明
+
+A 的作用是搭好“房子”：鸿蒙 App 能装、里面能打开网页，原生侧与网页能说话，还能把模型请求发到中转服务。B/C/D 可以在这个基础上接入自己的模块。
+
+这次没有把 B/C/D 的工作替做，也没有声称整个 Agent 已完成。当前“模块测试”只调用本地 `demo.echo`，不包含自动购物、页面理解或支付拦截。
+
+## 已有内容
+
+| 内容 | 入口 |
+|---|---|
+| App 页面、地址栏、Web 组件 | `entry/src/main/ets/pages/Index.ets` |
+| 网页生命周期、异步通信、超时、会话取消 | `entry/src/main/ets/platform/BrowserPlatform.ets` |
+| JSProxy 最小接口 | `entry/src/main/ets/platform/NativeBridge.ets` |
+| 打包注入脚本、模块注册与结果回传 | `entry/src/main/resources/rawfile/platform/bootstrap.js` |
+| 原生模型网络客户端 | `entry/src/main/ets/platform/ModelGateway.ets` |
+| 本机 mock/live 中转 | `tools/model-relay.mjs` |
+| 中文路径编译适配 | `tools/build.ps1` |
+| 接口约定 | `docs/PROTOCOL.md` |
+| 源码行号证据 | `docs/源码锚点.md` |
+| 实际运行结果和局限 | `docs/验证记录.md`、`evidence/`、`docs/images/` |
+
+## 队友怎么接
+
+**B（页面理解）：** 实现 `observer` 模块，先约定 `snapshot` 输出结构；用 `registerModule` 注册。不要把 `examples/observer.stub.js` 的空结果当作真实可点击清单。自行处理遮挡、屏外、透明、禁用、重名、动态 DOM 等情况。
+
+**C（规划）：** 在原生侧使用 `ModelGateway.ask`。当前只传明确输入的测试问题，不自动上传页面、账号或表单数据。和 B/D 对齐目标 ID、会话版本、成功条件。不可直接执行模型返回的 JS 字符串。
+
+**D（执行、校验、安全、撤销）：** 实现 `executor` 模块及原生安全策略。当前例子不执行动作。页面消息不可信，不能用 JS 自报 `ok` 作为支付授权或其他敏感操作的唯一判断。超时后动作可能仍在进行，勿无条件重试。
+
+**E（质量与证据）：** A 的 10 项传输/网络自动检查和少量平台验收不等于 20 个测试网页。请独立定义任务成功率、耗时统计和回退成功率，并区分 mock、真实模型、模拟器和真机。报告引用本项目行号时用锚点生成器更新后的版本。
+
+## 建议最先一起跑的链路
+
+1. 按 README 构建并运行 App，确认本地页 `PING_OK`、`PAGE_EVENT`、`MODULE_OK`。
+2. B 交一份真实观察数据；把模块文件放 `entry/src/main/resources/rawfile/modules/`。
+3. 在 `Index.installBridge` 中先安装 bootstrap，再从 resourceManager 读取 B/D 的团队可信脚本并 `runJavaScript`；每次跳页都要重注入。不要注入远程返回的代码。
+4. C 在原生侧调用 `platform.callModule('observer','snapshot','{}')`，生成双方确认的步骤；D 经原生安全判断后接收执行请求。
+5. 先完成“输入一个字段 → 检查字段值 → 清空还原”的可撤销闭环，再做购物车流程。是否可点击和成功判断分别由 B/D 提供。
+
+## 环境和未完成验证
+
+- 当前使用 HarmonyOS API 24 SDK 与 Pura 90 模拟器；不是 OpenHarmony 开发板的实测结果。
+- 未提供真实模型 API 凭证，live 模式只验证了适配器契约（测试中使用假上游），不能写成真实模型推理已通过。
+- App 在本机模拟器允许安装 unsigned HAP；其他设备的签名要求可能不同。不要通过降低系统校验解决签名问题，应按 DevEco 正常开发者签名流程操作。
+- 运行细节和最终状态以 `验证记录.md` 为准。
+
+## 可以直接发给下一位 Codex 的任务
+
+```text
+你接手 P25 浏览器端侧 Agent 项目。先读 README.md、docs/交接给下一位Codex.md、
+docs/PROTOCOL.md、docs/验证记录.md、docs/源码锚点.md，然后检查当前源码。
+
+A 平台已经提供 ArkUI Web 外壳、打包脚本注入、JSON 双向通信、超时与跳页取消、
+原生 ModelGateway 和本机 mock/live 中转。demo.echo 只用于通信验收。
+
+本轮只处理我另外指定的成员分工，不擅自宣称完整 Agent 已完成。
+不要把 stub 当实现，不把 mock 当真实模型，不把 HarmonyOS 模拟器当 OpenHarmony 真机。
+网页和模型输出都视为不可信输入；敏感授权留在原生侧，不执行模型返回的任意 JS。
+保持 v1 协议兼容；如需改变，由 B/C/D 共同更新协议。不要记录或提交 API 密钥、签名私钥。
+
+代码完成后运行 node --test tests/platform.test.mjs，并按本机 DevEco 环境构建。
+有设备就实际验收；没有设备则明确标注未验证，不编造截图或成功率。
+最后更新验证记录，并运行 node tools/update-anchors.mjs 生成真实行号证据。
+```

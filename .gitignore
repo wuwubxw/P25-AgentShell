@@ -1,0 +1,15 @@
+.hvigor/
+oh_modules/
+node_modules/
+**/build/
+local.properties
+.idea/
+*.p12
+*.p7b
+*.cer
+.env
+.local/
+evidence/*.hap
+evidence/*.png
+evidence/emulator-screen.jpeg
+evidence/layout-model-panel.json

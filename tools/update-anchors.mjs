@@ -1,0 +1,36 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const anchors = [
+  ['entry/src/main/ets/entryability/EntryAbility.ets', 'EntryAbility.onWindowStageCreate', 'onWindowStageCreate(', '加载 ArkUI 主页面'],
+  ['entry/src/main/ets/pages/Index.ets', 'Index.build', '  build() {', '原生 App 与 Web 组件'],
+  ['entry/src/main/ets/pages/Index.ets', 'Index.installBridge', 'private async installBridge(', '读取打包脚本并在页面完成后注入'],
+  ['entry/src/main/ets/pages/Index.ets', 'Index.openPage', 'private openPage(', 'HTTPS 地址输入与打开'],
+  ['entry/src/main/ets/pages/Index.ets', 'Index.onPageBegin', '.onPageBegin(', '跳转时取消旧页面通信'],
+  ['entry/src/main/ets/platform/NativeBridge.ets', 'NativeBridge.postMessage', '  postMessage(', '网页唯一暴露的原生入口'],
+  ['entry/src/main/ets/platform/BrowserPlatform.ets', 'BrowserPlatform.reset', '  reset()', '会话轮换与挂起请求取消'],
+  ['entry/src/main/ets/platform/BrowserPlatform.ets', 'BrowserPlatform.install', '  async install(', '注入后执行真实 ping 握手'],
+  ['entry/src/main/ets/platform/BrowserPlatform.ets', 'BrowserPlatform.callModule', '  callModule(', 'B/D 的原生调用入口'],
+  ['entry/src/main/ets/platform/BrowserPlatform.ets', 'BrowserPlatform.request', '  private request(', '编号、大小限制、并发上限、超时'],
+  ['entry/src/main/ets/platform/BrowserPlatform.ets', 'BrowserPlatform.receive', '  receive(', '解析网页结果并关联原请求'],
+  ['entry/src/main/resources/rawfile/platform/bootstrap.js', '__P25Install', 'window.__P25Install =', '主页面脚本初始化'],
+  ['entry/src/main/resources/rawfile/platform/bootstrap.js', 'P25Platform.registerModule', '      registerModule(', 'B/D 的 JS 模块注册入口'],
+  ['entry/src/main/resources/rawfile/platform/bootstrap.js', 'P25Platform.receive', '      receive(', '异步消息分派与结果回传'],
+  ['entry/src/main/ets/platform/ModelGateway.ets', 'ModelGateway.ask', '  async ask(', '原生 HTTP、超时、响应校验与资源释放'],
+  ['tools/model-relay.mjs', 'createRelay', 'export function createRelay(', 'mock/live 网络中转，密钥仅在进程环境'],
+  ['tools/build.ps1', 'ASCII_staging', '$buildRoot =', '中文源码目录的英文临时构建适配']
+];
+const rows = anchors.map(([file, symbol, needle, purpose]) => {
+  const lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/);
+  const line = lines.findIndex(value => value.includes(needle)) + 1;
+  if (!line) throw new Error(`Missing anchor: ${file}#${symbol}`);
+  return `| \`${file}:${line}#${symbol}\` | ${purpose} |`;
+});
+fs.writeFileSync(path.join(root, 'docs/源码锚点.md'), '# A 平台源码锚点\n\n由 `node tools/update-anchors.mjs` 从当前源码生成；改代码后重新运行。这里只证明对应实现存在，运行效果仍须引用验证记录。\n\n| 文件:行号#符号 | 用途 |\n|---|---|\n' + rows.join('\n') + '\n');
+const codeFiles = [...new Set(anchors.map(a => a[0]))];
+const hashes = codeFiles.map(file => `${crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')}  ${file}`);
+fs.mkdirSync(path.join(root, 'evidence'), { recursive: true });
+fs.writeFileSync(path.join(root, 'evidence/source-sha256.txt'), hashes.join('\n') + '\n');
+console.log(`Generated ${rows.length} source anchors.`);

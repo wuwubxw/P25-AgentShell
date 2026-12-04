@@ -1,0 +1,213 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { createRelay } from '../tools/model-relay.mjs';
+
+const source = fs.readFileSync(new URL('../entry/src/main/resources/rawfile/platform/bootstrap.js', import.meta.url), 'utf8');
+function page() {
+  const messages = [];
+  const listeners = new Map();
+  const window = {
+    P25Native: { postMessage: raw => { messages.push(JSON.parse(raw)); return 'OK'; } },
+    addEventListener: (name, fn) => listeners.set(name, fn),
+    dispatchEvent: event => listeners.get(event.type)?.(event)
+  };
+  window.top = window;
+  const context = vm.createContext({ window, document: { title: 'fixture' }, location: { href: 'https://example.test' },
+    CustomEvent: class { constructor(type) { this.type = type; } } });
+  vm.runInContext(source, context);
+  window.__P25Install('s1');
+  return { window, messages, listeners, context };
+}
+const message = (type, payload = '{}', id = '1', session = 's1') => JSON.stringify({
+  version: 1, session, id, type, payload, ok: true, error: ''
+});
+const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('real bootstrap: ping round trip and page-initiated telemetry', async () => {
+  const p = page();
+  assert.equal(p.window.P25Platform.receive(message('platform.ping')), 'ACCEPTED');
+  await flush();
+  assert.equal(p.messages[0].ok, true);
+  assert.equal(JSON.parse(p.messages[0].payload).pong, true);
+  assert.equal(p.window.P25Platform.emitDemoEvent(), 'OK');
+  assert.equal(p.messages[1].type, 'page.event');
+});
+
+test('B/D module dispatch handles async JSON result and rejects duplicate id', async () => {
+  const p = page();
+  let count = 0;
+  p.window.P25Platform.registerModule('observer', async (method, args) => {
+    count++; return { method, name: args.name };
+  });
+  const wire = message('module.call', JSON.stringify({ module: 'observer', method: 'snapshot', args: '{"name":"测试"}' }));
+  assert.equal(p.window.P25Platform.receive(wire), 'ACCEPTED');
+  assert.equal(p.window.P25Platform.receive(wire), 'IGNORED_DUPLICATE');
+  await flush();
+  assert.equal(count, 1);
+  assert.deepEqual(JSON.parse(p.messages[0].payload), { method: 'snapshot', name: '测试' });
+});
+
+test('bad envelopes, stale session, huge input and missing module fail explicitly', async () => {
+  const p = page();
+  for (const [wire, expected] of [['{', 'REJECTED_JSON'], ['null', 'REJECTED_ENVELOPE'],
+    ['x'.repeat(65537), 'REJECTED_SIZE'], [message('platform.ping', '{}', '2', 'old'), 'REJECTED_ENVELOPE']]) {
+    assert.equal(p.window.P25Platform.receive(wire), expected);
+  }
+  p.window.P25Platform.receive(message('module.call', '{"module":"executor","method":"click","args":"{}"}'));
+  await flush();
+  assert.equal(p.messages[0].ok, false);
+  assert.equal(p.messages[0].error, 'MODULE_NOT_INSTALLED');
+});
+
+test('module throw/undefined/huge output and unknown operation never report success', async () => {
+  const p = page();
+  p.window.P25Platform.registerModule('failing', (method) => {
+    if (method === 'throw') throw new Error('FAIL');
+    if (method === 'huge') return 'x'.repeat(70000);
+    return undefined;
+  });
+  for (const method of ['throw', 'huge', 'undefined']) {
+    p.window.P25Platform.receive(message('module.call', JSON.stringify({ module: 'failing', method, args: '{}' }), method));
+  }
+  p.window.P25Platform.receive(message('native.eval', '{}', 'eval'));
+  await flush();
+  assert.equal(p.messages.length, 4);
+  assert(p.messages.every(m => m.ok === false));
+});
+
+test('pagehide prevents stale asynchronous callbacks, reinstall uses new session', async () => {
+  const p = page();
+  let finish;
+  p.window.P25Platform.registerModule('slow', () => new Promise(resolve => { finish = resolve; }));
+  p.window.P25Platform.receive(message('module.call', '{"module":"slow","method":"wait","args":"{}"}'));
+  await flush();
+  p.listeners.get('pagehide')();
+  finish({ old: true });
+  await flush();
+  assert.equal(p.messages.length, 0);
+  p.window.__P25Install('s2');
+  assert.equal(p.window.P25Platform.receive(message('platform.ping')), 'REJECTED_ENVELOPE');
+});
+
+// Test the ACTUAL native transport implementation in Node with WebView replaced
+// by a VM. This checks logic, not the ArkWeb runtime; device validation is separate.
+const require = createRequire(import.meta.url);
+const ts = require(process.env.P25_TYPESCRIPT || 'D:/DevEco Studio/tools/ohpm/node_modules/typescript/lib/typescript.js');
+function nativeModule(name, mocks) {
+  const filename = fileURLToPath(new URL(`../entry/src/main/ets/platform/${name}.ets`, import.meta.url));
+  const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }
+  }).outputText;
+  const module = { exports: {} };
+  vm.runInNewContext(compiled, { module, exports: module.exports,
+    require: key => key === './Protocol' ? nativeModule('Protocol', mocks) : mocks[key],
+    setTimeout: (fn, delay) => setTimeout(fn, Math.min(delay, 30)), clearTimeout, console }, { filename });
+  return module.exports;
+}
+
+test('native + JS actual transport: readiness, async module, rejected message, navigation cancellation', async () => {
+  const p = page();
+  const { BrowserPlatform } = nativeModule('BrowserPlatform', {});
+  const controller = { runJavaScript: async code => vm.runInContext(code, p.context) };
+  const native = new BrowserPlatform(controller, () => {});
+  p.window.P25Native.postMessage = raw => native.receive(raw);
+  native.reset();
+  await native.install(source);
+  assert.equal(native.isReady(), true);
+  p.window.P25Platform.registerModule('observer', async () => ({ elements: [] }));
+  assert.equal(await native.callModule('observer', 'snapshot', '{}'), '{"elements":[]}');
+  assert.equal(native.receive('null'), 'REJECTED_JSON');
+  assert.equal(native.receive(message('page.event', 'DEMO_PAGE_HELLO', 'x', 'old')), 'REJECTED_ENVELOPE');
+  p.window.P25Platform.registerModule('slow', () => new Promise(() => {}));
+  const pending = native.callModule('slow', 'wait', '{}');
+  native.reset();
+  await assert.rejects(pending, /PAGE_CHANGED/);
+  await assert.rejects(native.ping(), /BRIDGE_NOT_READY/);
+});
+
+test('native timeout clears pending request; invalid wire cannot resolve it', async () => {
+  const p = page();
+  const { BrowserPlatform } = nativeModule('BrowserPlatform', {});
+  const native = new BrowserPlatform({ runJavaScript: async code => vm.runInContext(code, p.context) }, () => {});
+  p.window.P25Native.postMessage = raw => native.receive(raw);
+  native.reset(); await native.install(source);
+  p.window.P25Platform.registerModule('slow', () => new Promise(() => {}));
+  await assert.rejects(native.callModule('slow', 'wait', '{}'), /BRIDGE_TIMEOUT/);
+  native.dispose();
+});
+
+async function serve(options, run) {
+  const server = createRelay(options);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const endpoint = `http://127.0.0.1:${server.address().port}/ask`;
+  try { await run(endpoint); } finally { await new Promise(resolve => server.close(resolve)); }
+}
+const post = (url, body, headers = {}) => fetch(url, { method: 'POST',
+  headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+
+test('relay real loopback HTTP: mock explicitly labelled, invalid input and browser access rejected', async () => {
+  await serve({ mode: 'mock' }, async url => {
+    const response = await post(url, { prompt: '你好' });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).mode, 'mock');
+    assert.equal((await post(url, { prompt: '' })).status, 400);
+    assert.equal((await post(url, { prompt: 'test', url: 'https://evil.test' })).status, 400);
+    assert.equal((await post(url, { prompt: 'test' }, { Origin: 'https://evil.test' })).status, 403);
+    assert.equal((await post(url, { prompt: 'x'.repeat(41000) })).status, 413);
+  });
+});
+
+test('relay live adapter contract with stub upstream: credentials stay upstream, no redirect, errors redacted', async () => {
+  let request;
+  await serve({ mode: 'live', upstream: 'https://provider.test/v1', key: 'test-secret', model: 'test-model',
+    fetchImpl: async (url, options) => {
+      request = { url, ...options };
+      return new Response(JSON.stringify({ choices: [{ message: { content: 'hello' } }] }));
+    } }, async url => {
+    const response = await post(url, { prompt: 'question' });
+    assert.deepEqual(await response.json(), { mode: 'live', text: 'hello' });
+    assert.equal(request.headers.Authorization, 'Bearer test-secret');
+    assert.equal(request.redirect, 'error');
+    assert.equal(request.url, 'https://provider.test/v1/chat/completions');
+  });
+  await serve({ mode: 'live', upstream: 'https://provider.test/v1', key: 'test-secret', model: 'test-model',
+    fetchImpl: async () => new Response('private error test-secret', { status: 401 }) }, async url => {
+    const response = await post(url, { prompt: 'question' });
+    assert.equal(response.status, 502);
+    assert.equal((await response.text()).includes('test-secret'), false);
+  });
+});
+
+test('actual native ModelGateway logic + real loopback relay; resource destroyed on success and HTTP failure', async () => {
+  let destroyed = 0;
+  const adapter = {
+    RequestMethod: { POST: 'POST' }, HttpDataType: { STRING: 'STRING' },
+    createHttp: () => ({
+      request: async (url, options) => {
+        const response = await fetch(url, { method: options.method, headers: options.header, body: options.extraData });
+        return { responseCode: response.status, result: await response.text() };
+      },
+      destroy: () => { destroyed++; }
+    })
+  };
+  const { ModelGateway } = nativeModule('ModelGateway', { '@ohos.net.http': { default: adapter } });
+  const model = new ModelGateway();
+  await serve({ mode: 'mock' }, async url => {
+    const result = await model.ask(url, '你好');
+    assert.equal(result.mode, 'mock');
+    assert.equal(destroyed, 1);
+    await assert.rejects(model.ask(url, ' '), /问题长度/);
+    assert.equal(destroyed, 1);
+    await assert.rejects(model.ask('http://evil.test/ask', 'hello'), /模型地址/);
+  });
+  const { ModelGateway: FailingGateway } = nativeModule('ModelGateway', { '@ohos.net.http': { default: {
+    ...adapter, createHttp: () => ({ request: async () => ({ responseCode: 503, result: '' }),
+      destroy: () => { destroyed++; } })
+  } } });
+  await assert.rejects(new FailingGateway().ask('https://relay.test/ask', 'hello'), /MODEL_HTTP_503/);
+  assert.equal(destroyed, 2);
+});

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P25 A 通信验收页</title><style>
+body{font:16px system-ui;margin:0;padding:24px;color:#152442;background:#f5f8ff}main{max-width:640px;margin:auto}
+button{padding:12px 16px;margin:6px 6px 6px 0;border:0;border-radius:10px;background:#1746a2;color:white}
+section{padding:18px;background:white;border-radius:14px;margin:14px 0}#status{white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main><h2>网页已经打开</h2><p>这是 A 的本地验收页，只检查网页与 App 的连接。</p>
+<section><b id="bridge">等待 App 注入脚本…</b><p>注入成功后，下方按钮能向 App 发消息。</p>
+<button id="hello" disabled>网页 → App：发一条消息</button><div id="status" role="status"></div></section>
+<section><p>B：网页观察模块接入位置已预留。</p><p>C：规划与模型请求在 App 侧接入。</p><p>D：动作、成功判断与撤销模块接入位置已预留。</p></section>
+<script>
+window.addEventListener('p25:ready', () => {
+ document.getElementById('bridge').textContent = '脚本已注入，可以通信';
+ document.getElementById('hello').disabled = false;
+ window.P25Platform.registerModule('demo', async (method, args) => {
+   if (method !== 'echo') throw new Error('UNKNOWN_DEMO_METHOD');
+   return { echo: args.text, source: 'bundled-demo' };
+ });
+});
+document.getElementById('hello').onclick = () => {
+ document.getElementById('status').textContent = 'App 返回：' + window.P25Platform.emitDemoEvent();
+};
+</script></main></body></html>
