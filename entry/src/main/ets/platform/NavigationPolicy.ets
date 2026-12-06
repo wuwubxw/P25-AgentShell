@@ -2,7 +2,7 @@ import url from '@ohos.url';
 
 export function isAllowedPage(value: string, localTests: boolean = false): boolean {
   if (['resource://rawfile/demo.html', 'resource://rawfile/workspace.html',
-    'resource://rawfile/assistant_fixture.html'].includes(value)) {
+    'resource://rawfile/assistant_fixture.html', 'resource://rawfile/observer_fixture.html'].includes(value)) {
     return true;
   }
   try {

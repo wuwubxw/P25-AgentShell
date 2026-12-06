@@ -49,6 +49,10 @@ struct Index {
   @State private assistantEditing: boolean = false;
   @State private developerPage: boolean = false;
   @State private interfaceFixture: boolean = false;
+  @State private observerPage: boolean = false;
+  @State private observerChecking: boolean = false;
+  @State private observerResult: string = '等待 B 快照检查';
+  @State private observerRevision: string = '';
   @State private pageTitle: string = '开始使用';
   private controller: webview.WebviewController = new webview.WebviewController();
   private generation: number = 0;
@@ -97,6 +101,7 @@ struct Index {
     }
     this.interfaceFixture = fixture;
     this.developerPage = current === 'resource://rawfile/demo.html';
+    this.observerPage = current === 'resource://rawfile/observer_fixture.html';
     try { this.pageTitle = this.controller.getTitle() || '当前网页'; } catch (_) { this.pageTitle = '当前网页'; }
     const observer = description.modules.some((info) => info.name === 'observer' && info.methods.includes('snapshot'));
     const executor = description.modules.some((info) => info.name === 'executor' && info.methods.includes('execute') && info.methods.includes('undo'));
@@ -122,6 +127,35 @@ struct Index {
     } catch (_) { this.failPage(); }
   }
 
+  private openObserverPage(): void {
+    if (!this.attached) { return; }
+    try {
+      this.beginNavigation(); this.tab = 0;
+      this.assistantExpanded = false;
+      this.controller.loadUrl($rawfile('observer_fixture.html'));
+    } catch (_) { this.failPage(); }
+  }
+
+  private async checkObserver(): Promise<void> {
+    const generation = this.generation;
+    if (!this.ready || this.trustedPage !== 'resource://rawfile/observer_fixture.html' || this.observerChecking) { return; }
+    this.observerChecking = true;
+    this.observerResult = '正在读取真实 DOM…';
+    try {
+      const page: PageContext = { session: this.platform.currentSession(), url: this.trustedPage, title: this.pageTitle };
+      const snapshot = await new WebObserverAdapter(this.platform).snapshot(page);
+      if (generation !== this.generation) { return; }
+      if (snapshot.version !== 1 || snapshot.pageSession !== page.session || snapshot.url !== page.url ||
+        !snapshot.revision || !snapshot.summary || !Array.isArray(snapshot.elements)) { throw new Error('BAD_OBSERVER_RESULT'); }
+      this.observerRevision = snapshot.revision;
+      this.observerResult = `已识别 ${snapshot.elements.length} 个可交互元素\n${snapshot.summary}`;
+    } catch (_) {
+      if (generation === this.generation) { this.observerResult = 'B 快照检查未完成，请刷新页面后重试。'; }
+    } finally {
+      if (generation === this.generation) { this.observerChecking = false; this.metrics = this.platform.snapshotMetrics(); }
+    }
+  }
+
   private phaseLabel(): string {
     if (this.assistantState.phase === 'observing') { return '读取网页中'; }
     if (this.assistantState.phase === 'thinking') { return '等待回答中'; }
@@ -145,6 +179,10 @@ struct Index {
     this.demoSending = false;
     this.developerPage = false;
     this.interfaceFixture = false;
+    this.observerPage = false;
+    this.observerChecking = false;
+    this.observerResult = '等待 B 快照检查';
+    this.observerRevision = '';
     this.platform.reset();
     this.metrics = this.platform.snapshotMetrics();
   }
@@ -201,10 +239,11 @@ struct Index {
       this.loading = false;
       this.canBack = this.controller.accessBackward();
       this.pluginSummary = `${description.modules.length} 个页面组件已就绪`;
-      this.observerRegistered = description.modules.some((info) => info.name === 'observer');
+      this.observerRegistered = description.modules.some((info) => info.name === 'observer' && info.methods.includes('snapshot'));
       this.executorRegistered = description.modules.some((info) => info.name === 'executor');
       this.connectAssistant(current, description);
       this.metrics = this.platform.snapshotMetrics();
+      if (current === 'resource://rawfile/observer_fixture.html') { this.checkObserver(); }
     } catch (_) {
       if (generation === this.generation && !this.failed) {
         this.ready = false;
@@ -553,7 +592,24 @@ struct Index {
           }.width('100%').height('100%').justifyContent(FlexAlign.Center).backgroundColor('#F8FAFC')
         }
       }.layoutWeight(1).width('100%').borderRadius(20).clip(true).visibility(this.tab === 0 ? Visibility.Visible : Visibility.None)
-      if (this.tab === 0 && !this.developerPage) { this.assistantPanel() }
+      if (this.tab === 0 && !this.developerPage && !this.observerPage) { this.assistantPanel() }
+      if (this.tab === 0 && this.observerPage) {
+        Column({ space: 8 }) {
+          Row({ space: 8 }) {
+            Text('B 快照验收').fontSize(14).fontWeight(FontWeight.Bold).fontColor('#142B36')
+            Blank()
+            Button(this.observerChecking ? '检查中' : '重新检查 B 快照', { type: ButtonType.Normal }).height(30).fontSize(11)
+              .backgroundColor('#E1F4ED').fontColor('#087F72').enabled(this.ready && !this.observerChecking)
+              .onClick(() => this.checkObserver())
+          }.width('100%')
+          Text('真实 DOM 扫描 · 不使用模拟 B 数据').fontSize(10).fontColor('#9C5C20').width('100%')
+          Scroll() {
+            Text(this.observerResult).fontSize(12).fontColor('#294750').lineHeight(18).width('100%')
+          }.height(190).width('100%').backgroundColor('#F4F7FA').borderRadius(12).padding(10)
+          Text(this.observerRevision ? `revision: ${this.observerRevision}` : 'revision: 等待检查')
+            .fontSize(10).fontColor('#71808B').width('100%')
+        }.padding(14).margin({ top: 8 }).width('100%').backgroundColor(Color.White).borderRadius(18)
+      }
       if (this.tab === 0 && this.demoIncoming.length > 0) {
         Column({ space: 8 }) {
           Row() {
@@ -628,6 +684,8 @@ struct Index {
                 .backgroundColor('#E1F4ED').fontColor('#087F72').enabled(this.attached).onClick(() => this.openDeveloperPage(true))
               Button('通信验收页', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
                 .backgroundColor('#F0F3F7').fontColor('#526670').enabled(this.attached).onClick(() => this.openDeveloperPage(false))
+              Button('B 快照验收', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
+                .backgroundColor('#E1F4ED').fontColor('#087F72').enabled(this.attached).onClick(() => this.openObserverPage())
             }.padding(18).width('100%').backgroundColor(Color.White).borderRadius(20)
           }.padding({ top: 8, bottom: 16, left: 3, right: 3 }).width('100%')
         }.layoutWeight(1).width('100%').scrollBar(BarState.Off)

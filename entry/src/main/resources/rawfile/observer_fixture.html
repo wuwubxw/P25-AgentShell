@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B 真实 DOM 快照验收</title>
+  <style>
+    body { margin: 0; padding: 18px; font-family: sans-serif; color: #142b36; background: #f3f6f8; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .notice { margin: 0 0 18px; color: #9c5c20; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card { min-height: 74px; padding: 12px; border-radius: 14px; background: white; }
+    .label { display: block; margin-bottom: 6px; color: #526670; font-size: 12px; }
+    button, input, select { box-sizing: border-box; width: 100%; min-height: 36px; font-size: 14px; }
+    button { border: 0; border-radius: 9px; background: #087f72; color: white; }
+    button:disabled { background: #aab5bd; }
+    input, select { border: 1px solid #cbd5dc; border-radius: 8px; padding: 6px; background: white; }
+    .relative { position: relative; }
+    .overlay { position: absolute; inset: 34px 0 0; border-radius: 9px; background: #183a43; }
+    .transparent { opacity: 0; }
+    .offscreen { position: absolute; left: -9999px; top: 0; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>B 真实 DOM 快照验收</h1>
+  <p class="notice">本页由真实 observer 扫描；不使用模拟 B 数据，也不执行点击。</p>
+  <div class="grid">
+    <section class="card">
+      <span class="label">可见按钮</span>
+      <button id="add-to-cart">加入购物车</button>
+    </section>
+    <section class="card">
+      <span class="label">第二个可见按钮</span>
+      <button id="add-to-cart-2">加入购物车</button>
+    </section>
+    <section class="card">
+      <label class="label" for="observer-name">姓名</label>
+      <input id="observer-name" type="text" value="测试用户">
+    </section>
+    <section class="card">
+      <label class="label" for="observer-city">城市</label>
+      <select id="observer-city"><option>北京</option><option>上海</option></select>
+    </section>
+    <section class="card">
+      <label class="label" for="observer-agree">同意条款</label>
+      <input id="observer-agree" type="checkbox">
+    </section>
+    <section class="card">
+      <span class="label">高风险操作按钮应保留给 D 拦截</span>
+      <button id="pay">去付款</button>
+    </section>
+    <section class="card">
+      <span class="label">禁用按钮</span>
+      <button id="disabled-button" disabled>禁用按钮</button>
+    </section>
+    <section class="card">
+      <span class="label">透明按钮</span>
+      <button id="transparent-button" class="transparent">透明按钮</button>
+    </section>
+    <section class="card">
+      <span class="label">屏外按钮</span>
+      <button id="offscreen-button" class="offscreen">屏外按钮</button>
+    </section>
+    <section class="card relative">
+      <span class="label">遮挡按钮</span>
+      <button id="covered-button">遮挡按钮</button>
+      <div class="overlay" aria-hidden="true"></div>
+    </section>
+    <section class="card hidden">
+      <span class="label">隐藏按钮</span>
+      <button id="hidden-button">隐藏按钮</button>
+    </section>
+    <section class="card">
+      <label class="label" for="observer-password">密码</label>
+      <input id="observer-password" type="password" value="test-secret-password">
+    </section>
+    <section class="card">
+      <label class="label" for="observer-otp">验证码</label>
+      <input id="observer-otp" name="otp" value="123456">
+    </section>
+  </div>
+</body>
+</html>

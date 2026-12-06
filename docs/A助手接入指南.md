@@ -1,6 +1,6 @@
 # A 助手前端与团队接入指南
 
-版本：App v0.4.0；原生团队契约 v1；网页传输信封仍为 v1。范围只包含 A 的前端、接线、边界及交接。B/C/D 的算法不包含在内。
+版本：App v0.4.0；B 模块 v1.0.0；原生团队契约 v1；网页传输信封仍为 v1。范围包含 A 的前端、接线、边界、交接以及 B 的真实 DOM 观察实现；C/D 的算法不包含在内。
 
 ## 用户界面已经提供什么
 
@@ -37,6 +37,20 @@
 ```
 
 A 要求 session/url 匹配当前原生页面。标题最多 300 字符，revision 非空最多 128，摘要非空最多 6000；最多 120 个元素，ID 唯一且最多 100，role 最多 40，name 最多 100，每项最多 8 个操作名。B 负责可见性、遮挡、动态 DOM、稳定目标及敏感内容过滤，不能把密码、支付资料或隐藏敏感字段送入摘要。A 的结构校验不替代这些语义检查。
+
+### B v1.0.0 已实现
+
+真实模块位于 `entry/src/main/resources/rawfile/modules/observer.js`，已加入 `PluginAssets`。首版为一次性主文档扫描，不监听持久 DOM 事件。
+
+- **定位**：入选元素写入 `data-p25-id="p25-<8位sessionHash>-<6位序号>"`。同元素连续入选跨快照保持 ID；排除或移除后清理旧属性，再次入选分配新 ID。D 可用属性选择器定位，但必须重新核验 DOM、revision 和风险。
+- **operations**：每个元素只返回一个主操作。按钮/链接为 `click`，文本输入为 `fill`，选择器为 `select`，复选/单选/开关为 `check`，滚动容器为 `scroll`。可编辑 combobox 为 `fill`，select-like combobox 为 `select`。
+- **summary**：固定五行 `title/text/counts/targets/limits`，含字符预算、空页 fallback 和截断状态；`targets` 名称中的 `|` 会转义。
+- **revision**：按文档顺序对 ID、角色、名称、操作及非敏感状态做规范化拼接和 FNV-1a 32 位哈希，输出 `rev-<8位十六进制>`；不包含输入文本。
+- **SPA**：快照开始和结束都比较 `location.href` 与输入 URL；路径、查询或 hash 变化返回 `PAGE_URL_CHANGED`，session 不一致返回 `PAGE_CHANGED`。
+- **过滤**：排除不可见、零尺寸、透明、禁用、`inert`、`readonly` 文本输入、屏外、裁剪、遮挡和敏感输入；保留“去付款”等普通操作按钮给 D 做风险拦截。
+- **边界**：跳过 Shadow DOM、Canvas 和全部 iframe；Node 伪 DOM 测试不等于 ArkWeb 设备验收。
+
+开发验收入口为「平台 → 开发验收 → B 快照验收」，设备脚本为 `python -X utf8 tools/observer-smoke.py`。
 
 ## C：回答或计划
 

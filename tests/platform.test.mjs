@@ -357,6 +357,8 @@ test('native pending limit rejects overflow and navigation clears all waits', as
 test('native navigation and engine caller URL policy rejects credentials and cross-frame callers', () => {
   const policy = nativeModule('NavigationPolicy', { '@ohos.url': { default: { URL } } });
   assert.equal(policy.normalizePage(' example.com/path '), 'https://example.com/path');
+  assert.equal(policy.isAllowedPage('resource://rawfile/observer_fixture.html'), true);
+  assert.throws(() => policy.normalizePage('resource://rawfile/observer_fixture.html'), /PAGE_URL_NOT_ALLOWED/);
   for (const bad of ['http://example.com','file:///etc/passwd','javascript:alert(1)',
     'https://user:password@example.com','resource://rawfile/untrusted.html']) {
     assert.equal(policy.isAllowedPage(bad), false, bad);

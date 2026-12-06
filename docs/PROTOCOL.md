@@ -20,7 +20,7 @@ v0.2.0 保持信封版本 1，增加模块清单、导出方法和协作取消�
 window.P25Platform.registerModule('observer', async (method, args, context) => {
   // B 的实际实现。长任务应协作响应 context.signal。
   return { /* 可序列化结果 */ };
-}, { version: '0.1.0', methods: ['snapshot'] });
+}, { version: '1.0.0', methods: ['snapshot'] });
 ```
 
 `platform.describe` 返回 `{protocol:1, modules:[{name,version,methods}]}`。`platform.cancel` 的 payload 是待取消的原请求编号；这是一条不等待最终结果的控制消息。原生先结束等待，页面侧用 AbortController 通知模块并丢弃迟到结果；没有响应信号的外部动作不保证终止，取消不等于业务撤销。
@@ -58,7 +58,7 @@ App 回复使用 `callModule('demo', 'reply', JSON.stringify({text}))`，仅在�
 
 ```ts
 // 原生侧 B 的接入点，返回值是 JSON 字符串
-const result = await platform.callModule('observer', 'snapshot', '{}');
+const result = await platform.callModule('observer', 'snapshot', JSON.stringify({ session, url, title }));
 
 // 原生侧 D 的接入点；当前未安装，默认返回 MODULE_NOT_INSTALLED
 const result = await platform.callModule('executor', 'execute', JSON.stringify(step));
@@ -67,10 +67,11 @@ const result = await platform.callModule('executor', 'execute', JSON.stringify(s
 网页模块须由团队打包到 rawfile，并在 bootstrap 安装后通过 `runJavaScript` 注入。**不加载来自网页或模型返回的可执行脚本。** 参考 `examples/*.stub.js`，它们仅说明接口形状，默认不打包、不自动执行，也不代表 B/D 已完成。
 
 ```js
-window.P25Platform.registerModule('observer', async (method, args) => {
-  if (method !== 'snapshot') throw new Error('UNSUPPORTED_METHOD');
+window.P25Platform.registerModule('observer', async (method, args, context) => {
+  if (method !== 'snapshot') throw new Error('UNSUPPORTED_OBSERVER_METHOD');
+  if (context.signal.aborted) throw new Error('CANCELLED');
   return { /* B 提供的可序列化观察结果 */ };
-});
+}, { version: '1.0.0', methods: ['snapshot'] });
 ```
 
 handler 可以同步或异步；返回值须能 JSON 序列化。当前支持主框架，不遍历跨域 iframe、Shadow DOM、Canvas；这些是 B 的覆盖边界。原生 `runJavaScript` 仅用于投递，**异步 handler 的最终结果通过 `P25Native.postMessage` 返回**。
@@ -115,6 +116,9 @@ mock 是固定网络测试响应。live 适配 OpenAI-compatible `/chat/completi
 | PAGE_CHANGED | 丢弃旧观察和旧步骤，在新页面重新观察 |
 | BRIDGE_TIMEOUT | 检查动作实际状态；D 决定回退，不盲目重放 |
 | MODULE_NOT_INSTALLED | B/D 尚未注册对应模块；检查注入顺序 |
+| PAGE_URL_CHANGED | SPA 路径、查询或 hash 已变化；使用新 PageContext 重新观察 |
+| BAD_OBSERVER_INPUT | observer 输入或 URL 非法；检查调用方 |
+| OBSERVER_RESULT_TOO_LARGE | B 已裁剪仍超过外层信封上限；检查序列化预算 |
 | MESSAGE_TOO_LARGE | B 压缩摘要，勿将整页 DOM 原样传输 |
 | MODEL_HTTP_xxx | 检查中转服务及网络；不把失败写成成功 |
 

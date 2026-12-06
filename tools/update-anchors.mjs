@@ -45,7 +45,14 @@ const anchors = [
   ['entry/src/main/resources/rawfile/platform/bootstrap.js', 'P25Platform.receive', '      receive(', '异步消息分派与结果回传'],
   ['entry/src/main/ets/platform/ModelGateway.ets', 'ModelGateway.ask', '  async ask(', '原生 HTTP、超时、响应校验与资源释放'],
   ['tools/model-relay.mjs', 'createRelay', 'export function createRelay(', 'mock/live 网络中转，密钥仅在进程环境'],
-  ['tools/build.ps1', 'ASCII_staging', '$buildRoot =', '中文源码目录的英文临时构建适配']
+  ['tools/build.ps1', 'ASCII_staging', '$buildRoot =', '中文源码目录的英文临时构建适配'],
+  ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.snapshot', '  function snapshot(', 'B 一次性 DOM 快照入口与 SPA/会话校验'],
+  ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.accessibleName', '  function accessibleName(', 'B 可访问名称提取与输入值隔离'],
+  ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.visibility', '  function isHidden(', 'B 可见性、禁用与敏感交互过滤'],
+  ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.occlusion', '  function isOccluded(', 'B 基于坐标采样的遮挡判定'],
+  ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.revision', '  function buildRevision(', 'B 规范化状态拼接与 FNV-1a revision'],
+  ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.summary', '  function buildSummary(', 'B 五行结构化摘要与传输预算'],
+  ['entry/src/main/ets/pages/Index.ets', 'Index.checkObserver', '  private async checkObserver(', 'B 真实 DOM 快照开发验收入口']
 ];
 const rows = anchors.map(([file, symbol, needle, purpose]) => {
   const lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/);
