@@ -561,3 +561,24 @@ test('bootstrap observer result respects the outer envelope limit', async () => 
   assert.ok(snapshot.elements.length < 120);
   assert.match(snapshot.summary, /truncated=true/);
 });
+
+test('pages reaching MAX_ELEMENTS still preserve visible body text in summary', () => {
+  const children = Array.from({ length: 125 }, (_, index) => new FakeElement('button', {
+    text: `商品${index}`, rect: rect((index % 10) * 90, Math.floor(index / 10) * 35, 80, 28)
+  }));
+  children.push(new FakeElement('p', { text: '商品详情正文保留', rect: rect(0, 500, 300, 30) }));
+  const h = createHarness({ children, title: '大列表页面' });
+  const snapshot = h.call();
+  const lines = snapshot.summary.split('\n');
+  assert.equal(snapshot.elements.length, 120);
+  assert.match(lines[1], /^text: .*商品详情正文保留/);
+  assert.match(lines[4], /truncated=true/);
+});
+
+test('observer_fixture.html visible labels do not collide with excluded button names', () => {
+  const html = fs.readFileSync(new URL('../entry/src/main/resources/rawfile/observer_fixture.html', import.meta.url), 'utf8');
+  const labels = [...html.matchAll(/<span class="label">([^<]+)<\/span>/g)].map((match) => match[1].trim());
+  for (const excludedName of ['禁用按钮', '透明按钮', '屏外按钮', '遮挡按钮', '隐藏按钮']) {
+    assert.equal(labels.includes(excludedName), false, `Visible label collides with excluded button: ${excludedName}`);
+  }
+});

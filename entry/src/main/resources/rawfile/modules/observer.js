@@ -472,13 +472,14 @@
     const excluded = new Set();
     const sensitiveResult = collectSensitiveNodes(context);
     const sensitive = sensitiveResult.sensitive;
+    let scanBudgetExceeded = sensitiveResult.truncated;
     let truncated = sensitiveResult.truncated;
     let scanned = 0;
     const root = document.body || document.documentElement;
 
     try {
       eachElement(root, (element, stop) => {
-        if (++scanned > MAX_SCAN_NODES) { truncated = true; stop(); return; }
+        if (++scanned > MAX_SCAN_NODES) { scanBudgetExceeded = true; truncated = true; stop(); return; }
         if ((scanned & 255) === 0) { assertCancelled(context); }
         const info = classify(element);
         if (!info) { return; }
@@ -501,7 +502,7 @@
       assertCancelled(context);
       assertUrl(args);
 
-      const textResult = truncated ? { text: '', truncated: true } : extractVisibleText(sensitive, excluded);
+      const textResult = scanBudgetExceeded ? { text: '', truncated: true } : extractVisibleText(sensitive, excluded);
       truncated = truncated || textResult.truncated;
       const hitTestAvailable = typeof document.elementFromPoint === 'function';
       let entries = candidates.slice(0, MAX_ELEMENTS);

@@ -72,8 +72,13 @@ def main():
         time.sleep(0.5)
         d.wait_text('已识别 ')
         text = result_text()
-        for expected in ['加入购物车', '姓名', '城市', '同意条款', '去付款', 'counts:', 'limits:']:
-            assert expected in text, ('Missing expected B output', expected, text)
+        targets_lines = [line for line in text.splitlines() if line.startswith('targets: ')]
+        assert len(targets_lines) == 1, ('Missing targets line in B output', text)
+        targets_line = targets_lines[0]
+        for expected in ['加入购物车', '姓名', '城市', '同意条款', '去付款']:
+            assert expected in targets_line, ('Missing expected B target', expected, targets_line)
+        for expected in ['counts:', 'limits:']:
+            assert expected in text, ('Missing expected B summary section', expected, text)
         for banned in ['禁用按钮', '透明按钮', '屏外按钮', '遮挡按钮', '隐藏按钮',
                        '密码', '验证码', '银行卡', 'test-secret-password', '123456',
                        'data-p25-id', '"elements"', '"operations"']:
