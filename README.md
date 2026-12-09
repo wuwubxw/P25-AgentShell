@@ -69,9 +69,19 @@
 ```powershell
 node --test tests/*.test.mjs
 python -X utf8 tools/assistant-smoke.py
+python -X utf8 tools/observer-smoke.py
 ```
 
-自动检查读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并发出真实回环 HTTP 请求；不等于系统设备验证。53 项通过记录见 `evidence/tests.log`。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 typescript.js。
+自动检查读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并发出真实回环 HTTP 请求；不等于系统设备验证。58 项通过记录见 `evidence/tests.log`。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 typescript.js。
+
+B 另有桌面 Chromium 近似验收：
+
+```powershell
+$env:NODE_PATH="$env:TEMP\p25-chromium\node_modules"
+node tools/observer-chromium/run.js
+```
+
+39 项检查通过，证据见 `evidence/observer-v1.1.0/chromium.log`；Chromium 通过不等于 ArkWeb 设备验收。
 
 助手设备脚本要求指定的一台模拟器已安装新版并显示正常首页；按实际 UI 定位和输入，记录到 `evidence/assistant-v0.4.0/`，模拟流程和真实网站缺失提示分别记录。默认目标 `127.0.0.1:5555`，可设置 P25_DEVICE、P25_HDC。失败保留部分记录，不将部分通过算作全部通过。旧版 UI 验收脚本和截图仅用于历史核对，不冒充本版结果。
 

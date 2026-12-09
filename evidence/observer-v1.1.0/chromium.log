@@ -1,0 +1,51 @@
+浏览器: C:\Program Files\Google\Chrome\Application\chrome.exe  版本: 158.0.8127.108
+
+--- observer_fixture.html（仓库验收页）---
+PASS  platform.describe 含 observer/snapshot
+元素 6，耗时 12ms，信封 1447 字符
+PASS  两个同名"加入购物车"各自保留
+PASS  包含 去付款  期望 button/click，实际 button/click
+PASS  包含 姓名  期望 textbox/fill，实际 textbox/fill
+PASS  包含 城市  期望 combobox/select，实际 combobox/select
+PASS  包含 同意条款  期望 checkbox/check，实际 checkbox/check
+PASS  排除 禁用按钮
+PASS  排除 透明按钮
+PASS  排除 屏外按钮
+PASS  排除 遮挡按钮
+PASS  排除 隐藏按钮
+PASS  排除 密码
+PASS  排除 验证码
+PASS  排除 test-secret-password
+PASS  排除 123456
+PASS  排除 测试用户
+PASS  DOM 中 data-p25-id 数量与快照一致  DOM 6
+PASS  重复快照 revision 稳定
+PASS  勾选后 revision 变化
+
+--- phase5.html（Phase 5 新增场景）---
+元素 15，耗时 10ms
+PASS  包含 加入购物车-div  期望 button/click，实际 button/click
+PASS  包含 菜单项-甲  期望 menuitem/click，实际 menuitem/click
+PASS  包含 原生按钮带未知role父级  期望 button/click，实际 button/click
+PASS  包含 按钮被设为presentation  期望 button/click，实际 button/click
+PASS  包含 规格-红色  期望 option/click，实际 option/click
+PASS  包含 规格-蓝色  期望 option/click，实际 option/click
+PASS  包含 站内搜索  期望 searchbox/fill，实际 searchbox/fill
+PASS  包含 购买数量  期望 spinbutton/fill，实际 spinbutton/fill
+PASS  包含 图片提交  期望 button/click，实际 button/click
+PASS  包含 空属性编辑区  期望 textbox/fill，实际 textbox/fill
+PASS  包含 自定义复选-同意协议  期望 checkbox/check，实际 checkbox/check
+PASS  包含 自定义单选-快递  期望 radio/check，实际 radio/check
+PASS  包含 商品列表滚动区  期望 */scroll，实际 scrollbar/scroll
+PASS  页面级滚动目标存在
+PASS  limits 含视口信息  limits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=0 viewport_h=768 page_h=2927 more_above=false more_below=true scan_ms=4 truncated=false
+PASS  排除 禁用-不应出现
+PASS  排除 透明-不应出现
+PASS  排除 页面底部按钮-屏外
+
+--- stress.html（1500 张商品卡，约 9000 节点）---
+元素 91，耗时 409ms，信封 11805 字符
+PASS  大页面在 5000ms RPC 超时内返回  409ms
+PASS  信封不超过 65536
+
+失败 0 项

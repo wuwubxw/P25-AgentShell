@@ -2,12 +2,12 @@
 
 - 选定方案：方案 A（一次性 DOM 扫描插件）
 - 分支：`feature/b-page-observer`
-- 状态：Phase 1-5 已完成；B 专项 24/24、完整 58/58 通过（设置 `P25_TYPESCRIPT`），桌面 Chrome 158 验收 39 项检查通过；HAP 构建和 ArkWeb 设备验收因缺少 DevEco/hdc 未执行
+- 状态：Phase 1-5 已完成；B 专项 24/24、完整 58/58 通过（设置 `P25_TYPESCRIPT`），桌面 Chrome 158 验收 39/39 通过并保存 `evidence/observer-v1.1.0/chromium.log`；HAP 构建和 ArkWeb 设备验收因缺少 DevEco/hdc 未执行
 
 ## Phase 1：核心 observer 插件与纯 JS 测试
 
 - [x] 1.1 新增 `entry/src/main/resources/rawfile/modules/observer.js`
-  - 以自包含 IIFE 注册 `observer`，版本 `1.0.0`，方法 `['snapshot']`
+  - 以自包含 IIFE 注册 `observer`，版本 `1.1.0`，方法 `['snapshot']`
   - 校验输入 `{session,url,title}`、`context.session` 和 `context.signal` 取消状态
   - 在快照开始与结束时用 `new URL(...)` 归一化比较 `location.href` 和输入 `args.url`（加 `try/catch`）；路径、查询或 hash 变化返回 `PAGE_URL_CHANGED`，覆盖 SPA `pushState/replaceState` 与 hash 路由；返回快照的 `url` 字段必须原样保留 `args.url` 以满足 `AssistantSession.validSnapshot` 严格相等校验（注：`pushState` 路径变更且原生侧未刷新 `trustedPage` 时，`NativeBridge` 可能在原生边界先拒收为 `REJECTED_CALLER`）
   - 扫描主文档候选元素，按以下规则过滤：
@@ -31,14 +31,14 @@
   - 覆盖重名元素各自保留、敏感输入/隐藏输入排除且不泄露 `value`、“去付款/提交订单”操作按钮不被误删、唯一 ID、ID 跨快照稳定、排除后重现不复用旧 ID、旧属性清理
   - 覆盖 `revision` 规范化字符串与 FNV-1a 输出、稳定性与状态变化（`checked`/`selectedIndex`）触发变更、`summary` 五行模板/长度预算/`targets` 分隔符转义/fallback、空页面、双重序列化信封超限（65536）确定性裁剪、取消和非法输入
   - 覆盖 SPA `pushState`、`replaceState`、hash 变化返回 `PAGE_URL_CHANGED`，`url` 原样回传 `args.url`，`session` 不一致返回 `PAGE_CHANGED`
-  - 增加真实 `bootstrap.js` + `observer.js` 纯 JS 联调测试：验证 `registerModule`、`platform.describe`（`1.0.0` / `['snapshot']`）、`module.call`、`AbortSignal` 取消及信封大小上限
+  - 增加真实 `bootstrap.js` + `observer.js` 纯 JS 联调测试：验证 `registerModule`、`platform.describe`（`1.1.0` / `['snapshot']`）、`module.call`、`AbortSignal` 取消及信封大小上限
   - 验证输出只包含 A 契约字段
   - 验证：`node --test tests/observer.test.mjs` 全绿
 
 ## Phase 2：接入 App 与开发验收
 
 - [x] 2.1 修改 `entry/src/main/ets/platform/PluginAssets.ets`
-  - 增加 `{ name: 'observer', version: '1.0.0', resource: 'modules/observer.js' }`
+  - 增加 `{ name: 'observer', version: '1.1.0', resource: 'modules/observer.js' }`
   - 注意：`observer` 将成为全 App 所有允许页面的必需握手插件，需确认 `workspace.html`、`demo.html`、`assistant_fixture.html` 仍正常 `ready`
 - [x] 2.2 新增 `entry/src/main/resources/rawfile/observer_fixture.html`
   - 包含可见按钮/表单/勾选/下拉/重名按钮、“去付款”操作按钮，以及禁用、遮挡、透明、屏外、敏感输入框（带测试密钥文本）等受控场景
@@ -54,7 +54,7 @@
   - 保持正常界面不输出原始 JSON、selector、坐标或敏感值
 - [x] 2.5 新增 `tools/observer-smoke.py`
   - 通过 hdc 打开 B 验收页，点击检查，**仅定位并检查原生 `B 快照验收结果` 卡片子树**（避免检查整棵含 WebView 可访问性节点的 UI 树而因页面输入框自身内容产生误报）：断言可见元素与“去付款”按钮出现，禁用/遮挡/透明/屏外/敏感输入框名称及敏感测试值均不出现；同时核对非 WebView 原生界面不泄露原始 JSON/selector/坐标，并回归验证 `workspace.html`/`demo.html` 仍显示“网页已连接”
-  - 证据写入 `evidence/observer-v1.0.0/`
+  - 证据写入 `evidence/observer-v1.1.0/`
   - 验证：有模拟器时执行 `python -X utf8 tools/observer-smoke.py`；无设备时明确记录未执行
 
 ## Phase 3：契约文档与证据
@@ -63,7 +63,7 @@
   - 补充 B 的 `data-p25-id` 定位、revision、过滤、敏感字段策略（区分敏感输入与操作按钮）、错误和支持边界
   - 更新 B 已接入状态、开发验收入口和自动检查数量
 - [x] 3.2 更新 `docs/PROTOCOL.md`
-  - 修正第 23 行 observer 版本示例为 `1.0.0`、第 61 行参数示例为 `{session,url,title}`、第 70-73 行三参数 handler 示例（含 `context`），并核对第 117 行错误说明
+  - 修正 observer 版本示例为 `1.1.0`、参数示例为 `{session,url,title}`、三参数 handler 示例（含 `context`），并核对错误说明
 - [x] 3.3 更新 `docs/交接给下一位Codex.md` 与 `docs/设计说明书.md`
   - 修正旧的 `callModule('observer','snapshot','{}')` 描述
   - 明确 B 已实现、C/D 仍待接入
@@ -130,6 +130,11 @@
   - 空属性 `contenteditable`
   - 无 tabindex 的滚动容器
   - 视口信息和扫描耗时输出
+
+- [x] 5.7 真实 Chromium 验收（`tools/observer-chromium/`）
+  - 使用真实 `bootstrap.js` + `observer.js` 和桌面 Chrome 158
+  - 仓库验收页、Phase 5 场景页、约 9000 节点压力页共 39 项检查通过
+  - 证据：`evidence/observer-v1.1.0/chromium.log`
 
 ## 偏差记录
 
