@@ -16,16 +16,22 @@
   const TARGET_LIMIT = 20;
   const TARGET_NAME_LIMIT = 80;
   const LIMITS_LIMIT = 500;
+  const MIN_SCROLL_BOX = 40;
+  const PAGE_SCROLL_NAME = '页面';
   const ID_ATTRIBUTE = 'data-p25-id';
   const TEXT_INPUT_TYPES = new Set([
     'text', 'search', 'email', 'url', 'tel', 'number', 'date', 'time',
     'datetime-local', 'month', 'week'
   ]);
-  const CLICK_INPUT_TYPES = new Set(['submit', 'button', 'reset']);
-  const KNOWN_ROLES = new Set([
-    'button', 'link', 'tab', 'textbox', 'combobox', 'listbox', 'checkbox',
-    'radio', 'switch', 'scrollbar'
+  const CLICK_INPUT_TYPES = new Set(['submit', 'button', 'reset', 'image']);
+  const CLICK_ROLES = new Set(['button', 'link', 'tab', 'menuitem', 'option', 'treeitem']);
+  const FILL_ROLES = new Set(['textbox', 'searchbox', 'spinbutton']);
+  const CHECK_ROLES = new Set(['checkbox', 'radio', 'switch', 'menuitemcheckbox', 'menuitemradio']);
+  const NAME_FROM_CONTENT_ROLES = new Set([
+    'button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option',
+    'treeitem', 'checkbox', 'radio', 'switch'
   ]);
+  const EDITABLE_VALUES = new Set(['', 'true', 'plaintext-only']);
   const SENSITIVE_AUTOCOMPLETE = new Set([
     'current-password', 'new-password', 'one-time-code', 'cc-number',
     'cc-exp', 'cc-csc', 'cc-csn', 'cc-type'
@@ -36,6 +42,16 @@
   let activeSession = '';
   let sessionHash = '';
   let sequence = 0;
+  let cache = null;
+
+  function memo(table, key, compute) {
+    if (!cache) { return compute(); }
+    const store = cache[table];
+    if (store.has(key)) { return store.get(key); }
+    const value = compute();
+    store.set(key, value);
+    return value;
+  }
 
   function fnv1a32(value) {
     let hash = 0x811c9dc5;
@@ -60,8 +76,10 @@
   }
 
   function styleOf(element) {
-    if (window.getComputedStyle) { return window.getComputedStyle(element); }
-    return element.style || {};
+    return memo('style', element, () => {
+      if (window.getComputedStyle) { return window.getComputedStyle(element); }
+      return element.style || {};
+    });
   }
 
   function attr(element, name) {
@@ -70,6 +88,15 @@
 
   function hasAttr(element, name) {
     return !!(element.hasAttribute && element.hasAttribute(name));
+  }
+
+  function tagOf(element) {
+    return String(element.tagName || '').toLowerCase();
+  }
+
+  function isContentEditableHost(element) {
+    return hasAttr(element, 'contenteditable') &&
+      EDITABLE_VALUES.has(attr(element, 'contenteditable').trim().toLowerCase());
   }
 
   function resetSession(session) {
@@ -141,17 +168,35 @@
     return inDisabledFieldset(element);
   }
 
+  function allLabels() {
+    if (!document.querySelectorAll) { return []; }
+    if (cache && cache.labels) { return cache.labels; }
+    const labels = Array.from(document.querySelectorAll('label'));
+    if (cache) { cache.labels = labels; }
+    return labels;
+  }
+
   function associatedLabels(element) {
-    if (element.labels && element.labels.length) { return Array.from(element.labels); }
+    if (element.labels && typeof element.labels.length === 'number') { return Array.from(element.labels); }
     const labels = [];
-    if (document.querySelectorAll) {
-      for (const label of document.querySelectorAll('label')) {
-        if ((attr(label, 'for') && attr(label, 'for') === attr(element, 'id')) || label.contains(element)) {
-          labels.push(label);
-        }
+    for (const label of allLabels()) {
+      if ((attr(label, 'for') && attr(label, 'for') === attr(element, 'id')) || label.contains(element)) {
+        labels.push(label);
       }
     }
     return labels;
+  }
+
+  function descendantImages(element) {
+    if (typeof element.querySelectorAll === 'function') { return Array.from(element.querySelectorAll('img')); }
+    if (!document.querySelectorAll) { return []; }
+    return Array.from(document.querySelectorAll('img')).filter((image) => element.contains(image));
+  }
+
+  function hitTarget(element, info) {
+    const tag = tagOf(element);
+    if (info.operation !== 'check' || tag !== 'input' || !isHidden(element)) { return element; }
+    return associatedLabels(element).find((label) => !isHidden(label)) || element;
   }
 
   function accessibleName(element) {
@@ -168,7 +213,17 @@
     const labels = associatedLabels(element).map((label) => normalizeSpace(label.textContent)).filter(Boolean);
     if (labels.length) { return truncate(labels.join(' '), 100); }
 
-    const tag = String(element.tagName || '').toLowerCase();
+    const role = normalizeSpace(attr(element, 'role')).toLowerCase().split(/\s+/)[0];
+    if (role && NAME_FROM_CONTENT_ROLES.has(role)) {
+      const text = normalizeSpace(element.innerText || element.textContent);
+      if (text) { return truncate(text, 100); }
+    }
+
+    const tag = tagOf(element);
+    if (tag === 'input' && String(attr(element, 'type')).toLowerCase() === 'image') {
+      const alt = normalizeSpace(attr(element, 'alt'));
+      if (alt) { return truncate(alt, 100); }
+    }
     if (tag === 'input' && CLICK_INPUT_TYPES.has(String(attr(element, 'type') || 'text').toLowerCase())) {
       const value = normalizeSpace(element.value);
       if (value) { return truncate(value, 100); }
@@ -176,12 +231,9 @@
     if (tag === 'button' || tag === 'a' || tag === 'summary') {
       const text = normalizeSpace(element.innerText || element.textContent);
       if (text) { return truncate(text, 100); }
-      if (document.querySelectorAll) {
-        const images = document.querySelectorAll('img');
-        const alt = Array.from(images).filter((image) => element.contains(image))
-          .map((image) => normalizeSpace(attr(image, 'alt'))).filter(Boolean).join(' ');
-        if (alt) { return truncate(alt, 100); }
-      }
+      const alt = descendantImages(element)
+        .map((image) => normalizeSpace(attr(image, 'alt'))).filter(Boolean).join(' ');
+      if (alt) { return truncate(alt, 100); }
     }
     const placeholder = normalizeSpace(attr(element, 'placeholder'));
     if (placeholder) { return truncate(placeholder, 100); }
@@ -195,7 +247,7 @@
       if (type === 'password' || type === 'hidden') { return true; }
       const autocomplete = String(attr(element, 'autocomplete')).toLowerCase().split(/\s+/);
       if (autocomplete.some((token) => SENSITIVE_AUTOCOMPLETE.has(token))) { return true; }
-    } else if (tag !== 'textarea' && String(attr(element, 'contenteditable')).toLowerCase() !== 'true') {
+    } else if (tag !== 'textarea' && !isContentEditableHost(element)) {
       return false;
     }
     const semantic = [
@@ -210,14 +262,13 @@
     const tag = String(element.tagName || '').toLowerCase();
     if (tag === 'textarea') { return true; }
     if (tag === 'input') { return TEXT_INPUT_TYPES.has(String(attr(element, 'type') || 'text').toLowerCase()); }
-    return String(attr(element, 'contenteditable')).toLowerCase() === 'true';
+    return isContentEditableHost(element);
   }
 
   function classify(element) {
-    const tag = String(element.tagName || '').toLowerCase();
+    const tag = tagOf(element);
     const explicitRole = normalizeSpace(attr(element, 'role')).toLowerCase().split(/\s+/)[0];
-    if (explicitRole && !KNOWN_ROLES.has(explicitRole)) { return null; }
-    const role = explicitRole;
+    const role = explicitRole || '';
     const type = String(attr(element, 'type') || (tag === 'input' ? 'text' : '')).toLowerCase();
 
     if (role === 'button' || role === 'link' || role === 'tab') { return { role, operation: 'click' }; }
@@ -230,6 +281,10 @@
     if (role === 'checkbox' || role === 'radio' || role === 'switch') { return { role, operation: 'check' }; }
     if (role === 'scrollbar') { return { role, operation: 'scroll' }; }
 
+    if (role && CLICK_ROLES.has(role)) { return { role, operation: 'click' }; }
+    if (role && FILL_ROLES.has(role)) { return { role, operation: 'fill' }; }
+    if (role && CHECK_ROLES.has(role)) { return { role, operation: 'check' }; }
+
     if (tag === 'button') { return { role: 'button', operation: 'click' }; }
     if (tag === 'input' && CLICK_INPUT_TYPES.has(type)) { return { role: 'button', operation: 'click' }; }
     if (tag === 'input' && (type === 'checkbox' || type === 'radio')) { return { role: type, operation: 'check' }; }
@@ -238,7 +293,7 @@
     if (tag === 'select') { return { role: 'combobox', operation: 'select' }; }
     if (tag === 'a' && hasAttr(element, 'href')) { return { role: 'link', operation: 'click' }; }
     if (tag === 'summary') { return { role: 'button', operation: 'click' }; }
-    if (String(attr(element, 'contenteditable')).toLowerCase() === 'true') {
+    if (isContentEditableHost(element)) {
       return { role: 'textbox', operation: 'fill' };
     }
 
@@ -246,7 +301,33 @@
       const scrollable = (element.scrollHeight > element.clientHeight) || (element.scrollWidth > element.clientWidth);
       if (scrollable) { return { role: 'scrollbar', operation: 'scroll' }; }
     }
+    if (isScrollContainer(element)) { return { role: 'scrollbar', operation: 'scroll' }; }
     return null;
+  }
+
+  function isScrollContainer(element) {
+    if (!(element.clientHeight >= MIN_SCROLL_BOX) || !(element.clientWidth >= MIN_SCROLL_BOX)) { return false; }
+    const style = styleOf(element);
+    const scrolls = (value) => value === 'auto' || value === 'scroll';
+    const overflowY = style.overflowY || style.overflow;
+    const overflowX = style.overflowX || style.overflow;
+    return (scrolls(overflowY) && element.scrollHeight > element.clientHeight + 1) ||
+      (scrolls(overflowX) && element.scrollWidth > element.clientWidth + 1);
+  }
+
+  function pageScroller() {
+    const root = document.scrollingElement || document.documentElement;
+    if (!root || !(root.scrollHeight > root.clientHeight + 1)) { return null; }
+    return root;
+  }
+
+  function viewportInfo() {
+    const root = document.scrollingElement || document.documentElement;
+    const y = Math.round(window.scrollY || window.pageYOffset || (root && root.scrollTop) || 0);
+    const height = Math.round(window.innerHeight || 0);
+    const pageHeight = Math.round(Math.max(root && root.scrollHeight ? root.scrollHeight : 0, height));
+    return `scroll_y=${y} viewport_h=${height} page_h=${pageHeight} ` +
+      `more_above=${y > 0} more_below=${y + height < pageHeight - 1}`;
   }
 
   function isReadonlyFill(element, operation) {
@@ -345,15 +426,13 @@
       if (node.nodeType !== 1) { return; }
       const tag = String(node.tagName || '').toLowerCase();
       if (['script', 'style', 'noscript', 'template', 'input', 'select', 'textarea'].includes(tag) ||
-          String(attr(node, 'contenteditable')).toLowerCase() === 'true') { return; }
+          isContentEditableHost(node)) { return; }
       if (sensitive.has(node) || excluded.has(node)) { return; }
-      for (let parent = node; parent; parent = parent.parentElement) {
-        const style = styleOf(parent);
-        if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' ||
-            (style.opacity !== undefined && style.opacity !== '' && Number(style.opacity) === 0) ||
-            String(attr(parent, 'aria-hidden')).toLowerCase() === 'true' || hasAttr(parent, 'hidden') ||
-            hasAttr(parent, 'inert') || parent.inert === true || isSrOnly(style)) { return; }
-      }
+      const style = styleOf(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' ||
+          (style.opacity !== undefined && style.opacity !== '' && Number(style.opacity) === 0) ||
+          String(attr(node, 'aria-hidden')).toLowerCase() === 'true' || hasAttr(node, 'hidden') ||
+          hasAttr(node, 'inert') || node.inert === true || isSrOnly(style)) { return; }
       for (const child of node.childNodes || []) { walk(child); }
     };
     walk(root);
@@ -390,7 +469,7 @@
     return `rev-${fnv1a32(canonical)}`;
   }
 
-  function buildSummary(title, text, elements, truncated, hitTestAvailable) {
+  function buildSummary(title, text, elements, truncated, hitTestAvailable, viewport, scanMs) {
     const counts = { click: 0, fill: 0, select: 0, check: 0, scroll: 0 };
     for (const element of elements) {
       if (counts[element.operations[0]] !== undefined) { counts[element.operations[0]]++; }
@@ -408,6 +487,8 @@
     const limits = [
       'shadow_dom=skipped', 'canvas=skipped', 'iframe=skipped',
       `hit_test=${hitTestAvailable ? 'ok' : 'unavailable'}`,
+      viewport,
+      `scan_ms=${scanMs}`,
       `truncated=${effectiveTruncated ? 'true' : 'false'}`
     ].join(' ');
     if (limits.length > LIMITS_LIMIT) { clipped = true; }
@@ -465,7 +546,16 @@
     assertCancelled(context);
     assertUrl(args);
     resetSession(args.session);
+    cache = { style: new Map() };
+    try {
+      return scan(args, context);
+    } finally {
+      cache = null;
+    }
+  }
 
+  function scan(args, context) {
+    const startedAt = Date.now();
     const previous = active;
     const current = new Map();
     const candidates = [];
@@ -477,26 +567,28 @@
     let scanned = 0;
     const root = document.body || document.documentElement;
 
+    const include = (element, role, name, operation) => {
+      const id = previous.get(element) || nextId();
+      current.set(element, id);
+      candidates.push({ element, id, role, name, operations: [operation], state: stateOf(element) });
+    };
+
     try {
+      const page = pageScroller();
+      if (page) { include(page, 'scrollbar', PAGE_SCROLL_NAME, 'scroll'); }
       eachElement(root, (element, stop) => {
         if (++scanned > MAX_SCAN_NODES) { scanBudgetExceeded = true; truncated = true; stop(); return; }
         if ((scanned & 255) === 0) { assertCancelled(context); }
         const info = classify(element);
         if (!info) { return; }
-        if (isSensitive(element) || isHidden(element) || isDisabled(element) ||
-            isReadonlyFill(element, info.operation)) { excluded.add(element); return; }
-        const rect = visibleIntersectionRect(element);
-        if (!rect || isOccluded(element, rect)) { excluded.add(element); return; }
-        const id = previous.get(element) || nextId();
-        current.set(element, id);
-        candidates.push({
-          element,
-          id,
-          role: info.role,
-          name: accessibleName(element),
-          operations: [info.operation],
-          state: stateOf(element)
-        });
+        if (isSensitive(element) || isDisabled(element) || isReadonlyFill(element, info.operation)) {
+          excluded.add(element); return;
+        }
+        const target = hitTarget(element, info);
+        if (isHidden(target)) { excluded.add(element); return; }
+        const rect = visibleIntersectionRect(target);
+        if (!rect || isOccluded(target, rect)) { excluded.add(element); return; }
+        include(element, info.role, accessibleName(element), info.operation);
         if (candidates.length >= MAX_ELEMENTS) { truncated = true; stop(); }
       });
       assertCancelled(context);
@@ -505,6 +597,8 @@
       const textResult = scanBudgetExceeded ? { text: '', truncated: true } : extractVisibleText(sensitive, excluded);
       truncated = truncated || textResult.truncated;
       const hitTestAvailable = typeof document.elementFromPoint === 'function';
+      const viewport = viewportInfo();
+      const scanMs = Math.max(0, Date.now() - startedAt);
       let entries = candidates.slice(0, MAX_ELEMENTS);
       let summaryText = textResult.text;
       let snapshotValue = {
@@ -520,7 +614,7 @@
       const rebuild = () => {
         snapshotValue.revision = buildRevision(entries);
         const built = buildSummary(snapshotValue.title, summaryText,
-          snapshotValue.elements, truncated, hitTestAvailable);
+          snapshotValue.elements, truncated, hitTestAvailable, viewport, scanMs);
         snapshotValue.summary = built.summary;
         truncated = truncated || built.truncated;
       };

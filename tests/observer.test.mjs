@@ -285,8 +285,10 @@ test('role precedence, input variants, comboboxes and scroll containers are norm
   assert.equal(byName.get('列表').operations[0], 'select');
   assert.equal(byName.get('角色文本框').operations[0], 'fill');
   assert.equal(byName.get('滚动区').operations[0], 'scroll');
-  assert.equal(byName.has('图片按钮'), false);
-  assert.equal(byName.has('未知角色'), false);
+  assert.equal(byName.get('图片按钮')?.operations[0], 'click');
+  assert.equal(byName.get('图片按钮').role, 'button');
+  assert.equal(byName.get('未知角色')?.role, 'menuitem');
+  assert.equal(byName.get('未知角色').operations[0], 'click');
   for (const type of textTypes) { assert.equal(byName.get(`text-${type}`).operations[0], 'fill'); }
 });
 
@@ -581,4 +583,104 @@ test('observer_fixture.html visible labels do not collide with excluded button n
   for (const excludedName of ['禁用按钮', '透明按钮', '屏外按钮', '遮挡按钮', '隐藏按钮']) {
     assert.equal(labels.includes(excludedName), false, `Visible label collides with excluded button: ${excludedName}`);
   }
+});
+
+test('phase 5 improvements: role extensions and hidden inputs with visible labels', () => {
+  const label1 = new FakeElement('label', { rect: rect(660, 0, 100, 30) });
+  const input1 = new FakeElement('input', {
+    attrs: { type: 'checkbox', id: 'c1' },
+    style: { opacity: '0', position: 'absolute', width: '1px', height: '1px' },
+    rect: rect(660, 0, 1, 1)
+  });
+  const span1 = new FakeElement('span', { text: '同意协议', rect: rect(661, 0, 99, 30) });
+  label1.appendChild(input1);
+  label1.appendChild(span1);
+
+  const label2 = new FakeElement('label', { rect: rect(770, 0, 100, 30) });
+  const input2 = new FakeElement('input', {
+    attrs: { type: 'radio', id: 'r1' },
+    style: { opacity: '0', position: 'absolute', width: '1px', height: '1px' },
+    rect: rect(770, 0, 1, 1)
+  });
+  const span2 = new FakeElement('span', { text: '快递', rect: rect(771, 0, 99, 30) });
+  label2.appendChild(input2);
+  label2.appendChild(span2);
+
+  const children = [
+    new FakeElement('div', { attrs: { role: 'menuitem', tabindex: '0' }, text: '菜单项', rect: rect(0, 0, 100, 30) }),
+    new FakeElement('div', { attrs: { role: 'option', tabindex: '0' }, text: '规格-红', rect: rect(110, 0, 100, 30) }),
+    new FakeElement('div', { attrs: { role: 'option', tabindex: '0' }, text: '规格-蓝', rect: rect(220, 0, 100, 30) }),
+    new FakeElement('input', { attrs: { type: 'search', role: 'searchbox', 'aria-label': '站内搜索' }, rect: rect(330, 0, 100, 30) }),
+    new FakeElement('div', { attrs: { role: 'spinbutton', contenteditable: '', 'aria-label': '购买数量' }, rect: rect(440, 0, 100, 30) }),
+    new FakeElement('input', { attrs: { type: 'image', alt: '图片提交' }, rect: rect(550, 0, 100, 30) }),
+    label1,
+    label2,
+    new FakeElement('div', {
+      attrs: { 'aria-label': '商品列表滚动区' }, style: { overflow: 'auto' },
+      rect: rect(0, 40, 100, 60), clientWidth: 100, clientHeight: 60, scrollHeight: 200,
+      children: [new FakeElement('div', { text: '内容很长', rect: rect(0, 40, 100, 200) })]
+    }),
+    new FakeElement('div', { style: { display: 'none' }, attrs: { role: 'button' }, text: '隐藏项不应出现', rect: rect(0, 100, 100, 30) }),
+    new FakeElement('button', { text: '禁用项不应出现', disabled: true, rect: rect(0, 130, 100, 30) })
+  ];
+  const h = createHarness({ children });
+  const snapshot = h.call();
+  const found = names(snapshot);
+  const byName = new Map(snapshot.elements.map((e) => [e.name, e]));
+  assert.ok(byName.has('菜单项'), JSON.stringify(snapshot.elements.map((e) => `${e.name}|${e.role}`)));
+  assert.equal(byName.get('菜单项').role, 'menuitem');
+  assert.equal(byName.get('菜单项').operations[0], 'click');
+  assert.ok(byName.has('规格-红'));
+  assert.ok(byName.has('规格-蓝'));
+  assert.equal(byName.get('规格-红').role, 'option');
+  assert.equal(byName.get('站内搜索').role, 'searchbox');
+  assert.equal(byName.get('站内搜索').operations[0], 'fill');
+  assert.equal(byName.get('购买数量').role, 'spinbutton');
+  assert.equal(byName.get('购买数量').operations[0], 'fill');
+  assert.equal(byName.get('图片提交').role, 'button');
+  assert.equal(byName.get('图片提交').operations[0], 'click');
+  assert.ok(byName.has('同意协议'));
+  assert.equal(byName.get('同意协议').role, 'checkbox');
+  assert.equal(byName.get('同意协议').operations[0], 'check');
+  assert.ok(byName.has('快递'));
+  assert.equal(byName.get('快递').role, 'radio');
+  assert.equal(byName.get('快递').operations[0], 'check');
+  assert.equal(byName.get('商品列表滚动区')?.operations[0], 'scroll');
+  assert.ok(!found.includes('隐藏项不应出现'));
+  assert.ok(!found.includes('禁用项不应出现'));
+});
+
+test('empty contenteditable, page scroller and viewport limits are reported', () => {
+  const h = createHarness({
+    children: [
+      new FakeElement('div', { attrs: { contenteditable: '', 'aria-label': '空属性编辑区' }, rect: rect(0, 0, 100, 30) }),
+      new FakeElement('div', { attrs: { contenteditable: 'false', 'aria-label': '不可编辑' }, rect: rect(110, 0, 100, 30) })
+    ]
+  });
+  h.document.documentElement.scrollHeight = 3000;
+  h.document.documentElement.clientHeight = 768;
+  h.sandbox.scrollY = 200;
+  const snapshot = h.call();
+  const byName = new Map(snapshot.elements.map((e) => [e.name, e]));
+  assert.equal(byName.get('空属性编辑区')?.operations[0], 'fill');
+  assert.equal(byName.has('不可编辑'), false);
+  assert.equal(snapshot.elements[0].name, '页面');
+  assert.equal(snapshot.elements[0].operations[0], 'scroll');
+  assert.equal(h.document.documentElement.getAttribute('data-p25-id'), snapshot.elements[0].id);
+  const limits = snapshot.summary.split('\n')[4];
+  assert.match(limits, /scroll_y=200 viewport_h=768 page_h=3000 more_above=true more_below=true/);
+  assert.match(limits, /scan_ms=\d+ truncated=false$/);
+});
+
+test('custom checkbox stays excluded when its label is also hidden or the input is disabled', () => {
+  const hiddenLabel = new FakeElement('label', { style: { display: 'none' }, children: [
+    new FakeElement('input', { attrs: { type: 'checkbox' }, style: { opacity: '0' }, rect: rect(0, 0, 20, 20) }),
+    new FakeElement('span', { text: '标签也隐藏', rect: rect(0, 0, 100, 30) })
+  ] });
+  const disabledLabel = new FakeElement('label', { rect: rect(0, 40, 100, 30), children: [
+    new FakeElement('input', { attrs: { type: 'checkbox' }, disabled: true, style: { opacity: '0' }, rect: rect(0, 40, 20, 20) }),
+    new FakeElement('span', { text: '输入禁用', rect: rect(20, 40, 80, 30) })
+  ] });
+  const snapshot = createHarness({ children: [hiddenLabel, disabledLabel] }).call();
+  assert.deepEqual(jsonClone(snapshot.elements), []);
 });

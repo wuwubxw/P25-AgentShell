@@ -46,16 +46,20 @@
 
 | DOM/ARIA 类型 | operations |
 | --- | --- |
-| `button`、`input[type="submit"/"button"/"reset"]`、`a[href]`、`summary`、`[role="button"]`、`[role="link"]`、`[role="tab"]` | `["click"]` |
-| `input`（无 `type` 属性默认按 `text`）及 `input[type=text/search/email/url/tel/number/date/time/datetime-local/month/week]`、`textarea`、`[contenteditable="true"]`、`[role="textbox"]`、可编辑文本宿主上的 `[role="combobox"]`（非 `readonly` 的文本 `input`/`textarea`/`[contenteditable="true"]`） | `["fill"]` |
+| `button`、`input[type="submit"/"button"/"reset"/"image"]`、`a[href]`、`summary`、`[role="button"]`、`[role="link"]`、`[role="tab"]`、`[role="menuitem"]`、`[role="option"]`、`[role="treeitem"]` | `["click"]` |
+| `input`（无 `type` 属性默认按 `text`）及 `input[type=text/search/email/url/tel/number/date/time/datetime-local/month/week]`、`textarea`、`[contenteditable="true"]`、`[contenteditable]`（空属性）、`[role="textbox"]`、`[role="searchbox"]`、`[role="spinbutton"]`、可编辑文本宿主上的 `[role="combobox"]`（非 `readonly` 的文本 `input`/`textarea`/`[contenteditable]`） | `["fill"]` |
 | `select`、select-like `[role="combobox"]`（非文本可编辑宿主或 `readonly` 选择触发器）、`[role="listbox"]` | `["select"]` |
-| `input[type="checkbox"]`、`input[type="radio"]`、`[role="checkbox"]`、`[role="radio"]`、`[role="switch"]` | `["check"]` |
-| `[role="scrollbar"]`、具有非空可访问名称且 `tabindex>=0` 的可滚动容器 | `["scroll"]` |
+| `input[type="checkbox"]`、`input[type="radio"]`、`[role="checkbox"]`、`[role="radio"]`、`[role="switch"]`、`[role="menuitemcheckbox"]`、`[role="menuitemradio"]` | `["check"]` |
+| `[role="scrollbar"]`、具有非空可访问名称且 `tabindex>=0` 的可滚动元素、`overflow: auto/scroll` 且内容超出且可视区不小于 40×40 的容器（名称可为空）、页面本身（`document.scrollingElement`，名称固定为 `页面`，内容超出视口时排在第一项） | `["scroll"]` |
 
 - 无法明确归类、普通 `readonly` 文本输入、隐藏/敏感输入不生成元素条目；不返回未知操作或重复操作。
 - 角色优先使用明确 ARIA role，否则按原生标签推断；role 统一为小写 ASCII 标识。
-- 可访问名称（`name`）提取优先级：`aria-labelledby` → `aria-label` → 关联 `<label>`（`for` 或祖先包裹）→ 按钮正文/`img[alt]`/`placeholder`/`title`（仅 `submit/button/reset` 按钮可使用 `value`，普通输入框绝不读取或回传 `input.value`）。
-- 重名元素（如列表中的多个“加入购物车”按钮）不按 `name` 去重，每个有效可见实例各自保留并分配独立 `data-p25-id`。
+- 可访问名称（`name`）提取优先级：`aria-labelledby` → `aria-label` → 关联 `<label>`（`for` 或祖先包裹）→ 按钮正文/`img[alt]`/`placeholder`/`title`（仅 `submit/button/reset` 按钮可使用 `value`，普通输入框绝不读取或回传 `input.value`）。`role="button"`、`role="menuitem"`、`role="tab"`、`role="option"` 等也应读取 `innerText`。
+- 重名元素（如列表中的多个"加入购物车"按钮）不按 `name` 去重，每个有效可见实例各自保留并分配独立 `data-p25-id`。
+- 未列入上表的 role（如 `presentation`、`none`、`menu`）不再直接丢弃元素，改为按原生标签推断；没有可交互原生语义的元素仍不入选。
+- `role="option"` 归 `click`：规格、下拉选项这类元素点一下即选中，不需要像 `select` 那样传入值。
+- 自定义复选/单选：原生 `input[type=checkbox/radio]` 本身隐藏（透明、`display:none` 等），但关联 `<label>` 可见时，用 label 做可见性和遮挡判定，条目仍指向 input。D 定位到隐藏的 input 后，需要用 `element.click()` 或点击其 label 来触发，不能对 input 自身做命中检测。
+- v1.0.0 的行为差异（2026-12-09 Phase 5 前）：未知 role 一律丢弃、`input[type=image]` 不识别、滚动容器必须有 `tabindex`、`contenteditable` 只认 `"true"`。
 
 ### 3. `summary` 结构化模板与传输预算
 
@@ -100,3 +104,4 @@ limits: <支持边界与截断状态，最多 500 字符>
 - [x] 选择方案 A、B 或 C？
 - [x] 是否认可推荐方案中的 `data-p25-id` 定位与 revision 约定？
 - [x] 首版是否明确不支持 Shadow DOM、Canvas 和 `iframe`？
+- [x] 是否补充 `role` 扩充计划（`menuitem`/`option`/`searchbox`/`spinbutton`/`treeitem`）和 `input[type=image]` 映射？

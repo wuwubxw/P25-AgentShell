@@ -156,16 +156,20 @@ python -X utf8 tools\assistant-smoke.py
 
 ## 未确认事项 / 风险
 
-1. **元素 ID 与 DOM 映射**：D 只有 `targetId`，没有 selector/坐标。需要确定 ID 的生成、稳定性和重排后的映射规则。
-2. **revision 语义**：整份计划只观察一次；第一步执行后 DOM 可能变化。需要区分计划关联 revision 与当前 DOM 有效性。
-3. **可见性判定**：部分出屏、中心点遮挡、子元素命中、`pointer-events`、clip、transform、fixed/sticky 的处理标准未定义。
-4. **不可交互判定**：`disabled`、`aria-disabled`、`inert`、disabled fieldset、`readonly`、`pointer-events:none`、`opacity:0`、`visibility:hidden`、零尺寸的阈值未定义。
-5. **敏感内容策略**：password、OTP、支付、信用卡、hidden input、敏感 autocomplete 字段是否完全排除，以及摘要如何避免泄露相邻文本，尚未定义。
-6. **不支持范围**：跨域 iframe、Shadow DOM、Canvas 是跳过、标记部分支持还是整页拒绝，尚未定义。
-7. **插件必需性**：当前 `PLUGIN_ASSETS` 所有项都是必需项；observer 注册失败会导致整个 bridge 不 ready。
-8. **方法握手**：安装阶段只校验名称/版本，不校验 `observer.methods` 是否包含 `snapshot`。
-9. **性能与大小预算**：120 个元素加 6000 字符摘要可能超过 65536 字符传输上限；需要定义优先级和截断策略。
-10. **同文档导航**：hash 变化、`history.pushState`、动态 title/URL 可能不触发原生导航；B 应使用输入 URL 还是 `location.href` 检测冲突，尚未定义。
-11. **API 12 兼容性**：B 使用的 DOM/ARIA/CSSOM API 必须在 ArkWeb API 12 上可用，当前未实测。
-12. **测试策略**：Node 伪 DOM 测试不能证明真实遮挡和命中结果；最终需要 ArkWeb 模拟器或真机验收。
-13. **文档过时**：`docs/PROTOCOL.md`、`docs/设计说明书.md`、`docs/交接给下一位Codex.md` 仍存在 `callModule('observer','snapshot','{}')` 旧示例，与当前 `{session,url,title}` 输入不符。
+1. **元素 ID 与 DOM 映射**：D 只有 `targetId`，没有 selector/坐标。需要确定 ID 的生成、稳定性和重排后的映射规则。**已解决**：`data-p25-id="p25-<8位sessionHash>-<6位seq>"` + `Map<Element,string>` 活跃注册表，同元素连续入选跨快照保持 ID（490 行），排除后清理属性（544-556 行）。
+2. **revision 语义**：整份计划只观察一次；第一步执行后 DOM 可能变化。需要区分计划关联 revision 与当前 DOM 有效性。**已解决**：按入选元素文档顺序构造规范化字符串（385-391 行），C/D 可用 revision 检测 DOM 是否变化。
+3. **可见性判定**：部分出屏、中心点遮挡、子元素命中、`pointer-events`、clip、transform、fixed/sticky 的处理标准未定义。**已解决**：交集矩形 + 5 个采样点 `elementFromPoint`（280-296 行），忽略 `pointer-events:none` 遮罩。
+4. **不可交互判定**：`disabled`、`aria-disabled`、`inert`、disabled fieldset、`readonly`、`pointer-events:none`、`opacity:0`、`visibility:hidden`、零尺寸的阈值未定义。**已解决**：可见性（100-116 行）、禁用（138-142 行）、`readonly`（252-256 行）已实现。
+5. **敏感内容策略**：password、OTP、支付、信用卡、hidden input、敏感 autocomplete 字段是否完全排除，以及摘要如何避免泄露相邻文本，尚未定义。**已解决**：`isSensitive` 函数（191-207 行）按 type/autocomplete/语义识别，`associatedLabels` 排除关联标签。
+6. **不支持范围**：跨域 iframe、Shadow DOM、Canvas 是跳过、标记部分支持还是整页拒绝，尚未定义。**已解决**：首版跳过，`limits` 输出 `shadow_dom=skipped canvas=skipped iframe=skipped`（409 行）。
+7. **插件必需性**：当前 `PLUGIN_ASSETS` 所有项都是必需项；observer 注册失败会导致整个 bridge 不 ready。**已解决**：`PluginAssets.ets` 注册 `observer` 为必需模块（`entry/src/main/ets/platform/PluginAssets.ets:10`）。
+8. **方法握手**：安装阶段只校验名称/版本，不校验 `observer.methods` 是否包含 `snapshot`。**已解决**：`bootstrap.js` 校验方法是否在 manifest 中（106 行）。
+9. **性能与大小预算**：120 个元素加 6000 字符摘要可能超过 65536 字符传输上限；需要定义优先级和截断策略。**已解决**：双重序列化检查（429-440 行），确定性裁剪（529-542 行）。
+10. **同文档导航**：hash 变化、`history.pushState`、动态 title/URL 可能不触发原生导航；B 应使用输入 URL 还是 `location.href` 检测冲突，尚未定义。**已解决**：快照开始和结束都比较 `new URL().href`（442-451 行）。
+11. **API 12 兼容性**：B 使用的 DOM/ARIA/CSSOM API 必须在 ArkWeb API 12 上可用，当前未实测。**待验证**：需要 ArkWeb 模拟器或真机验收。
+12. **测试策略**：Node 伪 DOM 测试不能证明真实遮挡和命中结果；最终需要 ArkWeb 模拟器或真机验收。**部分验证**：`tests/observer.test.mjs` 24 项通过；2026-12-09 另用 Playwright 驱动桌面 Chrome 158 跑真实布局与命中测试（39 项检查全部通过，脚本在仓库外临时目录）。Chrome 只是 ArkWeb 的近似环境，ArkWeb 设备验收仍未执行。
+13. **文档过时**：`docs/PROTOCOL.md`、`docs/设计说明书.md`、`docs/交接给下一位Codex.md` 仍存在 `callModule('observer','snapshot','{}')` 旧示例，与当前 `{session,url,title}` 输入不符。**已解决**：`docs/PROTOCOL.md` 等已更新为新参数。
+14. **role 识别不全**：v1.0.0 遇到不在白名单的 role 直接丢弃元素。**已改进（Phase 5）**：增加 `menuitem/option/treeitem`（click）、`searchbox/spinbutton`（fill）、`menuitemcheckbox/menuitemradio`（check），未知 role 回退到原生标签判断；上述角色从元素文字取名称。
+15. **自定义 checkbox/radio 识别**：input 设为 `opacity:0` 后会被当作透明元素排除，而 label 不是候选元素。**已改进（Phase 5）**：`hitTarget()` 在 input 隐藏但关联 label 可见时改用 label 做可见性和遮挡判定。
+16. **contenteditable 判断不完整**：v1.0.0 只认属性值 `"true"`。**已改进（Phase 5）**：`isContentEditableHost()` 接受空值、`true`、`plaintext-only`。
+17. **滚动容器识别过严**：v1.0.0 要求 `tabindex>=0` 且有名称。**已改进（Phase 5）**：增加 `overflow: auto/scroll` 且内容超出、可视区不小于 40×40 的容器，以及页面级滚动目标；`limits` 行输出视口位置和 `scan_ms`。

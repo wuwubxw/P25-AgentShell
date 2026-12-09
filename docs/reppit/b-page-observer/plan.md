@@ -2,7 +2,7 @@
 
 - 选定方案：方案 A（一次性 DOM 扫描插件）
 - 分支：`feature/b-page-observer`
-- 状态：已完成；B 专项 19/19、完整 53/53 通过，HAP 构建和设备验收因缺少 DevEco/hdc 未执行
+- 状态：Phase 1-5 已完成；B 专项 24/24、完整 58/58 通过（设置 `P25_TYPESCRIPT`），桌面 Chrome 158 验收 39 项检查通过；HAP 构建和 ArkWeb 设备验收因缺少 DevEco/hdc 未执行
 
 ## Phase 1：核心 observer 插件与纯 JS 测试
 
@@ -91,6 +91,46 @@
   - 验证：`git diff --check`、`git status --short`
   - 按 `COMMIT_CONVENTION.md` 提交（PowerShell 下用 `git commit -F <file>`，末尾附真实模型 `Co-Authored-By`），并推送 `feature/b-page-observer`
 
+## Phase 5：实现后改进（按优先级）
+
+- [x] 5.1 改进 role 识别（`classify`）
+  - 删除 `KNOWN_ROLES` 白名单，未知 role 回退到原生标签判断；`combobox`、`listbox` 等原有处理不变
+  - 新增 `CLICK_ROLES`（`menuitem/option/treeitem`）、`FILL_ROLES`（`searchbox/spinbutton`）、`CHECK_ROLES`（`menuitemcheckbox/menuitemradio`）
+  - 新增 `NAME_FROM_CONTENT_ROLES`，`role="button"` 等角色从元素文字取名称；`input[type=image]` 归 `click`，名称取 `alt`
+  - 验证：`node --test tests/observer.test.mjs` 24/24 通过
+
+- [x] 5.2 改进自定义 checkbox/radio 支持（`hitTarget`，新增）
+  - input 透明但关联 label 可见时，保留 input，用 label 的矩形做遮挡检测
+  - 新增 `hitTarget()` 辅助函数，对 checkbox/radio 类型返回 label 而非 input
+  - 验证：自定义样式的复选框/单选框出现在清单中，如"同意协议"、"快递"
+
+- [x] 5.3 修复 `contenteditable` 判断（`isEditableHost`，209-214 行）
+  - 新增 `EDITABLE_VALUES` 常量和 `isContentEditableHost()` 函数
+  - 空属性 `<div contenteditable>` 也表示可编辑
+  - 验证：空属性 contenteditable 元素可识别为 `fill`
+
+- [x] 5.4 改进可滚动容器识别（245-248 行）
+  - 去掉对 `tabindex>=0` 的要求，改用 `overflow: auto/scroll` + `scrollHeight > clientHeight`
+  - 新增 `pageScroller()` 和 `isScrollContainer()` 函数
+  - 给 `document.scrollingElement` 分配一个 `scroll` 目标
+  - 在 summary 的 `limits` 行输出 `scroll_y=... viewport_h=... page_h=... more_above=... more_below=...`
+  - 验证：无 tabindex 的滚动容器可触发 `scroll` 操作
+
+- [x] 5.5 性能优化（`associatedLabels`、`extractVisibleText`）
+  - `allLabels()` 缓存 `querySelectorAll('label')` 结果
+  - `descendantImages(element)` 替代全页搜索
+  - `memo()` 缓存 `getComputedStyle` 结果
+  - 在 summary 的 `limits` 行输出 `scan_ms=<耗时ms>`
+  - 验证：大页面（9000 节点）在 5000ms 内返回
+
+- [x] 5.6 测试补充（`tests/observer.test.mjs`）
+  - `div[role="menuitem"]`/`option`/`searchbox` 不被排除
+  - `input[type=image]` 不被排除
+  - 自定义 checkbox/radio（透明 input + visible label）
+  - 空属性 `contenteditable`
+  - 无 tabindex 的滚动容器
+  - 视口信息和扫描耗时输出
+
 ## 偏差记录
 
 | 时间 | 阶段 | 计划内容 | 实际做法 | 原因 |
@@ -100,6 +140,7 @@
 | 2026-12-07 | Phase 3 | 文档范围 | 同步更新 README，并将旧 34 项日志保留为 `evidence/v0.4.0-tests.log` | 避免 B 完成后状态过时，并保留历史验收证据 |
 | 2026-12-07 | Phase 4 | 代码审查修复 | 补齐敏感标签/autocomplete、ARIA role 优先级、祖先裁剪、嵌套 legend、summary 截断标记、扫描预算与测试 | Standards/Spec 审查发现的实现与规格偏差 |
 | 2026-12-07 | Phase 4 | 复核修复 | 增加 targets>20 截断标记、未知 role 拒绝和真实 Text 节点测试 | Spec 复核剩余 3 项 |
+| 2026-12-09 | Phase 5 | 实现后改进 | 补充 role 扩充、自定义 checkbox、contenteditable、滚动容器、性能优化和测试 | 开发验收后发现的改进点 |
 
 ## 交接信息（上下文将满时填写）
 
