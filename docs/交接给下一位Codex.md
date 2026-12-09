@@ -52,7 +52,7 @@ A 的作用是搭好“房子”：鸿蒙 App 能装、里面能打开网页，�
 
 ## 环境和未完成验证
 
-- 当前使用 HarmonyOS API 24 SDK 与 Pura 90 模拟器；不是 OpenHarmony 开发板的实测结果。
+- 当前使用 DevEco Studio 6.1.1.280、HarmonyOS SDK 6.1.1.125/API 24 与 API 24 x86_64 Phone 模拟器；不是 OpenHarmony 开发板或 ARM64 真机的实测结果。
 - 未提供真实模型 API 凭证，live 模式只验证了适配器契约（测试中使用假上游），不能写成真实模型推理已通过。
 - App 在本机模拟器允许安装 unsigned HAP；其他设备的签名要求可能不同。不要通过降低系统校验解决签名问题，应按 DevEco 正常开发者签名流程操作。
 - 运行细节和最终状态以 `验证记录.md` 为准。

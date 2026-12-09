@@ -53,6 +53,16 @@ def result_card(data):
     return min(candidates, key=lambda node: sum(1 for _ in subtree_nodes(node)))
 
 
+def wait_contains(fragment, seconds=15):
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        data = d.layout()
+        if any(fragment in text for text in d.texts(data)):
+            return data
+        time.sleep(0.35)
+    raise AssertionError('Expected UI fragment: ' + fragment + '; actual: ' + str(d.texts(data)))
+
+
 def result_text():
     data = d.layout('observer-result')
     matches = [text for text in subtree_texts(result_card(data)) if text.startswith('已识别 ')]
@@ -67,10 +77,10 @@ def main():
         d.wait_text('网页已连接')
         click('平台')
         click('B 快照验收')
-        d.wait_text('已识别 ')
+        wait_contains('已识别 ')
         click('重新检查 B 快照')
         time.sleep(0.5)
-        d.wait_text('已识别 ')
+        wait_contains('已识别 ')
         text = result_text()
         targets_lines = [line for line in text.splitlines() if line.startswith('targets: ')]
         assert len(targets_lines) == 1, ('Missing targets line in B output', text)
@@ -85,7 +95,7 @@ def main():
             assert banned not in text, ('Leaked or misclassified B output', banned, text)
         d.checks.append({'case': 'real-observer-snapshot', 'result': 'pass',
                          'observed': '可见元素保留；禁用/遮挡/屏外/敏感字段排除；付款按钮保留'})
-        d.record('observer-result-card', '已识别 ')
+        d.record('observer-result-card', 'B 快照验收')
         remote = '/data/local/tmp/p25-observer-screen.jpeg'
         d.run('shell', 'snapshot_display', '-f', remote)
         d.run('file', 'recv', remote, str(d.OUT / 'observer-fixture.jpeg'))

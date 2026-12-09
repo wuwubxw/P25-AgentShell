@@ -20,8 +20,12 @@ try {
   New-Item -ItemType Directory -Path $artifacts -Force | Out-Null
   & (Join-Path $DevEcoHome 'tools/node/node.exe') (Join-Path $DevEcoHome 'tools/ohpm/bin/pm-cli.js') install --all
   if ($LASTEXITCODE -ne 0) { throw "Local package resolution failed: $LASTEXITCODE" }
+  $previousErrorActionPreference = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
   & (Join-Path $DevEcoHome 'tools/node/node.exe') (Join-Path $DevEcoHome 'tools/hvigor/bin/hvigorw.js') --mode module -p product=default -p module=entry@default -p buildMode=debug assembleHap --no-daemon 2>&1 | Tee-Object -FilePath (Join-Path $artifacts 'build.log')
-  if ($LASTEXITCODE -ne 0) { throw "Hvigor failed: $LASTEXITCODE" }
+  $hvigorExitCode = $LASTEXITCODE
+  $ErrorActionPreference = $previousErrorActionPreference
+  if ($hvigorExitCode -ne 0) { throw "Hvigor failed: $hvigorExitCode" }
   Get-ChildItem -LiteralPath 'entry/build/default/outputs/default' -Filter '*.hap' |
     Copy-Item -Destination $artifacts -Force
 } finally {

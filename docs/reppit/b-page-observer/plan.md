@@ -2,7 +2,7 @@
 
 - 选定方案：方案 A（一次性 DOM 扫描插件）
 - 分支：`feature/b-page-observer`
-- 状态：Phase 1-5 已完成；B 专项 24/24、完整 58/58 通过（设置 `P25_TYPESCRIPT`），桌面 Chrome 158 验收 39/39 通过并保存 `evidence/observer-v1.1.0/chromium.log`；HAP 构建和 ArkWeb 设备验收因缺少 DevEco/hdc 未执行
+- 状态：Phase 1-5 已完成；B 专项 24/24、完整 58/58、桌面 Chrome 39/39、HAP 构建成功、API 24 模拟器设备验收 4/4 通过
 
 ## Phase 1：核心 observer 插件与纯 JS 测试
 
@@ -81,12 +81,14 @@
 - [x] 4.2 运行完整自动测试
   - 验证：`node --test tests/*.test.mjs`（含 `tests/platform.test.mjs`、`tests/assistant.test.mjs`、`tests/observer.test.mjs`）
   - 若当前环境缺少 TypeScript，在临时目录准备并设置 `P25_TYPESCRIPT` 后重跑（不污染仓库目录）；仍失败则记录真实阻塞
-- [ ] 4.3 构建 HAP
-  - 验证：`.\tools\build.ps1`
-  - 未执行：`Test-Path 'D:\DevEco Studio'` 返回 `False`，当前机器没有 DevEco/SDK，不宣称构建通过
-- [ ] 4.4 设备验收
-  - 验证：`python -X utf8 tools/observer-smoke.py`
-  - 未执行：`Get-Command hdc` 无结果，当前机器没有 hdc/模拟器，不宣称设备通过
+- [x] 4.3 构建 HAP
+  - 验证：`.\tools\build.ps1 -DevEcoHome 'E:\DevEcoStudio'`，`BUILD SUCCESSFUL in 29 s`
+  - 产物：`evidence/entry-default-unsigned.hap`，3,057,816 字节；`evidence/build.log`
+  - 同时修复 `build.ps1` 将 Hvigor stderr 警告误判为致命异常的问题
+- [x] 4.4 设备验收
+  - 验证：`python -X utf8 tools/observer-smoke.py`，输出 `Observer device checks passed: 4`
+  - 环境：DevEco Studio 6.1.1.280、SDK 6.1.1.125/API 24、hdc 3.2.0d、API 24 x86_64 Phone 模拟器
+  - 证据：`evidence/observer-v1.1.0/device-results.json`、界面树、截图和原生日志
 - [x] 4.5 提交前检查
   - 验证：`git diff --check`、`git status --short`
   - 按 `COMMIT_CONVENTION.md` 提交（PowerShell 下用 `git commit -F <file>`，末尾附真实模型 `Co-Authored-By`），并推送 `feature/b-page-observer`
@@ -146,9 +148,10 @@
 | 2026-12-07 | Phase 4 | 代码审查修复 | 补齐敏感标签/autocomplete、ARIA role 优先级、祖先裁剪、嵌套 legend、summary 截断标记、扫描预算与测试 | Standards/Spec 审查发现的实现与规格偏差 |
 | 2026-12-07 | Phase 4 | 复核修复 | 增加 targets>20 截断标记、未知 role 拒绝和真实 Text 节点测试 | Spec 复核剩余 3 项 |
 | 2026-12-09 | Phase 5 | 实现后改进 | 补充 role 扩充、自定义 checkbox、contenteditable、滚动容器、性能优化和测试 | 开发验收后发现的改进点 |
+| 2026-12-09 | Phase 4 | 本机环境验证 | 安装 DevEco Studio 6.1.1.280/SDK 6.1.1.125/API 24、配置 API 24 模拟器；修复 build.ps1 的 stderr 误判；HAP 构建成功、设备 4/4 | 补齐原先缺少的 DevEco/hdc 环境 |
 
 ## 交接信息（上下文将满时填写）
 
-- 当前进度：B 模块实现、文档、自动检查和提交完成
-- 未决问题：当前机器缺少 DevEco/hdc，HAP 构建与 ArkWeb 设备验收未执行
-- 下一步：在具备 DevEco 和模拟器的环境运行 `.\tools\build.ps1` 与 `python -X utf8 tools\observer-smoke.py`，通过后合并 main
+- 当前进度：B 模块实现、文档、自动检查、Chromium 验收、HAP 构建和 API 24 模拟器验收全部完成
+- 未决问题：未在 ARM64 真机、其他屏幕/字体缩放或独立 OpenHarmony 设备验证
+- 下一步：合并 `feature/b-page-observer` 到 main

@@ -53,7 +53,7 @@
 
 ## 构建和安装
 
-本机使用 DevEco Studio 6.1.1.300、内置 HarmonyOS SDK 6.1.1.125/API 24。用户确认老师允许 HarmonyOS 模拟器。实际运行为 Pura 90 x86_64 模拟器；arm64-v8a 仅构建，未在 ARM64 真机验证。声明最低 API 12，未在该版本设备实测。
+本机已用 DevEco Studio 6.1.1.280、内置 HarmonyOS SDK 6.1.1.125/API 24 在 `E:\DevEcoStudio` 完成构建和 API 24 x86_64 Phone 模拟器验收。用户确认老师允许 HarmonyOS 模拟器。arm64-v8a 仅构建，未在 ARM64 真机验证；声明最低 API 12，未在该版本设备实测。
 
 ```powershell
 .\tools\build.ps1
@@ -81,7 +81,7 @@ $env:NODE_PATH="$env:TEMP\p25-chromium\node_modules"
 node tools/observer-chromium/run.js
 ```
 
-39 项检查通过，证据见 `evidence/observer-v1.1.0/chromium.log`；Chromium 通过不等于 ArkWeb 设备验收。
+39 项检查通过，证据见 `evidence/observer-v1.1.0/chromium.log`；Chromium 通过不等于 ArkWeb 设备验收。API 24 模拟器另通过 4 项 B 设备检查，证据见 `evidence/observer-v1.1.0/device-results.json`。
 
 助手设备脚本要求指定的一台模拟器已安装新版并显示正常首页；按实际 UI 定位和输入，记录到 `evidence/assistant-v0.4.0/`，模拟流程和真实网站缺失提示分别记录。默认目标 `127.0.0.1:5555`，可设置 P25_DEVICE、P25_HDC。失败保留部分记录，不将部分通过算作全部通过。旧版 UI 验收脚本和截图仅用于历史核对，不冒充本版结果。
 

@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>B 真实 DOM 快照验收</title>
   <style>
-    body { margin: 0; padding: 18px; font-family: sans-serif; color: #142b36; background: #f3f6f8; }
-    h1 { margin: 0 0 8px; font-size: 22px; }
-    .notice { margin: 0 0 18px; color: #9c5c20; font-size: 13px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .card { min-height: 74px; padding: 12px; border-radius: 14px; background: white; }
-    .label { display: block; margin-bottom: 6px; color: #526670; font-size: 12px; }
-    button, input, select { box-sizing: border-box; width: 100%; min-height: 36px; font-size: 14px; }
-    button { border: 0; border-radius: 9px; background: #087f72; color: white; }
+    body { margin: 0; padding: 10px; font-family: sans-serif; color: #142b36; background: #f3f6f8; }
+    h1 { margin: 0 0 4px; font-size: 18px; }
+    .notice { margin: 0 0 8px; color: #9c5c20; font-size: 11px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .card { min-height: 52px; padding: 8px; border-radius: 10px; background: white; }
+    .label { display: block; margin-bottom: 3px; color: #526670; font-size: 10px; }
+    button, input, select { box-sizing: border-box; width: 100%; min-height: 30px; font-size: 12px; }
+    button { border: 0; border-radius: 8px; background: #087f72; color: white; }
     button:disabled { background: #aab5bd; }
-    input, select { border: 1px solid #cbd5dc; border-radius: 8px; padding: 6px; background: white; }
+    input, select { border: 1px solid #cbd5dc; border-radius: 7px; padding: 4px; background: white; }
     .relative { position: relative; }
     .overlay { position: absolute; inset: 34px 0 0; border-radius: 9px; background: #183a43; }
     .transparent { opacity: 0; }

@@ -2,145 +2,145 @@ TAP version 13
 # Subtest: observer registers v1 and maps native controls to one normalized operation
 ok 1 - observer registers v1 and maps native controls to one normalized operation
   ---
-  duration_ms: 9.2983
+  duration_ms: 22.927
   type: 'test'
   ...
 # Subtest: role precedence, input variants, comboboxes and scroll containers are normalized
 ok 2 - role precedence, input variants, comboboxes and scroll containers are normalized
   ---
-  duration_ms: 5.0261
+  duration_ms: 5.9231
   type: 'test'
   ...
 # Subtest: accessible names follow priority and ordinary input values never enter output
 ok 3 - accessible names follow priority and ordinary input values never enter output
   ---
-  duration_ms: 2.2819
+  duration_ms: 2.6717
   type: 'test'
   ...
 # Subtest: visibility filters respect CSS override and viewport clipping
 ok 4 - visibility filters respect CSS override and viewport clipping
   ---
-  duration_ms: 1.6916
+  duration_ms: 3.2713
   type: 'test'
   ...
 # Subtest: disabled, inert, readonly and pointer-events controls are excluded
 ok 5 - disabled, inert, readonly and pointer-events controls are excluded
   ---
-  duration_ms: 1.1683
+  duration_ms: 2.0728
   type: 'test'
   ...
 # Subtest: disabled fieldset only exempts controls in its first direct legend
 ok 6 - disabled fieldset only exempts controls in its first direct legend
   ---
-  duration_ms: 1.8915
+  duration_ms: 3.4796
   type: 'test'
   ...
 # Subtest: overflow clipping and coordinate-based occlusion are enforced
 ok 7 - overflow clipping and coordinate-based occlusion are enforced
   ---
-  duration_ms: 1.4341
+  duration_ms: 13.476
   type: 'test'
   ...
 # Subtest: sensitive controls and labels are excluded while payment buttons remain
 ok 8 - sensitive controls and labels are excluded while payment buttons remain
   ---
-  duration_ms: 1.3656
+  duration_ms: 2.8189
   type: 'test'
   ...
 # Subtest: data-p25-id is stable while continuously included and is not reused after exclusion
 ok 9 - data-p25-id is stable while continuously included and is not reused after exclusion
   ---
-  duration_ms: 2.1144
+  duration_ms: 7.2038
   type: 'test'
   ...
 # Subtest: revision is deterministic and changes with non-sensitive element state
 ok 10 - revision is deterministic and changes with non-sensitive element state
   ---
-  duration_ms: 2.9615
+  duration_ms: 4.8592
   type: 'test'
   ...
 # Subtest: summary uses five structured lines and escapes target delimiters
 ok 11 - summary uses five structured lines and escapes target delimiters
   ---
-  duration_ms: 1.2939
+  duration_ms: 2.3609
   type: 'test'
   ...
 # Subtest: summary line budgets mark truncation and cap target names at 80 characters
 ok 12 - summary line budgets mark truncation and cap target names at 80 characters
   ---
-  duration_ms: 1.1792
+  duration_ms: 5.6084
   type: 'test'
   ...
 # Subtest: summary marks target-list truncation after twenty elements
 ok 13 - summary marks target-list truncation after twenty elements
   ---
-  duration_ms: 2.8552
+  duration_ms: 9.5789
   type: 'test'
   ...
 # Subtest: SPA URL changes and session mismatches fail closed
 ok 14 - SPA URL changes and session mismatches fail closed
   ---
-  duration_ms: 1.3703
+  duration_ms: 2.1173
   type: 'test'
   ...
 # Subtest: cancelled observer calls do not return a snapshot
 ok 15 - cancelled observer calls do not return a snapshot
   ---
-  duration_ms: 0.8981
+  duration_ms: 1.0757
   type: 'test'
   ...
 # Subtest: outer bridge envelope is deterministically truncated below 65536 JS characters
 ok 16 - outer bridge envelope is deterministically truncated below 65536 JS characters
   ---
-  duration_ms: 91.8829
+  duration_ms: 212.2246
   type: 'test'
   ...
 # Subtest: real bootstrap and observer register, describe and execute module.call
 ok 17 - real bootstrap and observer register, describe and execute module.call
   ---
-  duration_ms: 2.6767
+  duration_ms: 6.3891
   type: 'test'
   ...
 # Subtest: bootstrap cancellation suppresses a late observer result
 ok 18 - bootstrap cancellation suppresses a late observer result
   ---
-  duration_ms: 12.7214
+  duration_ms: 18.7277
   type: 'test'
   ...
 # Subtest: bootstrap observer result respects the outer envelope limit
 ok 19 - bootstrap observer result respects the outer envelope limit
   ---
-  duration_ms: 104.745
+  duration_ms: 225.6286
   type: 'test'
   ...
 # Subtest: pages reaching MAX_ELEMENTS still preserve visible body text in summary
 ok 20 - pages reaching MAX_ELEMENTS still preserve visible body text in summary
   ---
-  duration_ms: 8.206
+  duration_ms: 19.1258
   type: 'test'
   ...
 # Subtest: observer_fixture.html visible labels do not collide with excluded button names
 ok 21 - observer_fixture.html visible labels do not collide with excluded button names
   ---
-  duration_ms: 0.5333
+  duration_ms: 1.7414
   type: 'test'
   ...
 # Subtest: phase 5 improvements: role extensions and hidden inputs with visible labels
 ok 22 - phase 5 improvements: role extensions and hidden inputs with visible labels
   ---
-  duration_ms: 2.6913
+  duration_ms: 4.2404
   type: 'test'
   ...
 # Subtest: empty contenteditable, page scroller and viewport limits are reported
 ok 23 - empty contenteditable, page scroller and viewport limits are reported
   ---
-  duration_ms: 1.8145
+  duration_ms: 1.8324
   type: 'test'
   ...
 # Subtest: custom checkbox stays excluded when its label is also hidden or the input is disabled
 ok 24 - custom checkbox stays excluded when its label is also hidden or the input is disabled
   ---
-  duration_ms: 1.1421
+  duration_ms: 1.7594
   type: 'test'
   ...
 1..24
@@ -151,4 +151,4 @@ ok 24 - custom checkbox stays excluded when its label is also hidden or the inpu
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 388.521
+# duration_ms 771.6426
