@@ -4,7 +4,7 @@
 
   if (!window.P25Platform) { return; }
 
-  const PLUGIN_VERSION = '1.0.0';
+  const PLUGIN_VERSION = '1.1.0';
   const SNAPSHOT_VERSION = 1;
   const MAX_ELEMENTS = 120;
   const MAX_SCAN_NODES = 20000;

@@ -241,7 +241,7 @@ test('observer registers v1 and maps native controls to one normalized operation
   ];
   const h = createHarness({ children });
   assert.equal(h.registered.name, 'observer');
-  assert.deepEqual(jsonClone(h.registered.manifest), { version: '1.0.0', methods: ['snapshot'] });
+  assert.deepEqual(jsonClone(h.registered.manifest), { version: '1.1.0', methods: ['snapshot'] });
   const snapshot = h.call();
   assert.equal(snapshot.version, 1);
   assert.equal(snapshot.pageSession, 'session-1');
@@ -523,7 +523,7 @@ test('real bootstrap and observer register, describe and execute module.call', a
   const described = await h.rpc('platform.describe', '{}', 'a-describe');
   assert.equal(described.ok, true);
   const manifest = JSON.parse(described.payload);
-  assert.deepEqual(manifest.modules, [{ name: 'observer', version: '1.0.0', methods: ['snapshot'] }]);
+  assert.deepEqual(manifest.modules, [{ name: 'observer', version: '1.1.0', methods: ['snapshot'] }]);
   const args = JSON.stringify({ session: 'session-1', url: defaultUrl, title: '联调页面' });
   const called = await h.rpc('module.call', JSON.stringify({ module: 'observer', method: 'snapshot', args }), 'a-call');
   assert.equal(called.ok, true);

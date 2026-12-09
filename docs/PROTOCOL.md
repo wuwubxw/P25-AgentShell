@@ -20,7 +20,7 @@ v0.2.0 保持信封版本 1，增加模块清单、导出方法和协作取消�
 window.P25Platform.registerModule('observer', async (method, args, context) => {
   // B 的实际实现。长任务应协作响应 context.signal。
   return { /* 可序列化结果 */ };
-}, { version: '1.0.0', methods: ['snapshot'] });
+}, { version: '1.1.0', methods: ['snapshot'] });
 ```
 
 `platform.describe` 返回 `{protocol:1, modules:[{name,version,methods}]}`。`platform.cancel` 的 payload 是待取消的原请求编号；这是一条不等待最终结果的控制消息。原生先结束等待，页面侧用 AbortController 通知模块并丢弃迟到结果；没有响应信号的外部动作不保证终止，取消不等于业务撤销。
@@ -71,7 +71,7 @@ window.P25Platform.registerModule('observer', async (method, args, context) => {
   if (method !== 'snapshot') throw new Error('UNSUPPORTED_OBSERVER_METHOD');
   if (context.signal.aborted) throw new Error('CANCELLED');
   return { /* B 提供的可序列化观察结果 */ };
-}, { version: '1.0.0', methods: ['snapshot'] });
+}, { version: '1.1.0', methods: ['snapshot'] });
 ```
 
 handler 可以同步或异步；返回值须能 JSON 序列化。当前支持主框架，不遍历跨域 iframe、Shadow DOM、Canvas；这些是 B 的覆盖边界。原生 `runJavaScript` 仅用于投递，**异步 handler 的最终结果通过 `P25Native.postMessage` 返回**。

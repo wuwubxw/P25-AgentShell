@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Phase 5 Chromium 夹具</title>
+  <style>
+    body { margin: 0; padding: 16px; font-family: sans-serif; }
+    section { margin: 8px 0; }
+    .btn { display: inline-block; padding: 6px 12px; background: #087f72; color: #fff; cursor: pointer; }
+    .visually-hidden-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .pill { display: inline-block; padding: 4px 10px; border: 1px solid #888; cursor: pointer; }
+    .box { width: 300px; height: 60px; overflow: auto; border: 1px solid #ccc; }
+    .box p { height: 200px; margin: 0; }
+    .tall { height: 2400px; }
+  </style>
+</head>
+<body>
+  <h1>Phase 5 Chromium 夹具</h1>
+  <section>
+    <div role="button" class="btn" tabindex="0">加入购物车-div</div>
+    <span role="menuitem" class="btn" tabindex="0">菜单项-甲</span>
+    <div role="presentation"><button>原生按钮带未知role父级</button></div>
+    <button role="presentation">按钮被设为presentation</button>
+  </section>
+  <section role="listbox" aria-label="规格">
+    <div role="option" class="pill" tabindex="0">规格-红色</div>
+    <div role="option" class="pill" tabindex="0">规格-蓝色</div>
+  </section>
+  <section>
+    <input type="search" role="searchbox" aria-label="站内搜索">
+    <div role="spinbutton" contenteditable aria-label="购买数量">1</div>
+    <input type="image" alt="图片提交" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="40" height="20">
+  </section>
+  <section>
+    <div contenteditable style="border:1px solid #ccc; min-height: 24px" aria-label="空属性编辑区"></div>
+  </section>
+  <section>
+    <label class="pill"><input type="checkbox" class="visually-hidden-input">自定义复选-同意协议</label>
+    <label class="pill" for="radio-b">自定义单选-快递</label>
+    <input id="radio-b" type="radio" name="ship" style="display:none">
+  </section>
+  <section>
+    <div class="box" aria-label="商品列表滚动区"><p>很长的列表</p></div>
+  </section>
+  <section>
+    <button disabled>禁用-不应出现</button>
+    <button style="opacity:0">透明-不应出现</button>
+  </section>
+  <div class="tall">页面很长，下面还有内容</div>
+  <button>页面底部按钮-屏外</button>
+</body>
+</html>

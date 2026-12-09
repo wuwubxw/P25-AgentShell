@@ -1,6 +1,6 @@
 # A 助手前端与团队接入指南
 
-版本：App v0.4.0；B 模块 v1.0.0；原生团队契约 v1；网页传输信封仍为 v1。范围包含 A 的前端、接线、边界、交接以及 B 的真实 DOM 观察实现；C/D 的算法不包含在内。
+版本：App v0.4.0；B 模块 v1.1.0；原生团队契约 v1；网页传输信封仍为 v1。范围包含 A 的前端、接线、边界、交接以及 B 的真实 DOM 观察实现；C/D 的算法不包含在内。
 
 ## 用户界面已经提供什么
 
@@ -38,12 +38,19 @@
 
 A 要求 session/url 匹配当前原生页面。标题最多 300 字符，revision 非空最多 128，摘要非空最多 6000；最多 120 个元素，ID 唯一且最多 100，role 最多 40，name 最多 100，每项最多 8 个操作名。B 负责可见性、遮挡、动态 DOM、稳定目标及敏感内容过滤，不能把密码、支付资料或隐藏敏感字段送入摘要。A 的结构校验不替代这些语义检查。
 
-### B v1.0.0 已实现
+### B v1.1.0 已实现
 
 真实模块位于 `entry/src/main/resources/rawfile/modules/observer.js`，已加入 `PluginAssets`。首版为一次性主文档扫描，不监听持久 DOM 事件。
 
 - **定位**：入选元素写入 `data-p25-id="p25-<8位sessionHash>-<6位序号>"`。同元素连续入选跨快照保持 ID；排除或移除后清理旧属性，再次入选分配新 ID。D 可用属性选择器定位，但必须重新核验 DOM、revision 和风险。
 - **operations**：每个元素只返回一个主操作。按钮/链接为 `click`，文本输入为 `fill`，选择器为 `select`，复选/单选/开关为 `check`，滚动容器为 `scroll`。可编辑 combobox 为 `fill`，select-like combobox 为 `select`。
+
+**v1.1.0 新增/修改：**
+- **role 扩充**：`menuitem/option/treeitem`（click）、`searchbox/spinbutton`（fill）、`menuitemcheckbox/menuitemradio`（check）从元素文字取名称；`input[type=image]` 归 `click`，名称取 `alt`；未知 role 回退到原生标签判断。
+- **自定义勾选框**：原生勾选框隐藏但关联 label 可见时，用 label 做可见性和遮挡判定，条目仍指向 input。D 定位到隐藏的 input 后，需用 `element.click()` 或点击其 label 触发，不能对 input 自身做命中检测。
+- **空 contenteditable**：`contenteditable` 空属性（如 `<div contenteditable>`）也表示可编辑。
+- **滚动容器**：去掉 `tabindex>=0` 要求，改用 `overflow: auto/scroll` + `scrollHeight > clientHeight`；页面级滚动目标命名为「页面」，排在列表第一项。
+- **limits 行**：增加 `scroll_y/viewport_h/page_h/more_above/more_below` 与 `scan_ms`。
 - **summary**：固定五行 `title/text/counts/targets/limits`，含字符预算、空页 fallback 和截断状态；`targets` 名称中的 `|` 会转义。
 - **revision**：按文档顺序对 ID、角色、名称、操作及非敏感状态做规范化拼接和 FNV-1a 32 位哈希，输出 `rev-<8位十六进制>`；不包含输入文本。
 - **SPA**：快照开始和结束都比较 `location.href` 与输入 URL；路径、查询或 hash 变化返回 `PAGE_URL_CHANGED`，session 不一致返回 `PAGE_CHANGED`。

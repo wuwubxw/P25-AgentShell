@@ -8,7 +8,7 @@ import time
 spec = importlib.util.spec_from_file_location('device', Path(__file__).with_name('device-smoke.py'))
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
-d.OUT = d.ROOT / 'evidence' / 'observer-v1.0.0'
+d.OUT = d.ROOT / 'evidence' / 'observer-v1.1.0'
 d.OUT.mkdir(parents=True, exist_ok=True)
 
 
