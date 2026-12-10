@@ -1,0 +1,108 @@
+[
+  {
+    "slug": "baidu",
+    "url": "https://www.baidu.com/",
+    "load_status": "READY",
+    "snapshot_1": "已识别 6 个可交互元素\ntitle: 百度一下\ntext: 百度一下 中央经济工作会议举行 习近平发表讲话 央视新闻 上滑加载更多\ncounts: click=4 fill=1 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll; 搜索精选|link|click; 百度一下,你就知道|link|click; 输入关键词|textbox|fill; 百度一下|button|click; 中央经济工作会议举行 习近平发表讲话 央视新闻|link|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=0 viewport_h=218 page_h=1699 more_above=false more_below=true scan_ms=76 truncated=false",
+    "revision_1": "revision: rev-c7360396",
+    "screenshot_1": "evidence/observer-v1.2.0/realweb-baidu.jpeg",
+    "revision_2": "revision: rev-c7360396",
+    "revision_stable": true,
+    "after_scroll_snapshot": "已识别 6 个可交互元素\ntitle: 百度一下\ntext: 百度一下 中央经济工作会议举行 习近平发表讲话 央视新闻 联播+｜中国“智”造新局 央视网 上滑加载更多\ncounts: click=4 fill=1 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll; 百度一下,你就知道|link|click; 输入关键词|textbox|fill; 百度一下|button|click; 中央经济工作会议举行 习近平发表讲话 央视新闻|link|click; 联播+｜中国“智”造新局 央视网|link|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=78 viewport_h=218 page_h=1977 more_above=true more_below=true scan_ms=37 truncated=false",
+    "after_scroll_revision": "revision: rev-ca9fe062",
+    "hilog": [
+      "12-11 00:32:26.682 30515 30515 I A00000/P25Platform: PAGE_BEGIN failed=false",
+      "12-11 00:32:28.148 30515 30515 I A00000/P25Platform: PAGE_END failed=false",
+      "12-11 00:32:38.600 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=6 rev=rev-c7360396",
+      "12-11 00:32:42.650 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=6 rev=rev-c7360396",
+      "12-11 00:32:48.096 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=6 rev=rev-ca9fe062"
+    ]
+  },
+  {
+    "slug": "bing",
+    "url": "https://cn.bing.com/",
+    "load_status": "READY",
+    "snapshot_1": "已识别 7 个可交互元素\ntitle: 搜索 - Microsoft 必应\ntext: 切换至国际版 直搜全球英文信息 礼赞大自然的巨人 必应热门资讯 国医大师许润三逝世 © 2026 Microsoft\ncounts: click=5 fill=1 select=0 check=0 scroll=1\ntargets: 必应|button|click; 设置|button|click; 搜索网页|textbox|fill; 语音搜索|button|click; 滚动区: 礼赞大自然的巨人|scrollbar|scroll; 礼赞大自然的巨人|link|click; 国医大师许润三逝世|link|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=0 viewport_h=218 page_h=218 more_above=false more_below=false scan_ms=27 truncated=false",
+    "revision_1": "revision: rev-3cef94ae",
+    "screenshot_1": "evidence/observer-v1.2.0/realweb-bing.jpeg",
+    "revision_2": "revision: rev-3cef94ae",
+    "revision_stable": true,
+    "hilog": [
+      "12-11 00:33:07.902 30515 30515 I A00000/P25Platform: PAGE_BEGIN failed=false",
+      "12-11 00:33:08.446 30515 30515 I A00000/P25Platform: PAGE_END failed=false",
+      "12-11 00:33:18.251 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=7 rev=rev-3cef94ae",
+      "12-11 00:33:21.948 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=7 rev=rev-3cef94ae"
+    ]
+  },
+  {
+    "slug": "bilibili",
+    "url": "https://m.bilibili.com/",
+    "load_status": "READY",
+    "snapshot_1": "已识别 17 个可交互元素\ntitle: 哔哩哔哩 (゜-゜)つロ 干杯~-bilibili\ntext: 下载 App 首页 番剧 国创 纪录片 电影 电视剧 影视 娱乐 音乐 572.6万 6085 沈腾·斯内普在霍格沃茨的第一堂课 55.8万 4640 【萌黄一槽】旗木卡卡西·宇智波带土[神威连结]全技能爆料！神威空间接力选手上线！ 279.5万 1603 日月双轮弹指改，“扎啤”二字逐家寻 217.1万 2.4万 《原神》安娜丝塔夏角色PV——「一夜安眠」 App内打开\ncounts: click=16 fill=0 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll; bilibili官网|link|click; 搜索|link|click; 首页|link|click; 番剧|link|click; 国创|link|click; 纪录片|link|click; 电影|link|click; 电视剧|link|click; 影视|link|click; 娱乐|link|click; 音乐|link|click; 572.6万 6085 沈腾·斯内普在霍格沃茨的第一堂课|link|click; 55.8万 4640 【萌黄一槽】旗木卡卡西·宇智波带土[神威连结]全技能爆料！神威空间接力选手上线！|link|click; 279.5万 1603 日月双轮弹指改，“扎啤”二字逐家寻|link|click; 217.1万 2.4万 《原神》安娜丝塔夏角色PV——「一夜安眠」|link|click; App内打开|button|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=0 viewport_h=218 page_h=676 more_above=false more_below=true scan_ms=37 truncated=false",
+    "revision_1": "revision: rev-a51eea32",
+    "screenshot_1": "evidence/observer-v1.2.0/realweb-bilibili.jpeg",
+    "revision_2": "revision: rev-a51eea32",
+    "revision_stable": true,
+    "after_scroll_snapshot": "已识别 17 个可交互元素\ntitle: 哔哩哔哩 (゜-゜)つロ 干杯~-bilibili\ntext: 下载 App 首页 番剧 国创 纪录片 电影 电视剧 影视 娱乐 音乐 279.5万 1603 日月双轮弹指改，“扎啤”二字逐家寻 217.1万 2.4万 《原神》安娜丝塔夏角色PV——「一夜安眠」 487.0万 1522 《临阵突破》 111.2万 848 操控文具做的飞机和战车？童年幻想成真！我做了一款以文具为主角的射击游戏！《桌面前线》 App内打开\ncounts: click=16 fill=0 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll; bilibili官网|link|click; 搜索|link|click; 首页|link|click; 番剧|link|click; 国创|link|click; 纪录片|link|click; 电影|link|click; 电视剧|link|click; 影视|link|click; 娱乐|link|click; 音乐|link|click; 279.5万 1603 日月双轮弹指改，“扎啤”二字逐家寻|link|click; 217.1万 2.4万 《原神》安娜丝塔夏角色PV——「一夜安眠」|link|click; 487.0万 1522 《临阵突破》|link|click; 111.2万 848 操控文具做的飞机和战车？童年幻想成真！我做了一款以文具为主角的射击游戏！《桌面前线》|link|click; App内打开|button|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=114 viewport_h=218 page_h=1312 more_above=true more_below=true scan_ms=34 truncated=false",
+    "after_scroll_revision": "revision: rev-8e0d26f3",
+    "hilog": [
+      "12-11 00:33:40.146 30515 30515 I A00000/P25Platform: PAGE_BEGIN failed=false",
+      "12-11 00:33:42.235 30515 30515 I A00000/P25Platform: PAGE_END failed=false",
+      "12-11 00:33:51.781 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=17 rev=rev-a51eea32",
+      "12-11 00:33:55.295 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=17 rev=rev-a51eea32",
+      "12-11 00:34:00.585 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=17 rev=rev-8e0d26f3"
+    ]
+  },
+  {
+    "slug": "baike",
+    "url": "https://baike.baidu.com/",
+    "load_status": "READY",
+    "snapshot_1": "已识别 2 个可交互元素\ntitle: 百度百科\ntext: 百度百科 百度百科 百科头条 今日热点推荐 巴基斯坦的太空第一人 年轻人为何爱上观鸟？ 《悲惨世界》拍出了阶级性 冬天30度，谁造成的？ 反英雄《泥面人》复古归来 巴基斯坦的太空第一人 年轻人为何爱上观鸟？ 热搜词条 2026.12.11 军队战略规划工作条例 强流重离子加速器装置 长征四号乙 消费者物价指数 瑞梅铁路 元宇宙 V百科 昆阳之战，刘秀的成名作 不用阴谋诡计，用8000人硬磕40万人。 冷知识 《两京十五日》中的拉锯战 永乐帝明明早已迁都北京，太子为何会在南京？ 冷知识 图解百科 同龄人不显老的真相 图解百科 穿上“塑料”过冬？ 百科博物馆计划 更多 家信纪念馆 澳门科学馆 秒懂百科 更多 新型冠状病毒攻坚战 秒懂恐龙_科普馆 ©2026 Baidu\ncounts: click=1 fill=0 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll; 登录|link|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=0 viewport_h=218 page_h=1500 more_above=false more_below=true scan_ms=46 truncated=false",
+    "revision_1": "revision: rev-1d24dd32",
+    "revision_2": "revision: rev-1d24dd32",
+    "revision_stable": true,
+    "after_scroll_snapshot": "已识别 2 个可交互元素\ntitle: 百度百科\ntext: 百度百科 百度百科 百科头条 今日热点推荐 巴基斯坦的太空第一人 年轻人为何爱上观鸟？ 《悲惨世界》拍出了阶级性 冬天30度，谁造成的？ 反英雄《泥面人》复古归来 巴基斯坦的太空第一人 年轻人为何爱上观鸟？ 热搜词条 2026.12.11 军队战略规划工作条例 强流重离子加速器装置 长征四号乙 消费者物价指数 瑞梅铁路 元宇宙 V百科 昆阳之战，刘秀的成名作 不用阴谋诡计，用8000人硬磕40万人。 冷知识 《两京十五日》中的拉锯战 永乐帝明明早已迁都北京，太子为何会在南京？ 冷知识 图解百科 同龄人不显老的真相 图解百科 穿上“塑料”过冬？ 百科博物馆计划 更多 家信纪念馆 澳门科学馆 秒懂百科 更多 新型冠状病毒攻坚战 秒懂恐龙_科普馆 ©2026 Baidu\ncounts: click=1 fill=0 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll; 登录|link|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=0 viewport_h=218 page_h=1500 more_above=false more_below=true scan_ms=23 truncated=false",
+    "after_scroll_revision": "revision: rev-1d24dd32",
+    "hilog": [
+      "12-11 00:34:19.783 30515 30515 I A00000/P25Platform: PAGE_BEGIN failed=false",
+      "12-11 00:34:21.176 30515 30515 I A00000/P25Platform: PAGE_END failed=false",
+      "12-11 00:34:31.701 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=2 rev=rev-1d24dd32",
+      "12-11 00:34:34.832 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=2 rev=rev-1d24dd32",
+      "12-11 00:34:39.987 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=2 rev=rev-1d24dd32"
+    ]
+  },
+  {
+    "slug": "jd",
+    "url": "https://m.jd.com/",
+    "load_status": "READY",
+    "snapshot_1": "已识别 17 个可交互元素\ntitle: 又好又便宜\ntext: 京东购物，又好又便宜 品质外卖&酒店 就上京东 立即打开 登录 京东超市 京东电器 服饰美妆 充值中心 PLUS会员 打开京东APP 又好又便宜 打开京东APP\ncounts: click=15 fill=1 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll; 京东购物，又好又便宜 品质外卖&酒店 就上京东|button|click; 立即打开|button|click; 返回|button|click; 登录|button|click; 搜索|button|click; 格兰仕空调|textbox|fill; 京东超市|link|click; 京东电器|link|click; 服饰美妆|link|click; 充值中心|link|click; PLUS会员|link|click; 打开京东APP 又好又便宜 打开京东APP|button|click; 首页|link|click; 分类|link|click; 购物车|link|click; 登录|link|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=0 viewport_h=218 page_h=2582 more_above=false more_below=true scan_ms=120 truncated=false",
+    "revision_1": "revision: rev-f4b85ce6",
+    "screenshot_1": "evidence/observer-v1.2.0/realweb-jd.jpeg",
+    "revision_2": "revision: rev-f4b85ce6",
+    "revision_stable": true,
+    "after_scroll_snapshot": "已识别 19 个可交互元素\ntitle: 又好又便宜\ntext: 登录 限时低价 去抢购 ¥ 9.49 ¥ 28.9 ¥ 5.9 ¥ 99.9 ¥ 49.9 HCK哈士奇冰吧178L单开门家用复古客厅立式冰箱168L冷藏饮料柜保鲜柜办公室墩墩吧4.0 单冷藏丨奶茶色丨189L ¥ 3332 .00 2000+条评论 98%好评率 已售4000+ 看相似 早康 鲜枸杞原浆枸杞宁夏鲜枸杞汁 宁夏鲜枸杞子300ml*10盒/箱 1箱(300ml*10盒) ¥ 490 .00 66条评论 100%好评率 已售60+ 看相似 打开京东APP 又好又便宜 打开京东APP\ncounts: click=16 fill=1 select=0 check=0 scroll=2\ntargets: 页面|scrollbar|scroll; 返回|button|click; 登录|button|click; 搜索|button|click; 格兰仕空调|textbox|fill; 限时低价 去抢购|button|click; 滚动区: ¥9.49|scrollbar|scroll; ¥9.49|link|click; ¥28.9|link|click; ¥5.9|link|click; ¥99.9|link|click; ¥49.9|link|click; HCK哈士奇冰吧178L单开门家用复古客厅立式冰箱168L冷藏饮料柜保鲜柜办公室墩墩吧4.0 单冷藏丨奶茶色丨189L ¥3332.00 2000+条评论 9…|link|click; 早康 鲜枸杞原浆枸杞宁夏鲜枸杞汁 宁夏鲜枸杞子300ml*10盒/箱 1箱(300ml*10盒) ¥490.00 66条评论 100%好评率 已售60+ 看相似|link|click; 打开京东APP 又好又便宜 打开京东APP|button|click; 首页|link|click; 分类|link|click; 购物车|link|click; 登录|link|click\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=93 viewport_h=218 page_h=2532 more_above=true more_below=true scan_ms=63 truncated=true",
+    "after_scroll_revision": "revision: rev-05000d50",
+    "hilog": [
+      "12-11 00:35:18.325 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=17 rev=rev-f4b85ce6",
+      "12-11 00:35:24.524 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=19 rev=rev-05000d50"
+    ]
+  },
+  {
+    "slug": "example",
+    "url": "https://example.com/",
+    "load_status": "READY",
+    "snapshot_1": "已识别 1 个可交互元素\ntitle: Example Domain\ntext: 该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。 This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes. هذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة. L’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable. Il ne s’agit pas d’un service ; son utilisation à des fins de test ou de surveillance est à éviter. Данный домен предназначен для использования в примерах документации без необходимости получения предварительного разрешения. Это не сервис; не рекомендуется его использование для тестирования и мониторинга. Este dominio está destinado al uso en ejemplos de documentación sin necesidad de permiso. Esto no es un servicio; evitar utilizarlo para realizar pruebas o monitoreos.\ncounts: click=0 fill=0 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=0 viewport_h=218 page_h=806 more_above=false more_below=true scan_ms=13 truncated=false",
+    "revision_1": "revision: rev-2e5d55f6",
+    "revision_2": "revision: rev-2e5d55f6",
+    "revision_stable": true,
+    "after_scroll_snapshot": "已识别 1 个可交互元素\ntitle: Example Domain\ntext: 该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。 This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes. هذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة. L’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable. Il ne s’agit pas d’un service ; son utilisation à des fins de test ou de surveillance est à éviter. Данный домен предназначен для использования в примерах документации без необходимости получения предварительного разрешения. Это не сервис; не рекомендуется его использование для тестирования и мониторинга. Este dominio está destinado al uso en ejemplos de documentación sin necesidad de permiso. Esto no es un servicio; evitar utilizarlo para realizar pruebas o monitoreos.\ncounts: click=0 fill=0 select=0 check=0 scroll=1\ntargets: 页面|scrollbar|scroll\nlimits: shadow_dom=skipped canvas=skipped iframe=skipped hit_test=ok scroll_y=97 viewport_h=218 page_h=806 more_above=true more_below=true scan_ms=2 truncated=false",
+    "after_scroll_revision": "revision: rev-2e5d55f6",
+    "hilog": [
+      "12-11 00:35:45.671 30515 30515 I A00000/P25Platform: PAGE_BEGIN failed=false",
+      "12-11 00:35:46.904 30515 30515 I A00000/P25Platform: PAGE_END failed=false",
+      "12-11 00:35:57.537 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=1 rev=rev-2e5d55f6",
+      "12-11 00:36:01.141 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=1 rev=rev-2e5d55f6",
+      "12-11 00:36:06.431 30515 30515 I A00000/P25Platform: OBSERVER_CHECK_OK count=1 rev=rev-2e5d55f6"
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 # A 助手前端与团队接入指南
 
-版本：App v0.4.0；B 模块 v1.1.0；原生团队契约 v1；网页传输信封仍为 v1。范围包含 A 的前端、接线、边界、交接以及 B 的真实 DOM 观察实现；C/D 的算法不包含在内。
+版本：App v0.4.0；B 模块 v1.2.0；原生团队契约 v1；网页传输信封仍为 v1。范围包含 A 的前端、接线、边界、交接以及 B 的真实 DOM 观察实现；C/D 的算法不包含在内。
 
 ## 用户界面已经提供什么
 
@@ -38,12 +38,17 @@
 
 A 要求 session/url 匹配当前原生页面。标题最多 300 字符，revision 非空最多 128，摘要非空最多 6000；最多 120 个元素，ID 唯一且最多 100，role 最多 40，name 最多 100，每项最多 8 个操作名。B 负责可见性、遮挡、动态 DOM、稳定目标及敏感内容过滤，不能把密码、支付资料或隐藏敏感字段送入摘要。A 的结构校验不替代这些语义检查。
 
-### B v1.1.0 已实现
+### B v1.2.0 已实现
 
 真实模块位于 `entry/src/main/resources/rawfile/modules/observer.js`，已加入 `PluginAssets`。首版为一次性主文档扫描，不监听持久 DOM 事件。
 
 - **定位**：入选元素写入 `data-p25-id="p25-<8位sessionHash>-<6位序号>"`。同元素连续入选跨快照保持 ID；排除或移除后清理旧属性，再次入选分配新 ID。D 可用属性选择器定位，但必须重新核验 DOM、revision 和风险。
 - **operations**：每个元素只返回一个主操作。按钮/链接为 `click`，文本输入为 `fill`，选择器为 `select`，复选/单选/开关为 `check`，滚动容器为 `scroll`。可编辑 combobox 为 `fill`，select-like combobox 为 `select`。
+
+**v1.2.0 新增/修改：**
+- **关联 `<label>` 非遮挡判定**：`elementFromPoint` 命中表单控件自身关联 `<label>`（如移动网页浮动 placeholder 标签）时视为命中控件本身，真实弹窗遮罩仍判遮挡排除。
+- **自定义可点控件与去重**：支持 `onclick`、可聚焦 `tabindex>=0`、无 `href` 交互 `<a>` 及紧凑 `cursor: pointer` 控件，自动跳过含语义子控件的外层容器和已入选父节点的后代，避免嵌套重复。
+- **图标与匿名滚动区命名**：补充 `<svg><title>`、后代 `[aria-label]`/`[title]` 及空名点击控件的安全语义词典回退（搜索/购物车/登录/首页/分类等）；无标签滚动容器回退为 `滚动区: <标题或首行>`。
 
 **v1.1.0 新增/修改：**
 - **role 扩充**：`menuitem/option/treeitem`（click）、`searchbox/spinbutton`（fill）、`menuitemcheckbox/menuitemradio`（check）从元素文字取名称；`input[type=image]` 归 `click`，名称取 `alt`；未知 role 回退到原生标签判断。
@@ -57,7 +62,7 @@ A 要求 session/url 匹配当前原生页面。标题最多 300 字符，revisi
 - **过滤**：排除不可见、零尺寸、透明、禁用、`inert`、`readonly` 文本输入、屏外、裁剪、遮挡和敏感输入；保留“去付款”等普通操作按钮给 D 做风险拦截。
 - **边界**：跳过 Shadow DOM、Canvas 和全部 iframe；Node 伪 DOM 测试不等于 ArkWeb 设备验收。
 
-开发验收入口为「平台 → 开发验收 → B 快照验收」，设备脚本为 `python -X utf8 tools/observer-smoke.py`。
+开发验收入口为「平台 → 开发验收 → B 快照验收」与「检查当前页 B 快照」，设备脚本为 `python -X utf8 tools/observer-smoke.py`。
 
 ## C：回答或计划
 

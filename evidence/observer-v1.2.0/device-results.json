@@ -1,0 +1,22 @@
+[
+  {
+    "case": "real-observer-snapshot",
+    "result": "pass",
+    "observed": "可见元素保留；禁用/遮挡/屏外/敏感字段排除；付款按钮保留"
+  },
+  {
+    "case": "observer-result-card",
+    "result": "pass",
+    "observed": "B 快照验收"
+  },
+  {
+    "case": "demo-page-regression",
+    "result": "pass",
+    "observed": "demo.html 仍正常连接"
+  },
+  {
+    "case": "workspace-regression",
+    "result": "pass",
+    "observed": "workspace.html 仍正常连接"
+  }
+]

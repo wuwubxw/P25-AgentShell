@@ -1,358 +1,370 @@
-TAP version 13
+﻿TAP version 13
 # Subtest: missing B/C is explicit, keeps user message and calls no fake model
 ok 1 - missing B/C is explicit, keeps user message and calls no fake model
   ---
-  duration_ms: 2.8083
+  duration_ms: 3.7517
   type: 'test'
   ...
 # Subtest: answer receives the actual bounded page snapshot and completes the conversation
 ok 2 - answer receives the actual bounded page snapshot and completes the conversation
   ---
-  duration_ms: 1.2835
+  duration_ms: 1.7506
   type: 'test'
   ...
 # Subtest: invalid B payloads, duplicate targets and old page identity never reach C
 ok 3 - invalid B payloads, duplicate targets and old page identity never reach C
   ---
-  duration_ms: 3.3921
+  duration_ms: 3.0561
   type: 'test'
   ...
 # Subtest: a plan is previewed, executes only after confirmation and returns an undo receipt
 ok 4 - a plan is previewed, executes only after confirmation and returns an undo receipt
   ---
-  duration_ms: 2.6272
+  duration_ms: 2.15
   type: 'test'
   ...
 # Subtest: rejecting a plan prevents a stale confirmation from executing it
 ok 5 - rejecting a plan prevents a stale confirmation from executing it
   ---
-  duration_ms: 1.067
+  duration_ms: 1.0009
   type: 'test'
   ...
 # Subtest: stop ignores a late C answer and releases the busy state
 ok 6 - stop ignores a late C answer and releases the busy state
   ---
-  duration_ms: 7.6973
+  duration_ms: 9.0241
   type: 'test'
   ...
 # Subtest: navigation during B invalidates the run even when the new URL is identical
 ok 7 - navigation during B invalidates the run even when the new URL is identical
   ---
-  duration_ms: 1.6183
+  duration_ms: 0.6998
   type: 'test'
   ...
 # Subtest: navigation during D discards a late result and offers no old-page undo
 ok 8 - navigation during D discards a late result and offers no old-page undo
   ---
-  duration_ms: 1.1185
+  duration_ms: 0.637
   type: 'test'
   ...
 # Subtest: unknown actions, nonexistent targets, wrong revisions and mock plans are blocked
 ok 9 - unknown actions, nonexistent targets, wrong revisions and mock plans are blocked
   ---
-  duration_ms: 2.4104
+  duration_ms: 1.3848
   type: 'test'
   ...
 # Subtest: malformed D success is not displayed as task success and cannot be undone
 ok 10 - malformed D success is not displayed as task success and cannot be undone
   ---
-  duration_ms: 1.0592
+  duration_ms: 1.11
   type: 'test'
   ...
 # Subtest: mock answers are labelled and fixture sources cannot enter the normal mode
 ok 11 - mock answers are labelled and fixture sources cannot enter the normal mode
   ---
-  duration_ms: 1.0941
+  duration_ms: 0.891
   type: 'test'
   ...
 # Subtest: bounded conversations, input limits and a watchdog prevent stuck or oversized frontend state
 ok 12 - bounded conversations, input limits and a watchdog prevent stuck or oversized frontend state
   ---
-  duration_ms: 104.9953
+  duration_ms: 102.2597
   type: 'test'
   ...
 # Subtest: B/D web adapters serialize all contract data and route to the named methods
 ok 13 - B/D web adapters serialize all contract data and route to the named methods
   ---
-  duration_ms: 17.6859
+  duration_ms: 15.6475
   type: 'test'
   ...
 # Subtest: model configuration and bounded history reach C, while navigation isolates old conversation
 ok 14 - model configuration and bounded history reach C, while navigation isolates old conversation
   ---
-  duration_ms: 1.1596
+  duration_ms: 0.6445
   type: 'test'
   ...
 # Subtest: observer registers v1 and maps native controls to one normalized operation
 ok 15 - observer registers v1 and maps native controls to one normalized operation
   ---
-  duration_ms: 16.808
+  duration_ms: 16.1478
   type: 'test'
   ...
 # Subtest: role precedence, input variants, comboboxes and scroll containers are normalized
 ok 16 - role precedence, input variants, comboboxes and scroll containers are normalized
   ---
-  duration_ms: 5.1805
+  duration_ms: 5.2726
   type: 'test'
   ...
 # Subtest: accessible names follow priority and ordinary input values never enter output
 ok 17 - accessible names follow priority and ordinary input values never enter output
   ---
-  duration_ms: 2.4819
+  duration_ms: 2.4388
   type: 'test'
   ...
 # Subtest: visibility filters respect CSS override and viewport clipping
 ok 18 - visibility filters respect CSS override and viewport clipping
   ---
-  duration_ms: 2.8977
+  duration_ms: 3.191
   type: 'test'
   ...
 # Subtest: disabled, inert, readonly and pointer-events controls are excluded
 ok 19 - disabled, inert, readonly and pointer-events controls are excluded
   ---
-  duration_ms: 3.6156
+  duration_ms: 1.6112
   type: 'test'
   ...
 # Subtest: disabled fieldset only exempts controls in its first direct legend
 ok 20 - disabled fieldset only exempts controls in its first direct legend
   ---
-  duration_ms: 3.3138
+  duration_ms: 2.1731
   type: 'test'
   ...
 # Subtest: overflow clipping and coordinate-based occlusion are enforced
 ok 21 - overflow clipping and coordinate-based occlusion are enforced
   ---
-  duration_ms: 2.7327
+  duration_ms: 2.7555
   type: 'test'
   ...
 # Subtest: sensitive controls and labels are excluded while payment buttons remain
 ok 22 - sensitive controls and labels are excluded while payment buttons remain
   ---
-  duration_ms: 2.6375
+  duration_ms: 2.8027
   type: 'test'
   ...
 # Subtest: data-p25-id is stable while continuously included and is not reused after exclusion
 ok 23 - data-p25-id is stable while continuously included and is not reused after exclusion
   ---
-  duration_ms: 6.9344
+  duration_ms: 3.4228
   type: 'test'
   ...
 # Subtest: revision is deterministic and changes with non-sensitive element state
 ok 24 - revision is deterministic and changes with non-sensitive element state
   ---
-  duration_ms: 5.5694
+  duration_ms: 3.1951
   type: 'test'
   ...
 # Subtest: summary uses five structured lines and escapes target delimiters
 ok 25 - summary uses five structured lines and escapes target delimiters
   ---
-  duration_ms: 3.2811
+  duration_ms: 2.0544
   type: 'test'
   ...
 # Subtest: summary line budgets mark truncation and cap target names at 80 characters
 ok 26 - summary line budgets mark truncation and cap target names at 80 characters
   ---
-  duration_ms: 2.0314
+  duration_ms: 3.0462
   type: 'test'
   ...
 # Subtest: summary marks target-list truncation after twenty elements
 ok 27 - summary marks target-list truncation after twenty elements
   ---
-  duration_ms: 5.7932
+  duration_ms: 5.437
   type: 'test'
   ...
 # Subtest: SPA URL changes and session mismatches fail closed
 ok 28 - SPA URL changes and session mismatches fail closed
   ---
-  duration_ms: 2.393
+  duration_ms: 2.1518
   type: 'test'
   ...
 # Subtest: cancelled observer calls do not return a snapshot
 ok 29 - cancelled observer calls do not return a snapshot
   ---
-  duration_ms: 1.1589
+  duration_ms: 2.2738
   type: 'test'
   ...
 # Subtest: outer bridge envelope is deterministically truncated below 65536 JS characters
 ok 30 - outer bridge envelope is deterministically truncated below 65536 JS characters
   ---
-  duration_ms: 208.0231
+  duration_ms: 143.7349
   type: 'test'
   ...
 # Subtest: real bootstrap and observer register, describe and execute module.call
 ok 31 - real bootstrap and observer register, describe and execute module.call
   ---
-  duration_ms: 4.7373
+  duration_ms: 3.6407
   type: 'test'
   ...
 # Subtest: bootstrap cancellation suppresses a late observer result
 ok 32 - bootstrap cancellation suppresses a late observer result
   ---
-  duration_ms: 19.9248
+  duration_ms: 18.8699
   type: 'test'
   ...
 # Subtest: bootstrap observer result respects the outer envelope limit
 ok 33 - bootstrap observer result respects the outer envelope limit
   ---
-  duration_ms: 200.9487
+  duration_ms: 145.1646
   type: 'test'
   ...
 # Subtest: pages reaching MAX_ELEMENTS still preserve visible body text in summary
 ok 34 - pages reaching MAX_ELEMENTS still preserve visible body text in summary
   ---
-  duration_ms: 16.2428
+  duration_ms: 14.3449
   type: 'test'
   ...
 # Subtest: observer_fixture.html visible labels do not collide with excluded button names
 ok 35 - observer_fixture.html visible labels do not collide with excluded button names
   ---
-  duration_ms: 0.7602
+  duration_ms: 0.9016
   type: 'test'
   ...
 # Subtest: phase 5 improvements: role extensions and hidden inputs with visible labels
 ok 36 - phase 5 improvements: role extensions and hidden inputs with visible labels
   ---
-  duration_ms: 3.4635
+  duration_ms: 3.4729
   type: 'test'
   ...
 # Subtest: empty contenteditable, page scroller and viewport limits are reported
 ok 37 - empty contenteditable, page scroller and viewport limits are reported
   ---
-  duration_ms: 1.9165
+  duration_ms: 1.625
   type: 'test'
   ...
 # Subtest: custom checkbox stays excluded when its label is also hidden or the input is disabled
 ok 38 - custom checkbox stays excluded when its label is also hidden or the input is disabled
   ---
-  duration_ms: 5.076
+  duration_ms: 1.3855
+  type: 'test'
+  ...
+# Subtest: v1.2.0: associated label overlay does not occlude input, while modal overlay still does
+ok 39 - v1.2.0: associated label overlay does not occlude input, while modal overlay still does
+  ---
+  duration_ms: 1.5231
+  type: 'test'
+  ...
+# Subtest: v1.2.0: custom cursor-pointer buttons deduplicate wrappers/children and href-less links get semantic names
+ok 40 - v1.2.0: custom cursor-pointer buttons deduplicate wrappers/children and href-less links get semantic names
+  ---
+  duration_ms: 5.4969
   type: 'test'
   ...
 # Subtest: typed demo messages enforce limits, stale session and disposal
-ok 39 - typed demo messages enforce limits, stale session and disposal
+ok 41 - typed demo messages enforce limits, stale session and disposal
   ---
-  duration_ms: 203.4364
+  duration_ms: 246.6506
   type: 'test'
   ...
 # Subtest: actual home page + native transport show typed messages and safely render App replies
-ok 40 - actual home page + native transport show typed messages and safely render App replies
+ok 42 - actual home page + native transport show typed messages and safely render App replies
   ---
-  duration_ms: 58.6379
+  duration_ms: 80.3115
   type: 'test'
   ...
 # Subtest: real bootstrap: ping round trip and page-initiated telemetry
-ok 41 - real bootstrap: ping round trip and page-initiated telemetry
+ok 43 - real bootstrap: ping round trip and page-initiated telemetry
   ---
-  duration_ms: 6.923
+  duration_ms: 9.9719
   type: 'test'
   ...
 # Subtest: B/D module dispatch handles async JSON result and rejects duplicate id
-ok 42 - B/D module dispatch handles async JSON result and rejects duplicate id
+ok 44 - B/D module dispatch handles async JSON result and rejects duplicate id
   ---
-  duration_ms: 2.439
+  duration_ms: 2.6401
   type: 'test'
   ...
 # Subtest: bad envelopes, stale session, huge input and missing module fail explicitly
-ok 43 - bad envelopes, stale session, huge input and missing module fail explicitly
+ok 45 - bad envelopes, stale session, huge input and missing module fail explicitly
   ---
-  duration_ms: 2.5669
+  duration_ms: 2.4715
   type: 'test'
   ...
 # Subtest: module throw/undefined/huge output and unknown operation never report success
-ok 44 - module throw/undefined/huge output and unknown operation never report success
+ok 46 - module throw/undefined/huge output and unknown operation never report success
   ---
-  duration_ms: 2.8822
+  duration_ms: 2.7108
   type: 'test'
   ...
 # Subtest: pagehide prevents stale asynchronous callbacks, reinstall uses new session
-ok 45 - pagehide prevents stale asynchronous callbacks, reinstall uses new session
+ok 47 - pagehide prevents stale asynchronous callbacks, reinstall uses new session
   ---
-  duration_ms: 4.4527
+  duration_ms: 6.7308
   type: 'test'
   ...
 # Subtest: native + JS actual transport: readiness, async module, rejected message, navigation cancellation
-ok 46 - native + JS actual transport: readiness, async module, rejected message, navigation cancellation
+ok 48 - native + JS actual transport: readiness, async module, rejected message, navigation cancellation
   ---
-  duration_ms: 68.9811
+  duration_ms: 78.1857
   type: 'test'
   ...
 # Subtest: native timeout clears pending request; invalid wire cannot resolve it
-ok 47 - native timeout clears pending request; invalid wire cannot resolve it
+ok 49 - native timeout clears pending request; invalid wire cannot resolve it
   ---
-  duration_ms: 92.0898
+  duration_ms: 89.8809
   type: 'test'
   ...
 # Subtest: relay real loopback HTTP: mock explicitly labelled, invalid input and browser access rejected
-ok 48 - relay real loopback HTTP: mock explicitly labelled, invalid input and browser access rejected
+ok 50 - relay real loopback HTTP: mock explicitly labelled, invalid input and browser access rejected
   ---
-  duration_ms: 121.2508
+  duration_ms: 92.4244
   type: 'test'
   ...
 # Subtest: relay live adapter contract with stub upstream: credentials stay upstream, no redirect, errors redacted
-ok 49 - relay live adapter contract with stub upstream: credentials stay upstream, no redirect, errors redacted
+ok 51 - relay live adapter contract with stub upstream: credentials stay upstream, no redirect, errors redacted
   ---
-  duration_ms: 31.2395
+  duration_ms: 25.3793
   type: 'test'
   ...
 # Subtest: actual native ModelGateway logic + real loopback relay; resource destroyed on success and HTTP failure
-ok 50 - actual native ModelGateway logic + real loopback relay; resource destroyed on success and HTTP failure
+ok 52 - actual native ModelGateway logic + real loopback relay; resource destroyed on success and HTTP failure
   ---
-  duration_ms: 54.2723
+  duration_ms: 48.1889
   type: 'test'
   ...
 # Subtest: required packaged plugin handshake, exported methods and duplicate install
-ok 51 - required packaged plugin handshake, exported methods and duplicate install
+ok 53 - required packaged plugin handshake, exported methods and duplicate install
   ---
-  duration_ms: 56.5871
+  duration_ms: 68.573
   type: 'test'
   ...
 # Subtest: missing required plugin fails closed rather than reporting ready
-ok 52 - missing required plugin fails closed rather than reporting ready
+ok 54 - missing required plugin fails closed rather than reporting ready
   ---
-  duration_ms: 50.5938
+  duration_ms: 47.2887
   type: 'test'
   ...
 # Subtest: cancellation reaches plugin AbortSignal and late response cannot complete a cancelled request
-ok 53 - cancellation reaches plugin AbortSignal and late response cannot complete a cancelled request
+ok 55 - cancellation reaches plugin AbortSignal and late response cannot complete a cancelled request
   ---
-  duration_ms: 38.116
+  duration_ms: 54.0658
   type: 'test'
   ...
 # Subtest: synchronous controller failure releases pending entry immediately
-ok 54 - synchronous controller failure releases pending entry immediately
+ok 56 - synchronous controller failure releases pending entry immediately
   ---
-  duration_ms: 43.2833
+  duration_ms: 46.51
   type: 'test'
   ...
 # Subtest: native pending limit rejects overflow and navigation clears all waits
-ok 55 - native pending limit rejects overflow and navigation clears all waits
+ok 57 - native pending limit rejects overflow and navigation clears all waits
   ---
-  duration_ms: 41.3638
+  duration_ms: 49.6465
   type: 'test'
   ...
 # Subtest: native navigation and engine caller URL policy rejects credentials and cross-frame callers
-ok 56 - native navigation and engine caller URL policy rejects credentials and cross-frame callers
+ok 58 - native navigation and engine caller URL policy rejects credentials and cross-frame callers
   ---
-  duration_ms: 11.8154
+  duration_ms: 12.7087
   type: 'test'
   ...
 # Subtest: native exposed bridge checks caller, message size and rate before forwarding
-ok 57 - native exposed bridge checks caller, message size and rate before forwarding
+ok 59 - native exposed bridge checks caller, message size and rate before forwarding
   ---
-  duration_ms: 5.7135
+  duration_ms: 7.0133
   type: 'test'
   ...
 # Subtest: native model cancellation destroys active request and rejects concurrent work
-ok 58 - native model cancellation destroys active request and rejects concurrent work
+ok 60 - native model cancellation destroys active request and rejects concurrent work
   ---
-  duration_ms: 10.5126
+  duration_ms: 15.7539
   type: 'test'
   ...
-1..58
-# tests 58
+1..60
+# tests 60
 # suites 0
-# pass 58
+# pass 60
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1591.689
+# duration_ms 1504.6796

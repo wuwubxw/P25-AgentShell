@@ -52,6 +52,7 @@ const anchors = [
   ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.occlusion', '  function isOccluded(', 'B 基于坐标采样的遮挡判定'],
   ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.revision', '  function buildRevision(', 'B 规范化状态拼接与 FNV-1a revision'],
   ['entry/src/main/resources/rawfile/modules/observer.js', 'observer.summary', '  function buildSummary(', 'B 五行结构化摘要与传输预算'],
+  ['entry/src/main/ets/pages/Index.ets', 'Index.inspectCurrentObserver', '  private inspectCurrentObserver(', 'B 当前网页实时 DOM 快照开发验收入口'],
   ['entry/src/main/ets/pages/Index.ets', 'Index.checkObserver', '  private async checkObserver(', 'B 真实 DOM 快照开发验收入口']
 ];
 const rows = anchors.map(([file, symbol, needle, purpose]) => {

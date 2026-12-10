@@ -1,6 +1,6 @@
 # P25 浏览器端侧 Agent 框架 · A 平台
 
-当前 App **v0.4.0**，B 页面理解模块 **v1.1.0** 已接入。A 已提供「网页区＋原生助手面板」、完整前端状态流程与 B/C/D 接入契约；B 已实现真实 DOM 快照、稳定目标 ID、结构化摘要和 SPA 校验，v1.1.0 补充了 ARIA 角色扩充、自定义勾选框、空 contenteditable 与滚动目标识别。模型问答/规划、执行校验和真正撤销仍待 C/D 接入，当前普通模式没有把固定回复当成真实 AI。
+当前 App **v0.4.0**，B 页面理解模块 **v1.2.0** 已接入。A 已提供「网页区＋原生助手面板」、完整前端状态流程与 B/C/D 接入契约；B 已实现真实 DOM 快照、稳定目标 ID、结构化摘要和 SPA 校验，v1.1.0 补充了 ARIA 角色扩充、自定义勾选框、空 contenteditable 与滚动目标识别，v1.2.0 进一步补齐关联 `<label>` 非遮挡判定、无重复 `cursor: pointer`/无 `href` 交互控件识别、图标与匿名滚动区语义命名，以及「检查当前页 B 快照」开发验收入口。模型问答/规划、执行校验和真正撤销仍待 C/D 接入，当前普通模式没有把固定回复当成真实 AI。
 
 <img src="docs/images/17-assistant-home.jpeg" alt="网页区与助手面板" width="310" />
 <img src="docs/images/18-assistant-missing.jpeg" alt="明确的模块接入提示" width="310" />
@@ -32,7 +32,7 @@
 
 - **接口演练**：仅对专用打包页面启用固定模拟 B/C/D，验证问答、计划确认/拒绝、结果、撤销和停止。界面持续标注模拟数据，不读真实网站、不调用 AI、不执行 DOM 操作。点「首页」退出并恢复正常绑定。
 - **通信验收页**：保留旧版手动网页发消息、App 收件箱回复的演示。
-- **B 快照验收**：打开真实 DOM 夹具并调用 observer，显示元素数量、摘要和 revision；不使用模拟 B 数据。
+- **B 快照验收**：打开真实 DOM 夹具并调用 observer，显示元素数量、摘要和 revision；不使用模拟 B 数据。另设「检查当前页 B 快照」对任意已加载的 HTTPS 网页做真实 DOM 扫描验收。
 
 正常首页不再把开发测试当成核心使用流程。平台计数不是 Agent 任务成功率。
 
@@ -72,7 +72,7 @@ python -X utf8 tools/assistant-smoke.py
 python -X utf8 tools/observer-smoke.py
 ```
 
-自动检查读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并发出真实回环 HTTP 请求；不等于系统设备验证。58 项通过记录见 `evidence/tests.log`。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 typescript.js。
+自动检查读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并发出真实回环 HTTP 请求；不等于系统设备验证。60 项通过记录见 `evidence/tests.log`。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 typescript.js。
 
 B 另有桌面 Chromium 近似验收：
 
@@ -81,7 +81,7 @@ $env:NODE_PATH="$env:TEMP\p25-chromium\node_modules"
 node tools/observer-chromium/run.js
 ```
 
-39 项检查通过，证据见 `evidence/observer-v1.1.0/chromium.log`；Chromium 通过不等于 ArkWeb 设备验收。API 24 模拟器另通过 4 项 B 设备检查，证据见 `evidence/observer-v1.1.0/device-results.json`。
+39 项检查通过，证据见 `evidence/observer-v1.2.0/chromium.log`；Chromium 通过不等于 ArkWeb 设备验收。API 24 模拟器另通过 4 项 B 设备回归检查与 6 站点真实 HTTPS 网页 ArkWeb 实测，证据见 `evidence/observer-v1.2.0/device-results.json` 与 `evidence/observer-v1.2.0/realweb-results.json`。
 
 助手设备脚本要求指定的一台模拟器已安装新版并显示正常首页；按实际 UI 定位和输入，记录到 `evidence/assistant-v0.4.0/`，模拟流程和真实网站缺失提示分别记录。默认目标 `127.0.0.1:5555`，可设置 P25_DEVICE、P25_HDC。失败保留部分记录，不将部分通过算作全部通过。旧版 UI 验收脚本和截图仅用于历史核对，不冒充本版结果。
 
