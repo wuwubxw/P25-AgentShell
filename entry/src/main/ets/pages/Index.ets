@@ -50,6 +50,7 @@ struct Index {
   @State private developerPage: boolean = false;
   @State private interfaceFixture: boolean = false;
   @State private observerPage: boolean = false;
+  @State private observerInspecting: boolean = false;
   @State private observerChecking: boolean = false;
   @State private observerResult: string = '等待 B 快照检查';
   @State private observerRevision: string = '';
@@ -136,9 +137,24 @@ struct Index {
     } catch (_) { this.failPage(); }
   }
 
+  private inspectCurrentObserver(): void {
+    if (!this.ready) { return; }
+    const generation = this.generation;
+    this.assistantExpanded = false;
+    this.observerInspecting = true;
+    this.observerResult = '正在准备读取当前网页…';
+    this.observerRevision = '';
+    this.tab = 0;
+    setTimeout(() => {
+      if (generation === this.generation && (this.observerPage || this.observerInspecting)) {
+        this.checkObserver();
+      }
+    }, 200);
+  }
+
   private async checkObserver(): Promise<void> {
     const generation = this.generation;
-    if (!this.ready || this.trustedPage !== 'resource://rawfile/observer_fixture.html' || this.observerChecking) { return; }
+    if (!this.ready || (!this.observerPage && !this.observerInspecting) || this.observerChecking) { return; }
     this.observerChecking = true;
     this.observerResult = '正在读取真实 DOM…';
     try {
@@ -149,7 +165,11 @@ struct Index {
         !snapshot.revision || !snapshot.summary || !Array.isArray(snapshot.elements)) { throw new Error('BAD_OBSERVER_RESULT'); }
       this.observerRevision = snapshot.revision;
       this.observerResult = `已识别 ${snapshot.elements.length} 个可交互元素\n${snapshot.summary}`;
-    } catch (_) {
+      hilog.info(0x0000, 'P25Platform', 'OBSERVER_CHECK_OK count=%{public}d rev=%{public}s',
+        snapshot.elements.length, snapshot.revision);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'UNKNOWN';
+      hilog.warn(0x0000, 'P25Platform', 'OBSERVER_CHECK_FAILED reason=%{public}s', reason);
       if (generation === this.generation) { this.observerResult = 'B 快照检查未完成，请刷新页面后重试。'; }
     } finally {
       if (generation === this.generation) { this.observerChecking = false; this.metrics = this.platform.snapshotMetrics(); }
@@ -180,6 +200,7 @@ struct Index {
     this.developerPage = false;
     this.interfaceFixture = false;
     this.observerPage = false;
+    this.observerInspecting = false;
     this.observerChecking = false;
     this.observerResult = '等待 B 快照检查';
     this.observerRevision = '';
@@ -592,12 +613,17 @@ struct Index {
           }.width('100%').height('100%').justifyContent(FlexAlign.Center).backgroundColor('#F8FAFC')
         }
       }.layoutWeight(1).width('100%').borderRadius(20).clip(true).visibility(this.tab === 0 ? Visibility.Visible : Visibility.None)
-      if (this.tab === 0 && !this.developerPage && !this.observerPage) { this.assistantPanel() }
-      if (this.tab === 0 && this.observerPage) {
+      if (this.tab === 0 && !this.developerPage && !this.observerPage && !this.observerInspecting) { this.assistantPanel() }
+      if (this.tab === 0 && (this.observerPage || this.observerInspecting)) {
         Column({ space: 8 }) {
           Row({ space: 8 }) {
             Text('B 快照验收').fontSize(14).fontWeight(FontWeight.Bold).fontColor('#142B36')
             Blank()
+            if (this.observerInspecting && !this.observerPage) {
+              Button('返回助手', { type: ButtonType.Normal }).height(30).fontSize(11)
+                .backgroundColor('#F0F3F7').fontColor('#526670')
+                .onClick(() => { this.observerInspecting = false; })
+            }
             Button(this.observerChecking ? '检查中' : '重新检查 B 快照', { type: ButtonType.Normal }).height(30).fontSize(11)
               .backgroundColor('#E1F4ED').fontColor('#087F72').enabled(this.ready && !this.observerChecking)
               .onClick(() => this.checkObserver())
@@ -686,6 +712,8 @@ struct Index {
                 .backgroundColor('#F0F3F7').fontColor('#526670').enabled(this.attached).onClick(() => this.openDeveloperPage(false))
               Button('B 快照验收', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
                 .backgroundColor('#E1F4ED').fontColor('#087F72').enabled(this.attached).onClick(() => this.openObserverPage())
+              Button('检查当前页 B 快照', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
+                .backgroundColor('#F0F3F7').fontColor('#087F72').enabled(this.ready).onClick(() => this.inspectCurrentObserver())
             }.padding(18).width('100%').backgroundColor(Color.White).borderRadius(20)
           }.padding({ top: 8, bottom: 16, left: 3, right: 3 }).width('100%')
         }.layoutWeight(1).width('100%').scrollBar(BarState.Off)

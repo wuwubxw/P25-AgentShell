@@ -241,7 +241,7 @@ test('observer registers v1 and maps native controls to one normalized operation
   ];
   const h = createHarness({ children });
   assert.equal(h.registered.name, 'observer');
-  assert.deepEqual(jsonClone(h.registered.manifest), { version: '1.1.0', methods: ['snapshot'] });
+  assert.deepEqual(jsonClone(h.registered.manifest), { version: '1.2.0', methods: ['snapshot'] });
   const snapshot = h.call();
   assert.equal(snapshot.version, 1);
   assert.equal(snapshot.pageSession, 'session-1');
@@ -523,7 +523,7 @@ test('real bootstrap and observer register, describe and execute module.call', a
   const described = await h.rpc('platform.describe', '{}', 'a-describe');
   assert.equal(described.ok, true);
   const manifest = JSON.parse(described.payload);
-  assert.deepEqual(manifest.modules, [{ name: 'observer', version: '1.1.0', methods: ['snapshot'] }]);
+  assert.deepEqual(manifest.modules, [{ name: 'observer', version: '1.2.0', methods: ['snapshot'] }]);
   const args = JSON.stringify({ session: 'session-1', url: defaultUrl, title: '联调页面' });
   const called = await h.rpc('module.call', JSON.stringify({ module: 'observer', method: 'snapshot', args }), 'a-call');
   assert.equal(called.ok, true);
@@ -683,4 +683,93 @@ test('custom checkbox stays excluded when its label is also hidden or the input 
   ] });
   const snapshot = createHarness({ children: [hiddenLabel, disabledLabel] }).call();
   assert.deepEqual(jsonClone(snapshot.elements), []);
+});
+
+test('v1.2.0: associated label overlay does not occlude input, while modal overlay still does', () => {
+  const input1 = new FakeElement('input', {
+    attrs: { id: 'index-kw', type: 'search', placeholder: '输入关键词' },
+    rect: rect(10, 10, 200, 40)
+  });
+  const label1 = new FakeElement('label', {
+    attrs: { for: 'index-kw' },
+    text: '输入关键词',
+    rect: rect(10, 10, 200, 40)
+  });
+  const input2 = new FakeElement('input', {
+    attrs: { id: 'covered-kw', type: 'search', placeholder: '被弹窗盖住' },
+    rect: rect(240, 10, 200, 40)
+  });
+  const label2 = new FakeElement('label', {
+    attrs: { for: 'covered-kw' },
+    text: '被弹窗盖住',
+    rect: rect(240, 10, 200, 40)
+  });
+  const modal = new FakeElement('div', {
+    style: { background: 'rgba(0,0,0,0.6)' },
+    rect: rect(240, 10, 200, 40)
+  });
+  const h = createHarness({ children: [input1, label1, input2, label2, modal] });
+  const snapshot = h.call();
+  assert.deepEqual(jsonClone(names(snapshot)), ['输入关键词']);
+  assert.equal(snapshot.elements[0].role, 'textbox');
+  assert.equal(snapshot.elements[0].operations[0], 'fill');
+});
+
+test('v1.2.0: custom cursor-pointer buttons deduplicate wrappers/children and href-less links get semantic names', () => {
+  const headerBar = new FakeElement('div', {
+    style: { cursor: 'pointer' },
+    rect: rect(0, 0, 390, 44),
+    children: [
+      new FakeElement('input', { attrs: { id: 'msKeyWord', placeholder: '搜索商品' }, rect: rect(50, 4, 240, 36) }),
+      new FakeElement('div', {
+        style: { cursor: 'pointer' },
+        rect: rect(310, 4, 60, 36),
+        children: [new FakeElement('span', { style: { cursor: 'pointer' }, text: '登录', rect: rect(320, 10, 40, 24) })]
+      })
+    ]
+  });
+  const searchLink = new FakeElement('a', {
+    attrs: { href: '/search', class: 'search' },
+    rect: rect(0, 60, 40, 40)
+  });
+  const cartLink = new FakeElement('a', {
+    attrs: { href: 'https://p.m.jd.com/cart/cart.action', 'report-eventid': 'MCommonBottom_Cart' },
+    rect: rect(50, 60, 40, 40)
+  });
+  const loginLinkNoHref = new FakeElement('a', {
+    attrs: { class: 'user-login' },
+    rect: rect(100, 60, 40, 40),
+    children: [new FakeElement('em', { attrs: { class: 'layout-icons_new-login' }, rect: rect(108, 68, 24, 24) })]
+  });
+  const plainAnchor = new FakeElement('a', {
+    attrs: { id: 'section-anchor' },
+    text: '普通锚点',
+    rect: rect(160, 60, 80, 30)
+  });
+  const svgIconBtn = new FakeElement('button', {
+    rect: rect(260, 60, 40, 40),
+    children: [new FakeElement('svg', {
+      rect: rect(268, 68, 24, 24),
+      children: [new FakeElement('title', { text: '收藏图标' })]
+    })]
+  });
+  const unnamedScroll = new FakeElement('div', {
+    style: { overflowY: 'auto' },
+    innerText: '必应热门资讯\n第一条新闻',
+    rect: rect(0, 120, 300, 100),
+    clientWidth: 300, clientHeight: 100, scrollHeight: 600
+  });
+  const h = createHarness({
+    children: [headerBar, searchLink, cartLink, loginLinkNoHref, plainAnchor, svgIconBtn, unnamedScroll]
+  });
+  const snapshot = h.call();
+  const list = snapshot.elements.map((e) => `${e.name}|${e.role}|${e.operations[0]}`);
+  assert.ok(list.includes('搜索商品|textbox|fill'), JSON.stringify(list));
+  assert.equal(list.filter((item) => item === '登录|button|click').length, 1, JSON.stringify(list));
+  assert.ok(list.includes('搜索|link|click'), JSON.stringify(list));
+  assert.ok(list.includes('购物车|link|click'), JSON.stringify(list));
+  assert.ok(list.includes('登录|link|click'), JSON.stringify(list));
+  assert.ok(list.includes('收藏图标|button|click'), JSON.stringify(list));
+  assert.ok(list.includes('滚动区: 必应热门资讯|scrollbar|scroll'), JSON.stringify(list));
+  assert.ok(!list.some((item) => item.includes('普通锚点')), JSON.stringify(list));
 });

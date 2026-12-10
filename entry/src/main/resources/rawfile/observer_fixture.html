@@ -16,7 +16,7 @@
     button:disabled { background: #aab5bd; }
     input, select { border: 1px solid #cbd5dc; border-radius: 7px; padding: 4px; background: white; }
     .relative { position: relative; }
-    .overlay { position: absolute; inset: 34px 0 0; border-radius: 9px; background: #183a43; }
+    .overlay { position: absolute; inset: 0; border-radius: 8px; background: #183a43; }
     .transparent { opacity: 0; }
     .offscreen { position: absolute; left: -9999px; top: 0; }
     .hidden { display: none; }
@@ -62,10 +62,12 @@
       <span class="label">屏外态用例</span>
       <button id="offscreen-button" class="offscreen">屏外按钮</button>
     </section>
-    <section class="card relative">
+    <section class="card">
       <span class="label">遮挡态用例</span>
-      <button id="covered-button">遮挡按钮</button>
-      <div class="overlay" aria-hidden="true"></div>
+      <div class="relative">
+        <button id="covered-button">遮挡按钮</button>
+        <div class="overlay" aria-hidden="true"></div>
+      </div>
     </section>
     <section class="card hidden">
       <span class="label">隐藏态用例</span>

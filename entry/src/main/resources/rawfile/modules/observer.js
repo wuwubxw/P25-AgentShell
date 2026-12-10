@@ -4,7 +4,7 @@
 
   if (!window.P25Platform) { return; }
 
-  const PLUGIN_VERSION = '1.1.0';
+  const PLUGIN_VERSION = '1.2.0';
   const SNAPSHOT_VERSION = 1;
   const MAX_ELEMENTS = 120;
   const MAX_SCAN_NODES = 20000;
@@ -32,6 +32,43 @@
     'treeitem', 'checkbox', 'radio', 'switch'
   ]);
   const EDITABLE_VALUES = new Set(['', 'true', 'plaintext-only']);
+  const NON_CUSTOM_CLICK_TAGS = new Set([
+    'html', 'body', 'main', 'header', 'footer', 'nav', 'section', 'article',
+    'form', 'ul', 'ol', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'label',
+    'iframe', 'script', 'style', 'noscript', 'template'
+  ]);
+  const INTERACTIVE_ANCESTOR_TAGS = new Set([
+    'a', 'button', 'input', 'select', 'textarea', 'summary', 'label'
+  ]);
+  const INTERACTIVE_ROLES = new Set([
+    'button', 'link', 'tab', 'menuitem', 'option', 'treeitem',
+    'textbox', 'searchbox', 'spinbutton', 'combobox', 'listbox',
+    'checkbox', 'radio', 'switch', 'menuitemcheckbox', 'menuitemradio'
+  ]);
+  const INTERACTIVE_DESCENDANT_SELECTOR =
+    'a,button,input,select,textarea,summary,[contenteditable],' +
+    '[role="button"],[role="link"],[role="tab"],[role="menuitem"],[role="option"],[role="treeitem"],' +
+    '[role="textbox"],[role="searchbox"],[role="spinbutton"],[role="combobox"],[role="listbox"],' +
+    '[role="checkbox"],[role="radio"],[role="switch"],[role="menuitemcheckbox"],[role="menuitemradio"]';
+  const SEMANTIC_NAME_PATTERNS = [
+    [/(^|[^a-z])(cart|basket|shopcart)([^a-z]|$)/i, '购物车'],
+    [/(^|[^a-z])(search|query|find)([^a-z]|$)/i, '搜索'],
+    [/(^|[^a-z])(login|notlogin|signin|sign-in|log-in)([^a-z]|$)/i, '登录'],
+    [/(^|[^a-z])(register|signup|sign-up)([^a-z]|$)/i, '注册'],
+    [/(^|[^a-z])(category|caty|catalog|classify)([^a-z]|$)/i, '分类'],
+    [/(^|[^a-z])(home|homepage|index)([^a-z]|$)/i, '首页'],
+    [/(^|[^a-z])(user|profile|account|mine|my)([^a-z]|$)/i, '我的'],
+    [/(^|[^a-z])(back|goback|return)([^a-z]|$)/i, '返回'],
+    [/(^|[^a-z])(close|dismiss)([^a-z]|$)/i, '关闭'],
+    [/(^|[^a-z])(menu|drawer|hamburger)([^a-z]|$)/i, '菜单'],
+    [/(^|[^a-z])(setting|settings|config)([^a-z]|$)/i, '设置'],
+    [/(^|[^a-z])(share)([^a-z]|$)/i, '分享'],
+    [/(^|[^a-z])(play)([^a-z]|$)/i, '播放'],
+    [/(^|[^a-z])(pause)([^a-z]|$)/i, '暂停'],
+    [/(^|[^a-z])(prev|previous)([^a-z]|$)/i, '上一项'],
+    [/(^|[^a-z])(next)([^a-z]|$)/i, '下一项'],
+    [/(^|[^a-z])(logo)([^a-z]|$)/i, '网站首页']
+  ];
   const SENSITIVE_AUTOCOMPLETE = new Set([
     'current-password', 'new-password', 'one-time-code', 'cc-number',
     'cc-exp', 'cc-csc', 'cc-csn', 'cc-type'
@@ -193,13 +230,76 @@
     return Array.from(document.querySelectorAll('img')).filter((image) => element.contains(image));
   }
 
+  function descendantAccessibleText(element) {
+    const found = [];
+    let visited = 0;
+    const walk = (node) => {
+      if (visited >= 24 || found.length >= 3) { return; }
+      for (const child of node.children || []) {
+        if (++visited > 24 || found.length >= 3) { return; }
+        const cTag = tagOf(child);
+        if (String(attr(child, 'aria-hidden')).toLowerCase() === 'true') { continue; }
+        if (cTag === 'img') {
+          const alt = normalizeSpace(attr(child, 'alt') || attr(child, 'title'));
+          if (alt) { found.push(alt); continue; }
+        } else if (cTag === 'title' && tagOf(node) === 'svg') {
+          const titleText = normalizeSpace(child.textContent);
+          if (titleText) { found.push(titleText); continue; }
+        } else {
+          const hint = normalizeSpace(attr(child, 'aria-label') || attr(child, 'title'));
+          if (hint) { found.push(hint); continue; }
+        }
+        walk(child);
+      }
+    };
+    walk(element);
+    return found.join(' ');
+  }
+
+  function semanticNameHint(element) {
+    const tokens = [
+      attr(element, 'data-title'),
+      attr(element, 'data-name'),
+      attr(element, 'report-eventid'),
+      attr(element, 'id'),
+      typeof element.className === 'string' ? element.className : attr(element, 'class'),
+      attr(element, 'href')
+    ];
+    const firstChild = element.children && element.children[0];
+    if (firstChild) {
+      tokens.push(typeof firstChild.className === 'string' ? firstChild.className : attr(firstChild, 'class'));
+      tokens.push(attr(firstChild, 'id'));
+    }
+    const combined = tokens.filter(Boolean).join(' ');
+    if (!combined) { return ''; }
+    for (const [pattern, label] of SEMANTIC_NAME_PATTERNS) {
+      if (pattern.test(combined)) { return label; }
+    }
+    return '';
+  }
+
+  function scrollFallbackName(element) {
+    let heading = '';
+    if (typeof element.querySelector === 'function') {
+      const h = element.querySelector('h1,h2,h3,h4');
+      if (h && !isHidden(h)) { heading = normalizeSpace(h.innerText || h.textContent); }
+    }
+    if (heading) { return truncate(`滚动区: ${heading}`, 40); }
+    const raw = normalizeSpace(element.innerText || '');
+    if (raw) {
+      const firstLine = normalizeSpace(String(element.innerText || '').split(/\r?\n/).find((line) => normalizeSpace(line)) || raw);
+      if (firstLine) { return truncate(`滚动区: ${truncate(firstLine, 24)}`, 40); }
+    }
+    return '滚动区';
+  }
+
   function hitTarget(element, info) {
     const tag = tagOf(element);
     if (info.operation !== 'check' || tag !== 'input' || !isHidden(element)) { return element; }
     return associatedLabels(element).find((label) => !isHidden(label)) || element;
   }
 
-  function accessibleName(element) {
+  function accessibleName(element, info) {
     const labelledBy = normalizeSpace(attr(element, 'aria-labelledby'));
     if (labelledBy) {
       const names = labelledBy.split(/\s+/).map((id) => {
@@ -228,16 +328,27 @@
       const value = normalizeSpace(element.value);
       if (value) { return truncate(value, 100); }
     }
-    if (tag === 'button' || tag === 'a' || tag === 'summary') {
+    if (tag === 'button' || tag === 'a' || tag === 'summary' || (info && info.custom && info.operation === 'click')) {
       const text = normalizeSpace(element.innerText || element.textContent);
       if (text) { return truncate(text, 100); }
       const alt = descendantImages(element)
         .map((image) => normalizeSpace(attr(image, 'alt'))).filter(Boolean).join(' ');
       if (alt) { return truncate(alt, 100); }
+      const nested = descendantAccessibleText(element);
+      if (nested) { return truncate(nested, 100); }
     }
     const placeholder = normalizeSpace(attr(element, 'placeholder'));
     if (placeholder) { return truncate(placeholder, 100); }
-    return truncate(normalizeSpace(attr(element, 'title')), 100);
+    const title = normalizeSpace(attr(element, 'title'));
+    if (title) { return truncate(title, 100); }
+    if (info && info.operation === 'click') {
+      const hint = semanticNameHint(element);
+      if (hint) { return truncate(hint, 100); }
+    }
+    if (info && info.operation === 'scroll') {
+      return scrollFallbackName(element);
+    }
+    return '';
   }
 
   function isSensitive(element) {
@@ -265,7 +376,63 @@
     return isContentEditableHost(element);
   }
 
-  function classify(element) {
+  function hasInteractiveTabIndex(element) {
+    return hasAttr(element, 'tabindex') && Number(attr(element, 'tabindex')) >= 0;
+  }
+
+  function hasInteractiveAncestor(element, acceptedCustom) {
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      if (acceptedCustom && acceptedCustom.has(node)) { return true; }
+      if (INTERACTIVE_ANCESTOR_TAGS.has(tagOf(node))) { return true; }
+      const nodeRole = normalizeSpace(attr(node, 'role')).toLowerCase().split(/\s+/)[0];
+      if (nodeRole && INTERACTIVE_ROLES.has(nodeRole)) { return true; }
+    }
+    return false;
+  }
+
+  function hasInteractiveDescendant(element) {
+    if (typeof element.querySelector === 'function') {
+      return !!element.querySelector(INTERACTIVE_DESCENDANT_SELECTOR);
+    }
+    let visited = 0;
+    const walk = (node) => {
+      for (const child of node.children || []) {
+        if (++visited > 40) { return false; }
+        const cTag = tagOf(child);
+        if (INTERACTIVE_ANCESTOR_TAGS.has(cTag) && cTag !== 'label') { return true; }
+        const cRole = normalizeSpace(attr(child, 'role')).toLowerCase().split(/\s+/)[0];
+        if (cRole && INTERACTIVE_ROLES.has(cRole)) { return true; }
+        if (isContentEditableHost(child)) { return true; }
+        if (walk(child)) { return true; }
+      }
+      return false;
+    };
+    return walk(element);
+  }
+
+  function isCustomClickable(element, acceptedCustom) {
+    const tag = tagOf(element);
+    if (NON_CUSTOM_CLICK_TAGS.has(tag)) { return false; }
+    const explicitTrigger = hasAttr(element, 'onclick') || typeof element.onclick === 'function' ||
+      hasInteractiveTabIndex(element);
+    const pointerTrigger = !explicitTrigger && styleOf(element).cursor === 'pointer';
+    if (!explicitTrigger && !pointerTrigger) { return false; }
+    if (hasInteractiveAncestor(element, acceptedCustom)) { return false; }
+    if (hasInteractiveDescendant(element)) { return false; }
+    const rect = element.getBoundingClientRect ? element.getBoundingClientRect() : null;
+    if (!rect || !(rect.width >= 16) || !(rect.height >= 16)) { return false; }
+    const candidateName = accessibleName(element, { role: 'button', operation: 'click', custom: true });
+    if (pointerTrigger) {
+      if (window.innerWidth && rect.width > window.innerWidth * 0.9) { return false; }
+      if (rect.height > 120) { return false; }
+      if (!candidateName || candidateName.length > 40) { return false; }
+    } else if (!candidateName) {
+      return false;
+    }
+    return true;
+  }
+
+  function classify(element, acceptedCustom) {
     const tag = tagOf(element);
     const explicitRole = normalizeSpace(attr(element, 'role')).toLowerCase().split(/\s+/)[0];
     const role = explicitRole || '';
@@ -291,17 +458,23 @@
     if (tag === 'input' && TEXT_INPUT_TYPES.has(type)) { return { role: 'textbox', operation: 'fill' }; }
     if (tag === 'textarea') { return { role: 'textbox', operation: 'fill' }; }
     if (tag === 'select') { return { role: 'combobox', operation: 'select' }; }
-    if (tag === 'a' && hasAttr(element, 'href')) { return { role: 'link', operation: 'click' }; }
+    if (tag === 'a') {
+      if (hasAttr(element, 'href') || hasAttr(element, 'onclick') || typeof element.onclick === 'function' ||
+          hasInteractiveTabIndex(element) || styleOf(element).cursor === 'pointer' || !!semanticNameHint(element)) {
+        return { role: 'link', operation: 'click' };
+      }
+    }
     if (tag === 'summary') { return { role: 'button', operation: 'click' }; }
     if (isContentEditableHost(element)) {
       return { role: 'textbox', operation: 'fill' };
     }
 
-    if (hasAttr(element, 'tabindex') && Number(attr(element, 'tabindex')) >= 0 && accessibleName(element)) {
+    if (hasInteractiveTabIndex(element) && accessibleName(element)) {
       const scrollable = (element.scrollHeight > element.clientHeight) || (element.scrollWidth > element.clientWidth);
       if (scrollable) { return { role: 'scrollbar', operation: 'scroll' }; }
     }
     if (isScrollContainer(element)) { return { role: 'scrollbar', operation: 'scroll' }; }
+    if (isCustomClickable(element, acceptedCustom)) { return { role: 'button', operation: 'click', custom: true }; }
     return null;
   }
 
@@ -358,7 +531,21 @@
     return { left, top, right, bottom, width: right - left, height: bottom - top };
   }
 
-  function isOccluded(element, rect) {
+  function isHitOwned(hit, target, owner) {
+    if (!hit) { return false; }
+    if (hit === target || target.contains(hit)) { return true; }
+    if (owner && (hit === owner || owner.contains(hit))) { return true; }
+    const control = owner || target;
+    const tag = tagOf(control);
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button') {
+      for (const label of associatedLabels(control)) {
+        if (hit === label || label.contains(hit)) { return true; }
+      }
+    }
+    return false;
+  }
+
+  function isOccluded(element, rect, owner) {
     if (typeof document.elementFromPoint !== 'function') { return false; }
     const x = rect.left;
     const y = rect.top;
@@ -371,7 +558,7 @@
     ];
     for (const [px, py] of points) {
       const hit = document.elementFromPoint(px, py);
-      if (hit && (hit === element || element.contains(hit))) { return false; }
+      if (isHitOwned(hit, element, owner)) { return false; }
     }
     return true;
   }
@@ -560,6 +747,7 @@
     const current = new Map();
     const candidates = [];
     const excluded = new Set();
+    const acceptedCustom = new Set();
     const sensitiveResult = collectSensitiveNodes(context);
     const sensitive = sensitiveResult.sensitive;
     let scanBudgetExceeded = sensitiveResult.truncated;
@@ -579,7 +767,7 @@
       eachElement(root, (element, stop) => {
         if (++scanned > MAX_SCAN_NODES) { scanBudgetExceeded = true; truncated = true; stop(); return; }
         if ((scanned & 255) === 0) { assertCancelled(context); }
-        const info = classify(element);
+        const info = classify(element, acceptedCustom);
         if (!info) { return; }
         if (isSensitive(element) || isDisabled(element) || isReadonlyFill(element, info.operation)) {
           excluded.add(element); return;
@@ -587,8 +775,9 @@
         const target = hitTarget(element, info);
         if (isHidden(target)) { excluded.add(element); return; }
         const rect = visibleIntersectionRect(target);
-        if (!rect || isOccluded(target, rect)) { excluded.add(element); return; }
-        include(element, info.role, accessibleName(element), info.operation);
+        if (!rect || isOccluded(target, rect, element)) { excluded.add(element); return; }
+        if (info.custom) { acceptedCustom.add(element); }
+        include(element, info.role, accessibleName(element, info), info.operation);
         if (candidates.length >= MAX_ELEMENTS) { truncated = true; stop(); }
       });
       assertCancelled(context);
