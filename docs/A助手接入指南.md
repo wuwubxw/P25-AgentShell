@@ -1,22 +1,22 @@
 # A 助手前端与团队接入指南
 
-版本：App v0.4.0；B 模块 v1.2.0；原生团队契约 v1；网页传输信封仍为 v1。范围包含 A 的前端、接线、边界、交接以及 B 的真实 DOM 观察实现；C/D 的算法不包含在内。
+版本：App v0.4.0；B 模块 v1.2.0；C 模块 v1.0.0；原生团队契约 v1；网页传输信封仍为 v1。范围包含 A 的前端与接线、B 的真实 DOM 观察和 C 的意图规划；D 的算法尚未包含。
 
 ## 用户界面已经提供什么
 
 正常首页为「网页区＋原生助手面板」。顶部打开网站；底部支持网页问答/操作任务、输入、发送、停止、展开/收起、对话记录、清空、模块接入状态、等待进度、错误与未接入提示。操作计划会显示目标名称、填写内容和预期结果，用户确认后才调用 D；另有拒绝计划、逐步结果和撤销最近一步。
 
-通信发消息演示移入「平台 → 开发验收 → 通信验收页」。另有「接口演练」，只对专用打包页面启用固定模拟 B/C/D：显著标注模拟数据，不读真实网站、不调用 AI、不执行 DOM 操作。回首页自动恢复正常绑定。正常网站不会因为配置了服务地址就被标成已接入 C。
+通信发消息演示移入「平台 → 开发验收 → 通信验收页」。另有「接口演练」，只对专用打包页面启用固定模拟 B/C/D：显著标注模拟数据，不读真实网站、不调用 AI、不执行 DOM 操作。回首页恢复真实 B/C 绑定；C 的接入状态来自 `TEAM_REASONER`，不取决于是否配置模型服务地址。
 
 ## 三个接入位置
 
 | 成员 | 实现位置 | A 已有的调用适配器 |
 |---|---|---|
 | B | rawfile/modules 下实现 observer，加入 PluginAssets 清单并声明版本 | WebObserverAdapter.snapshot |
-| C | 原生实现 ReasonerPort，在 TeamBindings.ets 导出 TEAM_REASONER 实例 | AssistantSession 调用 respond/cancel |
+| C | `IntentPlanner.ets`、`PlannerReasoner.ets`，在 TeamBindings 导出实例 | AssistantSession 调用 respond/replan/cancel |
 | D | rawfile/modules 下实现 executor，导出 execute 和 undo，加入 PluginAssets | WebExecutorAdapter.execute/undo |
 
-完整类型以 `entry/src/main/ets/platform/AssistantContracts.ets` 为准，状态与校验在 `AssistantSession.ets`。示例位于 `examples/observer.stub.js`、`examples/executor.stub.js` 和 `examples/ReasonerPort.example.ets`；两个 JS 骨架会明确抛出未实现，不默认注入。C 的示例只接问答通道、不提供规划算法，也不默认绑定。
+完整类型以 `entry/src/main/ets/platform/AssistantContracts.ets` 为准，状态与校验在 `AssistantSession.ets`。示例位于 `examples/`；C 的真实实现已绑定，旧 `ReasonerPort.example.ets` 仍只是问答接线示例。
 
 ## B：页面快照
 
@@ -102,7 +102,9 @@ text 非空最多 6000 字符。answer 的 steps 必须为空。plan 只在 task
 
 A 当前允许的操作名为 click、fill、select、check、scroll；value 最多 2000 字符，expected 非空最多 300。A 不执行任意 JS、不信任模型自报的风险等级。当前模式采用整份计划先确认，再逐步交给 D；D 仍须独立检查敏感动作并实现所需的细粒度授权，不能把 A 的确认当作支付等高风险动作的通用授权。
 
-C 的 cancel() 应结束自身网络/推理资源。普通配置默认 TEAM_REASONER=undefined，未接入时前端显示缺少 C，不调用固定回答冒充模型。
+C v1.0.0 先以本地确定性规则映射 fill/select/check/click/scroll；多个同分目标或缺值时追问。只有本地不能映射且配置了端点时才请求模型，模型 JSON 还要通过目标、operation、长度和“不付款”约束。`mock` 不产生计划。`cancel()` 会结束模型请求。详细设计见 [C规划模块](C规划模块.md)。
+
+`ReasonerPort` 向后兼容增加可选 `replan(request)`：D 返回失败且没有撤销回执时，A 重新调用 B 获取最新快照，再传入原问题、失败步骤、结果和已完成步骤。C 排除失败目标，找到替代方案时返回新计划；A 不自动执行，而是再次要求用户确认。若 D 提供撤销回执，说明可能已有副作用，A 优先暴露撤销而不自动重规划。
 
 ## D：执行、校验和撤销
 
@@ -125,7 +127,7 @@ summary 非空最多 1000 字符；receipt 最多 512，canUndo=true 时必须�
 - 连接由真实插件名称、版本与方法清单确定，B/D 缺失明确提示。
 - 前端一次只处理一个请求或待确认计划；C 无响应 30 秒后结束等待并尝试取消。网页 RPC 原有超时为 5 秒，D 需据任务设计协作返回，不可盲目重复操作。
 - 主页面导航、错误、刷新、停止及销毁使旧会话失效，旧结果丢弃。应用切后台停止当前任务；保持页面时不把重新显示误认成一次新导航。
-- 跨页任务当前安全地中断，需在新页重新观察/规划；本版不声称跨导航的多步 Agent 已完整实现。
+- 同页失败可重新观察并预览替代计划；跨页任务仍安全中断，需在新页面重新提交。
 - 对话最多 40 条，仅在当前 App 页面实例内存保存；不写聊天数据库。新问题不自动发送其他页面的历史。
 - 相同 URL 重载仍生成新 session；snapshotRevision 是 B 的观察版本，不等于 A 的导航 session。
 

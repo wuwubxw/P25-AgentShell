@@ -22,6 +22,10 @@ export interface ActionResult {
   version: number; pageSession: string; snapshotRevision: string; stepId: string;
   ok: boolean; summary: string; canUndo: boolean; receipt: string;
 }
+export interface ReplanRequest {
+  version: number; question: string; snapshot: PageSnapshot; previousSnapshot: PageSnapshot;
+  failedStep: AssistantStep; result: ActionResult; completedSteps: AssistantStep[];
+}
 export interface UndoRequest { version: number; pageSession: string; receipt: string; }
 export interface UndoResult { version: number; pageSession: string; ok: boolean; summary: string; }
 
@@ -29,6 +33,7 @@ export interface ObserverPort { snapshot(page: PageContext): Promise<PageSnapsho
 export interface ReasonerPort {
   name: string; version: string;
   respond(request: AssistantRequest): Promise<AssistantReply>;
+  replan?(request: ReplanRequest): Promise<AssistantReply>;
   cancel(): void;
 }
 export interface ExecutorPort {

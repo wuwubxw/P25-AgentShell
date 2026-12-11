@@ -4,7 +4,7 @@
 
 网页传输信封仍兼容 v1；新增原生 B/C/D 契约 v1，见 [A助手接入指南](A助手接入指南.md) 和 `AssistantContracts.ets`。旧 Step 讨论草案由该契约的 AssistantStep、PageSnapshot、ActionRequest/Result、UndoRequest/Result 取代。
 
-正常前端调用路径为：用户输入 → B snapshot → C respond → 回答，或计划预览 → 原生用户确认 → D execute → 结果 → D undo（有回执时）。C 为原生端口，不直接暴露给网页。页面/session/revision 与返回值均在 A 校验；D 仍独立检查 DOM 是否变化、风险与授权。
+正常前端调用路径为：用户输入 → B snapshot → C respond → 回答，或计划预览 → 原生用户确认 → D execute → 结果 → D undo（有回执时）。若 D 返回失败且 C 实现可选 `replan`，A 会重新 snapshot 并显示替代计划，仍需再次确认。C 为原生端口，不直接暴露给网页；D 仍独立检查 DOM、风险与授权。
 
 ## 一句话说明
 
@@ -106,7 +106,7 @@ handler 可以同步或异步；返回值须能 JSON 序列化。当前支持主
 
 中转返回：`{"text":"回答","mode":"mock"}` 或 `{"text":"回答","mode":"live"}`。
 
-mock 是固定网络测试响应。live 适配 OpenAI-compatible `/chat/completions` 协议（并不绑定 OpenAI 服务）；模型名和密钥只放中转进程环境。当前不自动读取或发送网页内容；C 后续提交页面摘要前应设计用户可理解的数据发送范围。此网络模型接口不等于已实现端侧模型推理。
+mock 是固定网络测试响应。live 适配 OpenAI-compatible `/chat/completions` 协议（并不绑定 OpenAI 服务）；模型名和密钥只放中转进程环境。C 的常见任务使用本地规划；启用模型端点后，网页问答或本地无法映射的任务会发送 B 已过滤的页面标题、摘要和目标表，模型结果仍按动作白名单和 snapshot 逐项校验。此网络模型接口不等于端侧模型推理。
 
 ## 常见错误
 

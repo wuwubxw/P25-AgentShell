@@ -52,6 +52,12 @@ test('a plan is previewed, executes only after confirmation and returns an undo 
  await h.session.undo();assert.equal(h.calls.undo,1);assert.equal(h.state.canUndo,false);assert.match(h.state.messages.at(-1).text,/已恢复/);
  await h.session.undo();assert.equal(h.calls.undo,1);
 });
+test('C plan remains previewable when D is missing, but cannot be confirmed',async t=>{
+ const h=harness(t);h.session.connect(page,true,false);
+ await h.session.submit('填写姓名','task');assert.equal(h.calls.think,1);assert.equal(h.state.steps.length,1);
+ assert.equal(h.state.phase,'blocked');assert.equal(h.state.canConfirm,false);assert.match(h.state.detail,/仅供预览/);
+ await h.session.confirm();assert.equal(h.calls.execute,0);
+});
 test('rejecting a plan prevents a stale confirmation from executing it',async t=>{
  const h=harness(t);await h.session.submit('填写姓名','task');h.session.cancel();await h.session.confirm();assert.equal(h.calls.execute,0);assert.equal(h.state.phase,'cancelled');
 });
@@ -79,6 +85,29 @@ test('unknown actions, nonexistent targets, wrong revisions and mock plans are b
 test('malformed D success is not displayed as task success and cannot be undone',async t=>{
  const h=harness(t,{executor:{execute:async()=>({...result(),stepId:'wrong'}),undo(){throw Error('must not undo');},cancel(){}}});
  await h.session.submit('执行','task');await h.session.confirm();assert.equal(h.state.phase,'error');assert.equal(h.state.canUndo,false);assert.equal(h.state.stepResults.length,0);
+});
+test('a failed D step is re-observed and C can preview a replacement plan',async t=>{
+ let observations=0;const latest={...snapshot(),revision:'rev-2',elements:[{id:'alternate',role:'textbox',name:'备用姓名',operations:['fill']}]};
+ const h=harness(t,{
+  observer:{snapshot:async()=>++observations===1?snapshot():latest,cancel(){}},
+  reasoner:{name:'C-replan',version:'1.0.0',respond:async()=>reply('plan'),replan:async request=>({version:1,pageSession:page.session,
+   snapshotRevision:request.snapshot.revision,kind:'plan',source:'local',text:'已生成替代计划',
+   steps:[{id:'retry-1',operation:'fill',targetId:'alternate',value:'测试',expected:'备用姓名已填入'}]}),cancel(){}},
+  executor:{execute:async request=>({...result(),stepId:request.step.id,ok:false,summary:'原目标已失效',canUndo:false,receipt:''}),undo(){throw Error('must not undo');},cancel(){}}
+ });
+ await h.session.submit('填写姓名','task');await h.session.confirm();
+ assert.equal(observations,2);assert.equal(h.state.phase,'confirm');assert.equal(h.state.canConfirm,true);
+ assert.equal(h.state.steps[0].targetId,'alternate');assert.match(h.state.detail,/重新规划/);
+});
+test('a failed step with an undo receipt is not replanned or duplicated',async t=>{
+ let observations=0,replans=0;const h=harness(t,{
+  observer:{snapshot:async()=>{observations++;return snapshot();},cancel(){}},
+  reasoner:{name:'C-safe',version:'1.0.0',respond:async()=>reply('plan'),replan:async()=>{replans++;throw Error('must not replan');},cancel(){}},
+  executor:{execute:async request=>({...result(),stepId:request.step.id,ok:false,summary:'可能已写入',canUndo:true,receipt:'partial'}),
+   undo:async()=>({version:1,pageSession:page.session,ok:true,summary:'已恢复'}),cancel(){}}
+ });
+ await h.session.submit('填写姓名','task');await h.session.confirm();
+ assert.equal(observations,1);assert.equal(replans,0);assert.equal(h.state.phase,'error');assert.equal(h.state.canUndo,true);
 });
 test('mock answers are labelled and fixture sources cannot enter the normal mode',async t=>{
  const h=harness(t,{reasoner:{respond:async()=>reply('answer','mock'),cancel(){}}});await h.session.submit('问答');assert.match(h.state.messages.at(-1).text,/模拟回应/);

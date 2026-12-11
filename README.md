@@ -1,6 +1,6 @@
 # P25 浏览器端侧 Agent 框架 · A 平台
 
-当前 App **v0.4.0**，B 页面理解模块 **v1.2.0** 已接入。A 已提供「网页区＋原生助手面板」、完整前端状态流程与 B/C/D 接入契约；B 已实现真实 DOM 快照、稳定目标 ID、结构化摘要和 SPA 校验，v1.1.0 补充了 ARIA 角色扩充、自定义勾选框、空 contenteditable 与滚动目标识别，v1.2.0 进一步补齐关联 `<label>` 非遮挡判定、无重复 `cursor: pointer`/无 `href` 交互控件识别、图标与匿名滚动区语义命名，以及「检查当前页 B 快照」开发验收入口。模型问答/规划、执行校验和真正撤销仍待 C/D 接入，当前普通模式没有把固定回复当成真实 AI。
+当前 App **v0.4.0**，B 页面理解模块 **v1.2.0**、C 意图规划模块 **v1.0.0** 已接入。A 提供「网页区＋原生助手面板」和 B/C/D 契约；B 提供真实 DOM 快照、稳定目标 ID、结构化摘要与 SPA 校验；C 提供动作 DSL、本地/模型混合规划、消歧、付款排除和失败重规划。D 的真实执行、结果校验和撤销仍待接入，因此当前普通模式可以生成并预览计划，但不能宣称已经点击网页或完成任务。
 
 <img src="docs/images/17-assistant-home.jpeg" alt="网页区与助手面板" width="310" />
 <img src="docs/images/18-assistant-missing.jpeg" alt="明确的模块接入提示" width="310" />
@@ -9,7 +9,7 @@
 
 1. 顶部输入 HTTPS 网址，点「前往」，网站在网页区打开。
 2. 下方选择「网页问答」或「操作任务」，输入内容并发送。
-3. 助手面板显示对话、阶段和结果；未接入时明确列出缺少的 B/C/D，不伪造答案。
+3. 助手面板显示对话、阶段和结果；当前会明确提示尚缺 D，不用固定执行结果冒充真实动作。
 4. 计划返回后展示目标、内容与预期结果，用户可确认或拒绝；执行结果返回后，D 提供有效回执才出现「撤销最近一步」。
 
 前端还提供展开/收起、发送/停止、清空对话、最近同页会话上下文、错误恢复及页面切换取消。网页不需要自带聊天功能，对话显示在 App 原生面板。
@@ -21,10 +21,10 @@
 | 分工 | 接入位置 | A 已实现 |
 |---|---|---|
 | B 页面理解 | 已实现 `rawfile/modules/observer.js` 并加入 PluginAssets | 快照调用、版本/方法握手、数据与页面身份校验、真实 DOM 过滤与稳定 ID |
-| C 问答/规划 | 实现原生 ReasonerPort，在 TeamBindings 导出实例 | 问题、同页历史、页面摘要及服务地址传递；回答/计划显示、取消 |
+| C 问答/规划 | 已实现 `IntentPlanner`、`PlannerReasoner` 并由 TeamBindings 导出 | 动作 DSL、目标约束、消歧、混合推理、计划校验、失败重规划 |
 | D 执行/校验/撤销 | 实现网页 executor.execute、undo，加入 PluginAssets | 计划确认/拒绝、逐步调用、结果校验、撤销回执和状态显示 |
 
-示例在 `examples/`，两个 JS 骨架明确抛出未实现，不默认注入。C 的 ModelGateway 适配示例仅供问答接线，不包含规划算法。
+示例在 `examples/`，两个 JS 骨架明确抛出未实现，不默认注入。C 的实际实现位于 `entry/src/main/ets/platform/IntentPlanner.ets` 与 `PlannerReasoner.ets`，旧 ModelGateway 示例仍只用于说明接口。
 
 ## 开发验收入口
 
@@ -41,6 +41,7 @@
 | 入口 | 用途 |
 |---|---|
 | [A助手接入指南](docs/A助手接入指南.md) | B/C/D 字段、版本、绑定方法、流程与限制 |
+| [C规划模块](docs/C规划模块.md) | C 的 DSL、消歧、通道切换、重规划与测试边界 |
 | [需求说明书](docs/需求说明书.md) | 全项目目标与 A 范围 |
 | [A开发设计文档](docs/A开发设计文档.md) | 按课程官方模板章节组织的 A 设计稿 |
 | [设计说明书](docs/设计说明书.md) | 平台架构与取舍 |
@@ -53,7 +54,7 @@
 
 ## 构建和安装
 
-本机已用 DevEco Studio 6.1.1.280、内置 HarmonyOS SDK 6.1.1.125/API 24 在 `E:\DevEcoStudio` 完成构建和 API 24 x86_64 Phone 模拟器验收。用户确认老师允许 HarmonyOS 模拟器。arm64-v8a 仅构建，未在 ARM64 真机验证；声明最低 API 12，未在该版本设备实测。
+本次 C v1.0.0 已用本机 DevEco Studio 内置 HarmonyOS SDK/API 24 完成 ArkTS、C++ 与 unsigned HAP 构建；`evidence/build.log` 记录 `BUILD SUCCESSFUL in 33 s`。B 的 API 24 x86_64 Phone 模拟器结果来自先前验收；本次 `hdc list targets` 为空，尚未安装运行 C 版本。arm64-v8a 仅构建，未在 ARM64 真机验证；声明最低 API 12，未在该版本设备实测。
 
 ```powershell
 .\tools\build.ps1
@@ -72,7 +73,7 @@ python -X utf8 tools/assistant-smoke.py
 python -X utf8 tools/observer-smoke.py
 ```
 
-自动检查读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并发出真实回环 HTTP 请求；不等于系统设备验证。60 项通过记录见 `evidence/tests.log`。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 typescript.js。
+自动检查读取实际 ArkTS/JS 源码，在 Node VM 中替代系统对象，并发出真实回环 HTTP 请求；不等于系统设备验证。C 合入后的 74 项通过摘要见 `evidence/c-planner-v1.0.0-tests.log`。默认 TypeScript 来自本机 DevEco ohpm 目录，其他环境设置 `P25_TYPESCRIPT` 到本机 typescript.js。
 
 B 另有桌面 Chromium 近似验收：
 
@@ -87,9 +88,9 @@ node tools/observer-chromium/run.js
 
 ## 模型网络与边界
 
-`ModelGateway` 和 `tools/model-relay.mjs` 已提供原生网络接线。普通配置默认 TEAM_REASONER=undefined，设置页服务测试不会自动将 C 标记为完成。
+`ModelGateway` 和 `tools/model-relay.mjs` 提供原生网络接线；普通配置已经绑定 C。常见任务优先在本地生成计划，未配置端点也可工作；只有网页问答或本地无法映射的任务才会使用已配置的模型服务。
 
-开发测试可运行 `node tools/model-relay.mjs`，配合 `hdc rport tcp:8787 tcp:8787`，在设置页测试原生 HTTP。真实模式由操作者设置 MODEL_BASE_URL、MODEL_API_KEY、MODEL_NAME 后运行 `node tools/model-relay.mjs --live`；密钥只留在中转服务环境。真实模型尚未验证，不能把 mock 或接口演练写成推理通过。
+开发测试可运行 `node tools/model-relay.mjs`，配合 `hdc rport tcp:8787 tcp:8787`，在设置页测试原生 HTTP。真实模式由操作者设置 MODEL_BASE_URL、MODEL_API_KEY、MODEL_NAME 后运行 `node tools/model-relay.mjs --live`；密钥只留在中转服务环境。启用模型端点时会发送 B 已过滤的页面标题、摘要和目标表；真实模型尚未验证，不能把 mock 或接口演练写成推理通过。
 
 同页恶意代码、网页摘要和模型计划仍是不可信数据；URL/session 不是敏感授权。D 须独立核验 DOM、风险和结果。停止请求不等于动作撤销；跨页任务当前安全中断后需重新观察和规划。A 的计划确认不能替代 D 对支付等高风险动作的专门授权。
 
