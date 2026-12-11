@@ -85,6 +85,21 @@ test('C cancellation reaches the active inference gateway', () => {
   assert.equal(gatewayCancelled, true);
 });
 
+test('C uses the previous clarification turn to resolve a target', async () => {
+  const reasoner = new PlannerReasoner();
+  const ambiguousSnapshot = { ...snapshot, elements: [
+    { id: 'left', role: 'button', name: '左侧按钮', operations: ['click'] },
+    { id: 'right', role: 'button', name: '右侧按钮', operations: ['click'] }
+  ] };
+  const first = await reasoner.respond({ ...request('点击按钮'), snapshot: ambiguousSnapshot });
+  assert.equal(first.kind, 'answer');
+  const second = await reasoner.respond({ ...request('左侧按钮'), snapshot: ambiguousSnapshot, history: [
+    { role: 'user', text: '点击按钮' }, { role: 'assistant', text: first.text }
+  ] });
+  assert.equal(second.kind, 'plan');
+  assert.equal(second.steps[0].targetId, 'left');
+});
+
 test('TeamBindings exports the real C reasoner and answer failures fall back locally', async () => {
   const { TEAM_REASONER } = load('TeamBindings');
   assert.equal(TEAM_REASONER.name, 'C 混合意图规划器');

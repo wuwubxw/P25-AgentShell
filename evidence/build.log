@@ -1,54 +1,54 @@
-> hvigor [32mFinished :entry:clean... after 3 ms [39m
+> hvigor [32mFinished :entry:clean... after 4 ms [39m
 > hvigor WARN: The version number of the 'entry' module does not comply with the SemVer specification.
                This will affect the installation and publication by ohpm.
                Make sure the value of version in the oh-package.json5 file of the module complies with the SemVer specification.
-> hvigor [32mFinished :entry:default@PreBuild... after 260 ms [39m
-> hvigor [32mFinished :entry:default@CreateModuleInfo... after 2 ms [39m
-> hvigor [32mFinished :entry:default@GenerateMetadata... after 20 ms [39m
-> hvigor [32mFinished :entry:default@ConfigureCmake... after 157 ms [39m
-> hvigor [32mFinished :entry:default@MergeProfile... after 76 ms [39m
-> hvigor [32mFinished :entry:default@CreateBuildProfile... after 8 ms [39m
+> hvigor [32mFinished :entry:default@PreBuild... after 167 ms [39m
+> hvigor [32mFinished :entry:default@CreateModuleInfo... after 1 ms [39m
+> hvigor [32mFinished :entry:default@GenerateMetadata... after 5 ms [39m
+> hvigor [32mFinished :entry:default@ConfigureCmake... after 60 ms [39m
+> hvigor [32mFinished :entry:default@MergeProfile... after 35 ms [39m
+> hvigor [32mFinished :entry:default@CreateBuildProfile... after 3 ms [39m
 > hvigor [32mFinished :entry:default@PreCheckSyscap... after 1 ms [39m
-> hvigor [32mFinished :entry:default@GeneratePkgContextInfo... after 18 ms [39m
-> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 13 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgContextInfo... after 10 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgSdkInfo... after 7 ms [39m
 > hvigor [32mFinished :entry:default@ProcessIntegratedHsp... after 1 ms [39m
-> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 9 s 789 ms [39m
-> hvigor [32mFinished :entry:default@MakePackInfo... after 7 ms [39m
+> hvigor [32mFinished :entry:default@BuildNativeWithCmake... after 7 s 48 ms [39m
+> hvigor [32mFinished :entry:default@MakePackInfo... after 5 ms [39m
 > hvigor [32mFinished :entry:default@SyscapTransform... after 4 ms [39m
-> hvigor [32mFinished :entry:default@ProcessProfile... after 194 ms [39m
-> hvigor [32mFinished :entry:default@ProcessRouterMap... after 14 ms [39m
-> hvigor [32mFinished :entry:default@ProcessShareConfig... after 6 ms [39m
-> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ProcessProfile... after 152 ms [39m
+> hvigor [32mFinished :entry:default@ProcessRouterMap... after 5 ms [39m
+> hvigor [32mFinished :entry:default@ProcessShareConfig... after 4 ms [39m
+> hvigor [32mFinished :entry:default@ProcessStartupConfig... after 2 ms [39m
 > hvigor WARN: When performing compilation for the arm64-v8a architecture:
 clang++: warning: argument unused during compilation: '--gcc-toolchain=C:/Users/1203/Downloads/apps/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
 
 > hvigor WARN: When performing compilation for the x86_64 architecture:
 clang++: warning: argument unused during compilation: '--gcc-toolchain=C:/Users/1203/Downloads/apps/DevEco Studio/sdk/default/openharmony/native/llvm' [-Wunused-command-line-argument]
 
-> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 3 s 551 ms [39m
-> hvigor [32mFinished :entry:default@ProcessResource... after 7 ms [39m
-> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 16 ms [39m
-> hvigor [32mFinished :entry:default@ProcessLibs... after 110 ms [39m
-> hvigor [32mFinished :entry:default@CompileResource... after 325 ms [39m
-> hvigor [32mFinished :entry:default@DoNativeStrip... after 214 ms [39m
-> hvigor WARN: WARN: ArkTS:WARN File: C:/Users/1203/AppData/Local/Temp/p25-build-7a79b726f1/entry/src/main/ets/platform/ModelGateway.ets:37:38
+> hvigor [32mFinished :entry:default@BuildNativeWithNinja... after 2 s 479 ms [39m
+> hvigor [32mFinished :entry:default@ProcessResource... after 6 ms [39m
+> hvigor [32mFinished :entry:default@GenerateLoaderJson... after 13 ms [39m
+> hvigor [32mFinished :entry:default@ProcessLibs... after 52 ms [39m
+> hvigor [32mFinished :entry:default@CompileResource... after 290 ms [39m
+> hvigor [32mFinished :entry:default@DoNativeStrip... after 157 ms [39m
+> hvigor WARN: WARN: ArkTS:WARN File: C:/Users/1203/AppData/Local/Temp/p25-build-6a2b3c6e00/entry/src/main/ets/platform/ModelGateway.ets:37:38
  Function may throw exceptions. Special handling is required.
 
-WARN: ArkTS:WARN File: C:/Users/1203/AppData/Local/Temp/p25-build-7a79b726f1/entry/src/main/ets/pages/Index.ets:82:63
+WARN: ArkTS:WARN File: C:/Users/1203/AppData/Local/Temp/p25-build-6a2b3c6e00/entry/src/main/ets/pages/Index.ets:82:63
  The system capacity of this api 'TextInputController' is not supported on all devices
 
 
-> hvigor [32mFinished :entry:default@CompileArkTS... after 12 s 578 ms [39m
-> hvigor [32mFinished :entry:default@BuildJS... after 5 ms [39m
-> hvigor [32mFinished :entry:default@CacheNativeLibs... after 14 ms [39m
-> hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 9 ms [39m
+> hvigor [32mFinished :entry:default@CompileArkTS... after 6 s 860 ms [39m
+> hvigor [32mFinished :entry:default@BuildJS... after 4 ms [39m
+> hvigor [32mFinished :entry:default@CacheNativeLibs... after 9 ms [39m
+> hvigor [32mFinished :entry:default@GeneratePkgModuleJson... after 5 ms [39m
 > hvigor [32mFinished :entry:default@ProcessCompiledResources... after 2 ms [39m
-> hvigor [32mFinished :entry:default@PackageHap... after 1 s 197 ms [39m
-> hvigor [32mFinished :entry:default@PackingCheck... after 6 ms [39m
+> hvigor [32mFinished :entry:default@PackageHap... after 641 ms [39m
+> hvigor [32mFinished :entry:default@PackingCheck... after 7 ms [39m
 > hvigor WARN: No signingConfig found for product default
 > hvigor [32mFinished :entry:default@SignHap... after 3 ms [39m
-> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 3 ms [39m
+> hvigor [32mFinished :entry:default@CollectDebugSymbol... after 2 ms [39m
 > hvigor [32mFinished :entry:assembleHap... after 1 ms [39m
-> hvigor [32mBUILD SUCCESSFUL in 33 s 79 ms [39m
+> hvigor [32mBUILD SUCCESSFUL in 21 s 444 ms [39m
 
 34 tasks in total: 34 executed, 0 up-to-date

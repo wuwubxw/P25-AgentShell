@@ -105,3 +105,59 @@ test('C replanning excludes the failed target and never repeats completed action
   assert.equal(decision.actions[0].sid, 'alternate-cart');
   assert.match(decision.actions[0].id, /^c-retry-/);
 });
+
+test('C does not select a lone element when its meaning does not match', () => {
+  const planner = new IntentPlanner();
+  const decision = planner.plan('打开购物车', snapshot([
+    element('help', 'button', '帮助', 'click')
+  ]));
+  assert.equal(decision.status, 'clarify');
+  assert.equal(decision.actions.length, 0);
+});
+
+test('C distinguishes adding to cart from opening the cart', () => {
+  const planner = new IntentPlanner();
+  const page = snapshot([
+    element('add', 'button', '加入购物车', 'click'),
+    element('cart', 'link', '购物车', 'click')
+  ]);
+  assert.equal(planner.plan('加入购物车', page).actions[0].sid, 'add');
+  assert.equal(planner.plan('打开购物车', page).actions[0].sid, 'cart');
+});
+
+test('C parses compact multi-step text and skips negative actions', () => {
+  const planner = new IntentPlanner();
+  const page = snapshot([
+    element('query', 'searchbox', '搜索商品', 'fill'),
+    element('search', 'button', '搜索', 'click'),
+    element('cart', 'link', '购物车', 'click')
+  ]);
+  const decision = planner.plan('搜索无线耳机并点击搜索，不要打开购物车', page);
+  assert.equal(decision.status, 'ready');
+  assert.deepEqual(Array.from(decision.actions, item => [item.sid, item.args]), [
+    ['query', '无线耳机'], ['search', '']
+  ]);
+});
+
+test('C validates input values and parses 在字段中输入文本', () => {
+  const planner = new IntentPlanner();
+  const page = snapshot([element('name', 'textbox', '姓名', 'fill')]);
+  const valid = planner.plan('在姓名中输入张三', page);
+  assert.equal(valid.status, 'ready');
+  assert.equal(valid.actions[0].args, '张三');
+  const invalid = planner.plan(`填写姓名“${'x'.repeat(201)}”`, page);
+  assert.equal(invalid.status, 'clarify');
+});
+
+test('C replanning drops the completed prefix even when B assigns new target IDs', () => {
+  const planner = new IntentPlanner();
+  const page = snapshot([
+    element('new-name', 'textbox', '姓名', 'fill'),
+    element('submit', 'button', '提交', 'click'),
+    element('alternate-submit', 'button', '提交', 'click')
+  ]);
+  const completed = [{ id: 'c-step-1', operation: 'fill', targetId: 'old-name', value: '张三', expected: '已填写' }];
+  const decision = planner.replan('填写姓名张三，点击提交', page, 'submit', completed);
+  assert.equal(decision.status, 'ready');
+  assert.deepEqual(Array.from(decision.actions, item => item.sid), ['alternate-submit']);
+});

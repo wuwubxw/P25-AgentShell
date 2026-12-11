@@ -95,6 +95,24 @@ export class PlannerReasoner implements ReasonerPort {
     return bounded(prompt, 7900);
   }
 
+  private clarifiedQuestion(request: AssistantRequest): string {
+    const current = request.question.trim();
+    if (/(?:点击|打开|进入|填写|填入|输入|搜索|查找|检索|选择|勾选|滚动)/.test(current)) { return current; }
+    const assistant = request.history.slice().reverse().find((turn) => turn.role === 'assistant');
+    if (!assistant) { return current; }
+    const valuePrompt = /请说明要在“([^”]+)”中(填写|选择)什么/.exec(assistant.text);
+    if (valuePrompt) { return `${valuePrompt[2]}${valuePrompt[1]}“${current}”`; }
+    if (/对应多个目标|请明确要操作/.test(assistant.text)) {
+      const previous = request.history.slice().reverse().find((turn) => turn.role === 'user' &&
+        /(?:点击|打开|进入|填写|填入|输入|搜索|查找|检索|选择|勾选|滚动)/.test(turn.text));
+      if (previous) {
+        const verb = /(?:点击|打开|进入|填写|填入|输入|搜索|查找|检索|选择|勾选|滚动)/.exec(previous.text);
+        if (verb) { return `${verb[0]}${current}`; }
+      }
+    }
+    return current;
+  }
+
   private parsePlan(raw: string): ModelPlan | undefined {
     const start = raw.indexOf('{');
     const end = raw.lastIndexOf('}');
@@ -129,6 +147,12 @@ export class PlannerReasoner implements ReasonerPort {
       }
       const target = snapshot.elements.find((element) => element.id === item.targetId && element.operations.includes(item.operation));
       if (!target || (forbidPayment && this.paymentTarget(target))) { return undefined; }
+      const source = question.replace(/\s+/g, '');
+      const name = target.name.replace(/\s+/g, '');
+      const addCart = /(?:添加到购物车|加入购物车|加购物车)/.test(source);
+      const openCart = /(?:打开|进入|查看)(?:我的)?购物车/.test(source);
+      const addTarget = /(?:添加到购物车|加入购物车|加购物车)/.test(name);
+      if (item.operation === 'click' && ((addCart && !addTarget) || (openCart && addTarget))) { return undefined; }
       ids.add(item.id);
       steps.push({ id: item.id, operation: item.operation, targetId: item.targetId,
         value: item.value, expected: item.expected });
@@ -153,7 +177,8 @@ export class PlannerReasoner implements ReasonerPort {
   }
 
   private async task(request: AssistantRequest): Promise<AssistantReply> {
-    const local = this.planner.plan(request.question, request.snapshot);
+    const resolvedQuestion = this.clarifiedQuestion(request);
+    const local = this.planner.plan(resolvedQuestion, request.snapshot);
     if (local.status === 'ready' || local.candidates.length > 0 || request.modelEndpoint.trim().length === 0) {
       return this.localPlanReply(request, local);
     }
@@ -169,7 +194,7 @@ export class PlannerReasoner implements ReasonerPort {
     const plan = this.parsePlan(result.text);
     if (!plan) { return this.reply(request, 'answer', 'local', '模型没有返回有效的动作 DSL，请明确操作目标后重试。'); }
     if (plan.steps.length === 0) { return this.reply(request, 'answer', 'live', bounded(plan.text, 6000)); }
-    const steps = this.validateModelSteps(request.question, request.snapshot, plan);
+    const steps = this.validateModelSteps(resolvedQuestion, request.snapshot, plan);
     if (!steps) { return this.reply(request, 'answer', 'local', '模型计划未通过目标、动作或安全约束校验，未交给执行器。'); }
     return this.reply(request, 'plan', 'live', plan.text, steps);
   }

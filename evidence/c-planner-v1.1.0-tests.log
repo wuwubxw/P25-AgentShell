@@ -1,0 +1,27 @@
+Date: 2026-12-11
+Branch: C
+
+Command:
+  node --test tests/*.test.mjs
+
+Environment:
+  P25_TYPESCRIPT=C:\Users\1203\Downloads\apps\DevEco Studio\tools\ohpm\node_modules\typescript\lib\typescript.js
+
+Result:
+  tests 80
+  pass 80
+  fail 0
+  cancelled 0
+  skipped 0
+  duration_ms 1371.662
+
+Covered regressions:
+  - lone mismatched element is not selected
+  - add-to-cart and open-cart intents are distinct
+  - completed prefix is not repeated during replanning
+  - clarification can continue across turns
+  - negative actions, parameter limits and compact multi-step text are handled
+
+HAP build:
+  BUILD SUCCESSFUL in 21 s 444 ms
+  output: evidence/entry-default-unsigned.hap

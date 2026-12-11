@@ -60,13 +60,19 @@ export class IntentPlanner {
   private splitClauses(question: string): string[] {
     return question
       .replace(/(?:然后|接着|随后|之后|最后|并且|再)/g, '，')
+      .replace(/(?:并|后)(?=(?:点击|打开|进入|加入购物车|添加到购物车|勾选|选择|填写|输入|搜索))/g, '，')
       .split(/[，,；;。\n]+/)
       .map((part) => part.trim().replace(/^(?:请先|先)/, ''))
       .filter((part) => part.length > 0);
   }
 
   private isPaymentConstraint(clause: string): boolean {
-    return /(?:别|不要|不准|禁止|无需|不用)(?:去)?(?:支付|付款|下单|提交订单|结算)/.test(compact(clause));
+    return /(?:别|不要|不准|禁止|无需|不用)(?:去|点击|进行)?(?:支付|付款|下单|提交订单|结算)/.test(compact(clause));
+  }
+
+  private isNegativeAction(clause: string): boolean {
+    return /(?:别|不要|不准|禁止|无需|不用).*(?:点击|打开|进入|加入购物车|添加到购物车|填写|输入|选择|勾选|提交|保存)/
+      .test(compact(clause));
   }
 
   private hasPaymentConstraint(question: string): boolean {
@@ -107,6 +113,10 @@ export class IntentPlanner {
     if (!element.operations.includes(operation)) { return -1; }
     const source = compact(clause);
     const name = compact(element.name);
+    const addCart = /(?:添加到购物车|加入购物车|加购物车)/.test(source);
+    const openCart = /(?:打开|进入|查看)(?:我的)?购物车/.test(source);
+    const addTarget = /(?:添加到购物车|加入购物车|加购物车)/.test(name);
+    if (operation === 'click' && ((addCart && !addTarget) || (openCart && addTarget))) { return -1; }
     let score = 0;
     if (name.length > 0 && source.includes(name)) { score += 100 + Math.min(name.length, 20); }
     this.semanticWords(clause, operation).forEach((word) => {
@@ -132,7 +142,13 @@ export class IntentPlanner {
       return { element: undefined,
         error: this.decision('clarify', `当前页面没有可用于“${clause}”的目标，请换一种说法或刷新页面。`) };
     }
-    if (scored.length === 1) { return { element: scored[0].element, error: undefined }; }
+    if (scored.length === 1) {
+      if (scored[0].score <= 0) {
+        return { element: undefined,
+          error: this.decision('clarify', `唯一可操作元素“${scored[0].element.name || scored[0].element.role}”与“${clause}”不匹配，请明确目标。`) };
+      }
+      return { element: scored[0].element, error: undefined };
+    }
     const best = scored[0];
     const second = scored[1];
     if (best.score <= 0 || best.score === second.score) {
@@ -160,6 +176,7 @@ export class IntentPlanner {
     let value = clause.trim();
     value = value.replace(/(?:请|麻烦|帮我|我要|我想|需要)/g, '');
     value = value.replace(/(?:填写|填入|输入|搜索|查找|检索|选择|切换到|设为|选为)/g, '');
+    if (target.name.trim().length > 0) { value = value.replace(`在${target.name}中`, ''); }
     if (target.name.trim().length > 0) { value = value.replace(target.name, ''); }
     value = value.replace(/^(?:关键词|内容|值|选项|为|是|成|：|:)+/, '');
     value = value.replace(/(?:并点击搜索|并搜索|后提交|后确认)$/, '');
@@ -192,12 +209,14 @@ export class IntentPlanner {
     if (this.cancelled) { return this.cancelledDecision(); }
     const input = question.trim();
     if (input.length === 0) { return this.decision('clarify', '请描述你希望在当前网页完成的操作。'); }
+    if (input.length > 1200) { return this.decision('clarify', '任务描述过长，请缩短到 1200 个字符以内。'); }
     const forbidPayment = this.hasPaymentConstraint(input);
     const clauses = this.splitClauses(input);
     const actions: ActionSpec[] = [];
     for (const clause of clauses) {
       if (this.cancelled) { return this.cancelledDecision(); }
       if (this.isPaymentConstraint(clause)) { continue; }
+      if (this.isNegativeAction(clause)) { continue; }
       const operation = this.operationOf(clause);
       if (operation.length === 0) {
         // Courtesy-only fragments do not make an otherwise valid plan fail.
@@ -212,6 +231,9 @@ export class IntentPlanner {
       if ((operation === 'fill' || operation === 'select') && value.length === 0) {
         return this.decision('clarify', `请说明要在“${selected.name}”中${operation === 'fill' ? '填写' : '选择'}什么。`, [], [selected.name]);
       }
+      if ((operation === 'fill' || operation === 'select') && value.length > 200) {
+        return this.decision('clarify', `“${selected.name}”的参数过长，请缩短到 200 个字符以内。`, [], [selected.name]);
+      }
       actions.push(this.buildAction(actions.length, operation, selected, value));
       if (actions.length >= 12) { break; }
     }
@@ -225,7 +247,9 @@ export class IntentPlanner {
   replan(question: string, snapshot: PageSnapshot, failedTargetId: string, completed: AssistantStep[]): PlannerDecision {
     const decision = this.plan(question, snapshot, [failedTargetId]);
     if (decision.status !== 'ready') { return decision; }
-    const remaining = decision.actions.filter((action) => !completed.some((step) =>
+    // completed is the already executed prefix. Drop it even when a fresh B
+    // snapshot assigned new target IDs, otherwise replanning can repeat work.
+    const remaining = decision.actions.slice(Math.min(completed.length, decision.actions.length)).filter((action) => !completed.some((step) =>
       step.operation === action.type && step.targetId === action.sid && step.value === action.args));
     if (remaining.length === 0) {
       return this.decision('clarify', '失败后未找到安全的替代目标；请检查页面状态并重新描述任务。');
