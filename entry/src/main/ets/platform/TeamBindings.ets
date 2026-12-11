@@ -1,5 +1,6 @@
 import { ReasonerPort } from './AssistantContracts';
+import { PlannerReasoner } from './PlannerReasoner';
 
-// C exports its native ReasonerPort implementation here. A never infers readiness
-// from an endpoint textbox, and never substitutes fixed text for an AI reply.
-export const TEAM_REASONER: ReasonerPort | undefined = undefined;
+// C is available without a network endpoint for deterministic common tasks.
+// A configured ModelGateway endpoint is only used for bounded answer/fallback work.
+export const TEAM_REASONER: ReasonerPort | undefined = new PlannerReasoner();

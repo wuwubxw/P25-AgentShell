@@ -1,0 +1,9 @@
+P25 C planner v1.0.0 automated test summary
+Date: 2026-12-11 Asia/Shanghai
+Command: node --test tests/*.test.mjs
+TypeScript: DevEco Studio bundled compiler via P25_TYPESCRIPT
+Result: tests 74, pass 74, fail 0, skipped 0
+Duration reported by node:test: 2013.5976 ms
+
+Scope: A session/contracts, B observer, C planner/reasoner/replan, platform/network regressions.
+Limitation: Node VM tests do not replace ArkTS/HAP compilation or ArkWeb device verification.

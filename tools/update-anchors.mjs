@@ -26,12 +26,18 @@ const anchors = [
   ['entry/src/main/ets/pages/Index.ets', 'Index.assistantPanel', '  assistantPanel()', '完整原生助手前端与确认、结果、撤销入口'],
   ['entry/src/main/ets/platform/AssistantContracts.ets', 'AssistantPorts', 'export interface AssistantPorts', 'B/C/D 原生端口契约'],
   ['entry/src/main/ets/platform/AssistantSession.ets', 'AssistantSession.submit', '  async submit(', '问题、快照、同页历史与 C 接线'],
+  ['entry/src/main/ets/platform/AssistantSession.ets', 'AssistantSession.tryReplan', '  private async tryReplan(', 'D 失败后重新观察并请求 C 替代计划'],
   ['entry/src/main/ets/platform/AssistantSession.ets', 'AssistantSession.confirm', '  async confirm(', '原生确认后逐步调用 D 并核对结果'],
   ['entry/src/main/ets/platform/AssistantSession.ets', 'AssistantSession.undo', '  async undo(', '使用 D 回执撤销最近一步并核对结果'],
   ['entry/src/main/ets/platform/AssistantSession.ets', 'AssistantSession.pageChanged', '  pageChanged()', '跳页取消、旧结果隔离与前端恢复'],
   ['entry/src/main/ets/platform/AssistantAdapters.ets', 'WebObserverAdapter', 'export class WebObserverAdapter', 'B 的网页 RPC 适配器'],
   ['entry/src/main/ets/platform/AssistantAdapters.ets', 'WebExecutorAdapter', 'export class WebExecutorAdapter', 'D 的执行与撤销适配器'],
   ['entry/src/main/ets/platform/TeamBindings.ets', 'TEAM_REASONER', 'export const TEAM_REASONER', 'C 原生实现的单一接入位置'],
+  ['entry/src/main/ets/platform/IntentPlanner.ets', 'ActionSpec', 'export interface ActionSpec', 'C 含前置/后置条件与重试语义的内部动作 DSL'],
+  ['entry/src/main/ets/platform/IntentPlanner.ets', 'IntentPlanner.plan', '  plan(', '自然语言拆步、目标匹配、消歧与付款排除'],
+  ['entry/src/main/ets/platform/IntentPlanner.ets', 'IntentPlanner.replan', '  replan(', '排除失败目标和已完成动作的替代规划'],
+  ['entry/src/main/ets/platform/PlannerReasoner.ets', 'PlannerReasoner.validateModelSteps', '  private validateModelSteps(', '模型 JSON 的动作白名单、目标与安全约束校验'],
+  ['entry/src/main/ets/platform/PlannerReasoner.ets', 'PlannerReasoner.respond', '  async respond(', 'C 本地优先、模型兜底的 ReasonerPort 入口'],
   ['entry/src/main/ets/platform/AssistantFixtures.ets', 'FixtureReasoner', 'export class FixtureReasoner', '只在专用验收页启用的模拟接口'],
   ['entry/src/main/resources/rawfile/workspace.html', 'workspace', '<div class="tag">', '正式首页网页区与助手区的说明'],
   ['entry/src/main/resources/rawfile/demo.html', 'demo.messageForm', "document.getElementById('message-form').onsubmit", '体验页真实文本发送入口'],
@@ -61,7 +67,7 @@ const rows = anchors.map(([file, symbol, needle, purpose]) => {
   if (!line) throw new Error(`Missing anchor: ${file}#${symbol}`);
   return `| \`${file}:${line}#${symbol}\` | ${purpose} |`;
 });
-fs.writeFileSync(path.join(root, 'docs/源码锚点.md'), '# A 平台源码锚点\n\n由 `node tools/update-anchors.mjs` 从当前源码生成；改代码后重新运行。这里只证明对应实现存在，运行效果仍须引用验证记录。`evidence/source-sha256.txt` 按 UTF-8、LF 换行计算，避免 Windows/Git 换行转换造成摘要不一致。\n\n| 文件:行号#符号 | 用途 |\n|---|---|\n' + rows.join('\n') + '\n');
+fs.writeFileSync(path.join(root, 'docs/源码锚点.md'), '# P25 工程源码锚点\n\n由 `node tools/update-anchors.mjs` 从当前源码生成；改代码后重新运行。这里只证明对应实现存在，运行效果仍须引用验证记录。`evidence/source-sha256.txt` 按 UTF-8、LF 换行计算，避免 Windows/Git 换行转换造成摘要不一致。\n\n| 文件:行号#符号 | 用途 |\n|---|---|\n' + rows.join('\n') + '\n');
 const codeFiles = [...new Set(anchors.map(a => a[0]))];
 const hashes = codeFiles.map(file => `${crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n')).digest('hex')}  ${file}`);
 fs.mkdirSync(path.join(root, 'evidence'), { recursive: true });

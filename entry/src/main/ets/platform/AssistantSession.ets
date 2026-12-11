@@ -17,6 +17,7 @@ export class AssistantSession {
   private serial: number = 0;
   private deadline: number = -1;
   private modelEndpoint: string = '';
+  private activeQuestion: string = '';
 
   constructor(ports: AssistantPorts, changed: (state: AssistantState) => void) {
     this.ports = ports;
@@ -43,6 +44,7 @@ export class AssistantSession {
   private clearAction(): void {
     this.snapshot = undefined; this.receipt = ''; this.state.canConfirm = false;
     this.state.canUndo = false; this.state.steps = []; this.state.stepLabels = []; this.state.stepResults = [];
+    this.activeQuestion = '';
   }
 
   configureModelEndpoint(value: string): void { this.modelEndpoint = value.trim(); }
@@ -80,7 +82,6 @@ export class AssistantSession {
     const parts: string[] = [];
     if (!this.state.observer) { parts.push('网页理解（B）'); }
     if (!this.state.reasoner) { parts.push('问答与规划（C）'); }
-    if (mode === 'task' && !this.state.executor) { parts.push('执行与撤销（D）'); }
     return parts.length ? `尚未接入：${parts.join('、')}。前端已接收你的输入，等待对应模块接入。` : '';
   }
 
@@ -132,7 +133,7 @@ export class AssistantSession {
     const history: ConversationTurn[] = this.state.messages.filter((entry) => entry.pageSession === this.page?.session &&
       (entry.role === 'user' || entry.role === 'assistant')).slice(-8).map((entry): ConversationTurn => ({ role: entry.role, text: entry.text.slice(0, 500) }));
     const modelEndpoint = this.modelEndpoint;
-    this.clearAction(); this.add('user', question);
+    this.clearAction(); this.activeQuestion = question; this.add('user', question);
     const missing = this.missing(mode);
     if (missing) {
       this.add('system', missing); this.state.phase = 'blocked'; this.state.detail = missing; this.publish(); return;
@@ -157,8 +158,10 @@ export class AssistantSession {
           const target = snapshot.elements.find((item) => item.id === step.targetId);
           return `${this.operationLabel(step.operation)} · ${target?.name || '页面元素'}`;
         });
-        this.state.canConfirm = true;
-        this.finish(ticket, 'confirm', '请检查计划。只有点击“确认执行”后，才会交给执行模块。');
+        this.state.canConfirm = this.state.executor;
+        this.finish(ticket, this.state.executor ? 'confirm' : 'blocked', this.state.executor ?
+          '请检查计划。只有点击“确认执行”后，才会交给执行模块。' :
+          '计划已生成；执行与撤销模块（D）尚未接入，当前仅供预览，不会操作网页。');
       } else { this.finish(ticket, 'completed', '回答已完成。'); }
     } catch (error) {
       if (ticket !== this.run) { return; }
@@ -175,6 +178,40 @@ export class AssistantSession {
     if (operation === 'check') { return '勾选'; }
     if (operation === 'scroll') { return '滚动'; }
     return '点击';
+  }
+
+  private async tryReplan(ticket: number, previous: PageSnapshot, failed: AssistantStep,
+    result: ActionResult, completed: AssistantStep[]): Promise<boolean> {
+    const reasoner = this.ports.reasoner;
+    const page = this.page;
+    if (!reasoner?.replan || !page || this.activeQuestion.length === 0) { return false; }
+    try {
+      this.state.phase = 'replanning';
+      this.state.detail = '步骤未完成，正在重新观察页面并生成替代计划…'; this.publish();
+      const latest = await this.ports.observer.snapshot(page);
+      if (ticket !== this.run) { return true; }
+      if (!this.validSnapshot(latest, page)) { return false; }
+      const reply = await reasoner.replan({ version: 1, question: this.activeQuestion, snapshot: latest,
+        previousSnapshot: previous, failedStep: failed, result: result, completedSteps: completed });
+      if (ticket !== this.run) { return true; }
+      if (!this.validReply(reply, latest, 'task')) { return false; }
+      this.add('assistant', reply.text);
+      if (reply.kind !== 'plan') {
+        this.finish(ticket, 'error', '执行失败且没有安全的替代步骤，请按提示检查页面。');
+        return true;
+      }
+      this.snapshot = latest;
+      this.state.steps = reply.steps;
+      this.state.stepLabels = reply.steps.map((step) => {
+        const target = latest.elements.find((item) => item.id === step.targetId);
+        return `${this.operationLabel(step.operation)} · ${target?.name || '页面元素'}`;
+      });
+      this.state.canConfirm = true;
+      this.finish(ticket, 'confirm', '失败步骤已重新规划。请检查替代计划，确认后才会再次执行。');
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   async confirm(): Promise<void> {
@@ -196,7 +233,15 @@ export class AssistantSession {
         // Only the most recent action is eligible for the D-provided undo receipt.
         this.receipt = result.canUndo ? result.receipt : ''; this.state.canUndo = result.canUndo;
         this.state.stepResults.push(`${result.ok ? '已完成' : '未完成'}：${result.summary}`); this.publish();
-        if (!result.ok) { throw new Error('ACTION_FAILED'); }
+        if (!result.ok) {
+          // A receipt means the failed action may already have side effects. Let
+          // the user undo it before considering a replacement, never duplicate it.
+          if (!result.canUndo) {
+            const handled = await this.tryReplan(ticket, snapshot, step, result, this.state.steps.slice(0, index));
+            if (handled) { return; }
+          }
+          throw new Error('ACTION_FAILED');
+        }
       }
       this.add('assistant', '执行模块已返回结果，请结合网页核对。');
       this.finish(ticket, 'completed', '已显示执行与校验结果。');
