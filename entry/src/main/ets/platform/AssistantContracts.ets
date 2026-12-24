@@ -17,10 +17,11 @@ export interface AssistantReply {
   version: number; pageSession: string; snapshotRevision: string;
   kind: string; source: string; text: string; steps: AssistantStep[];
 }
-export interface ActionRequest { version: number; snapshot: PageSnapshot; step: AssistantStep; }
+export interface ActionRequest { version: number; snapshot: PageSnapshot; step: AssistantStep; approvedSubmit?: boolean; }
 export interface ActionResult {
   version: number; pageSession: string; snapshotRevision: string; stepId: string;
   ok: boolean; summary: string; canUndo: boolean; receipt: string;
+  stop?: boolean;
 }
 export interface ReplanRequest {
   version: number; question: string; snapshot: PageSnapshot; previousSnapshot: PageSnapshot;

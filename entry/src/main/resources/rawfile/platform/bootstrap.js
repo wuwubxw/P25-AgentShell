@@ -92,9 +92,12 @@
           const entry = modules.get(call.module);
           if (!entry) throw new Error('MODULE_NOT_INSTALLED');
           if (entry.methods.length && !entry.methods.includes(call.method)) throw new Error('METHOD_NOT_EXPORTED');
-          const value = await entry.handler(call.method, JSON.parse(call.args), {
-            signal: controller.signal, requestId: msg.id, session
-          });
+          const context = { signal: controller.signal, requestId: msg.id, session };
+          // Synchronous preflight in the same JS turn as the action. No public DOM resolver.
+          if (call.module === 'executor') {
+            context.observe = page => modules.get('observer').handler('snapshot', page, context);
+          }
+          const value = await entry.handler(call.method, JSON.parse(call.args), context);
           const serialized = JSON.stringify(value);
           if (typeof serialized !== 'string') throw new Error('MODULE_RESULT_NOT_JSON');
           return serialized;

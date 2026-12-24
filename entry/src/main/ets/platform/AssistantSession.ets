@@ -1,3 +1,4 @@
+import { actionRisk } from './SafetyPolicy';
 import { AssistantPorts, AssistantState, PageContext, PageSnapshot, AssistantReply,
   AssistantStep, ActionResult, UndoResult, ConversationTurn } from './AssistantContracts';
 
@@ -18,6 +19,7 @@ export class AssistantSession {
   private deadline: number = -1;
   private modelEndpoint: string = '';
   private activeQuestion: string = '';
+  private pendingSubmit: number = -1;
 
   constructor(ports: AssistantPorts, changed: (state: AssistantState) => void) {
     this.ports = ports;
@@ -42,6 +44,7 @@ export class AssistantSession {
   }
 
   private clearAction(): void {
+    this.pendingSubmit = -1;
     this.snapshot = undefined; this.receipt = ''; this.state.canConfirm = false;
     this.state.canUndo = false; this.state.steps = []; this.state.stepLabels = []; this.state.stepResults = [];
     this.activeQuestion = '';
@@ -216,15 +219,41 @@ export class AssistantSession {
 
   async confirm(): Promise<void> {
     if (!this.state.canConfirm || this.state.busy || !this.snapshot || !this.page || !this.state.executor) { return; }
-    const snapshot = this.snapshot;
+    const original = this.snapshot;
+    const page = this.page;
+    const approved = this.pendingSubmit;
+    this.pendingSubmit = -1;
     this.state.canConfirm = false;
     const ticket = this.start('executing', '正在把已确认计划交给执行模块…');
     try {
-      for (let index = 0; index < this.state.steps.length; index++) {
+      for (let index = Math.max(0, approved); index < this.state.steps.length; index++) {
         if (ticket !== this.run) { return; }
         const step = this.state.steps[index];
+        const target = original.elements.find(item => item.id === step.targetId);
+        if (!target) { throw new Error('NO_TARGET'); }
+        const risk = actionRisk(target.name, step.operation, this.activeQuestion);
+        if (risk === 'deny') {
+          this.add('system', '安全拦截：未执行敏感操作，请手动核对网页。');
+          this.finish(ticket, 'error', '已停止，未执行该步骤，也不会自动重试。');
+          return;
+        }
+        if (risk === 'confirm' && approved !== index) {
+          this.pendingSubmit = index;
+          this.state.canConfirm = true;
+          this.finish(ticket, 'authorize', `第 ${index + 1} 步「${target.name}」可能提交数据，是否单独允许本次操作？`);
+          return;
+        }
+        const snapshot = index === 0 ? original : await this.ports.observer.snapshot(page);
+        if (ticket !== this.run) { return; }
+        if (!this.validSnapshot(snapshot, page) || !snapshot.elements.some(item =>
+          item.id === target.id && item.role === target.role && item.name === target.name &&
+          item.operations.includes(step.operation))) {
+          this.finish(ticket, 'error', '后续目标已变化，已停止。请重新规划任务。');
+          return;
+        }
         this.receipt = ''; this.state.canUndo = false;
-        const result: ActionResult = await this.ports.executor.execute({ version: 1, snapshot: snapshot, step: step });
+        const result: ActionResult = await this.ports.executor.execute({ version: 1, snapshot: snapshot,
+          step: step, approvedSubmit: risk === 'confirm' && approved === index });
         if (ticket !== this.run) { return; }
         if (!result || result.version !== 1 || result.pageSession !== snapshot.pageSession ||
           result.snapshotRevision !== snapshot.revision || result.stepId !== step.id ||
@@ -236,7 +265,7 @@ export class AssistantSession {
         if (!result.ok) {
           // A receipt means the failed action may already have side effects. Let
           // the user undo it before considering a replacement, never duplicate it.
-          if (!result.canUndo) {
+          if (!result.canUndo && !result.stop) {
             const handled = await this.tryReplan(ticket, snapshot, step, result, this.state.steps.slice(0, index));
             if (handled) { return; }
           }

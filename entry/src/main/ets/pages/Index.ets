@@ -128,6 +128,15 @@ struct Index {
     } catch (_) { this.failPage(); }
   }
 
+  private openExecutorPage(): void {
+    if (!this.attached) { return; }
+    try {
+      this.beginNavigation(); this.tab = 0;
+      this.assistantExpanded = false; this.assistantMode = 'task';
+      this.controller.loadUrl($rawfile('executor_fixture.html'));
+    } catch (_) { this.failPage(); }
+  }
+
   private openObserverPage(): void {
     if (!this.attached) { return; }
     try {
@@ -177,6 +186,7 @@ struct Index {
   }
 
   private phaseLabel(): string {
+    if (this.assistantState.phase === 'authorize') { return '需要单独授权'; }
     if (this.assistantState.phase === 'observing') { return '读取网页中'; }
     if (this.assistantState.phase === 'thinking') { return '等待回答中'; }
     if (this.assistantState.phase === 'confirm') { return '等待你确认'; }
@@ -466,7 +476,7 @@ struct Index {
                 if (this.assistantState.canConfirm) {
                   Text('请先检查计划，执行模块仍需独立判断风险。').fontSize(10).fontColor('#9C5C20').width('100%')
                   Row({ space: 8 }) {
-                    Button('确认执行', { type: ButtonType.Normal }).height(35).fontSize(12).borderRadius(9)
+                    Button(this.assistantState.phase === 'authorize' ? '允许本次提交' : '确认执行', { type: ButtonType.Normal }).height(35).fontSize(12).borderRadius(9)
                       .backgroundColor('#087F72').onClick(() => this.assistant.confirm())
                     Button('拒绝计划', { type: ButtonType.Normal }).height(35).fontSize(12).borderRadius(9)
                       .backgroundColor('#EDF2F5').fontColor('#526670').onClick(() => this.assistant.cancel())
@@ -474,7 +484,7 @@ struct Index {
                 }
               }.padding(12).width('100%').backgroundColor('#F4F7FA').borderRadius(12)
             }
-            if (this.assistantState.canUndo && !this.assistantState.busy) {
+            if (this.assistantState.canUndo && !this.assistantState.busy && !this.assistantState.canConfirm) {
               Button('撤销最近一步', { type: ButtonType.Normal }).height(35).fontSize(12).borderRadius(9)
                 .backgroundColor('#FFF0DC').fontColor('#9C5C20').onClick(() => this.assistant.undo())
             }
@@ -706,6 +716,8 @@ struct Index {
             Column({ space: 10 }) {
               Text('开发验收').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#142B36').width('100%')
               Text('以下为接线检查入口，模拟数据不会被当成真实模型或任务结果。').fontSize(11).fontColor('#71808B').width('100%')
+              Button('D 执行验收', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
+                .backgroundColor('#087F72').fontColor(Color.White).enabled(this.attached).onClick(() => this.openExecutorPage())
               Button('接口演练', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
                 .backgroundColor('#E1F4ED').fontColor('#087F72').enabled(this.attached).onClick(() => this.openDeveloperPage(true))
               Button('通信验收页', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')

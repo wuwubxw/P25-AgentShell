@@ -30,6 +30,27 @@ function harness(t,patch={}) {
 }
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 
+test('D native policy prevents financial execution even if planner requests it',async t=>{
+ const h=harness(t);
+ h.ports.observer.snapshot=async()=>({...snapshot(),elements:[{id:'pay',name:'立即付款',role:'button',operations:['click']}]});
+ h.ports.reasoner.respond=async()=>({...reply('plan'),steps:[{id:'a',targetId:'pay',operation:'click',value:'',expected:'ok'}]});
+ await h.session.submit('点击付款','task');await h.session.confirm();
+ assert.equal(h.calls.execute,0);assert.equal(h.state.phase,'error');assert.match(h.state.messages.at(-1).text,/安全拦截/);
+});
+test('D separate consent does not replay completed steps and uses refreshed revision',async t=>{
+ const h=harness(t);let count=0;const seen=[];
+ h.ports.observer.snapshot=async()=>({...snapshot(),revision:'rev-'+(++count),elements:[...snapshot().elements,
+   {id:'send',name:'提交反馈',role:'button',operations:['click']}]});
+ h.ports.reasoner.respond=async()=>({...reply('plan'),steps:[...reply('plan').steps,
+   {id:'s2',targetId:'send',operation:'click',value:'',expected:'反馈已提交'}]});
+ h.ports.executor.execute=async req=>{seen.push([req.step.id,req.approvedSubmit,req.snapshot.revision]);
+   return {...result(),stepId:req.step.id,snapshotRevision:req.snapshot.revision};};
+ await h.session.submit('填写姓名并提交反馈','task');await h.session.confirm();
+ assert.equal(h.state.phase,'authorize');assert.equal(seen.length,1);
+ await h.session.confirm();assert.equal(h.state.phase,'completed');
+ assert.deepEqual(seen,[['s1',false,'rev-1'],['s2',true,'rev-2']]);
+});
+
 test('missing B/C is explicit, keeps user message and calls no fake model',async t=>{
  const h=harness(t,{reasoner:undefined});h.session.connect(page,false,false);
  await h.session.submit('这个网页写了什么？');assert.equal(h.state.phase,'blocked');
