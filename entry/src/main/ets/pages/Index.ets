@@ -137,6 +137,15 @@ struct Index {
     } catch (_) { this.failPage(); }
   }
 
+  private openEvalIndexPage(): void {
+    if (!this.attached) { return; }
+    try {
+      this.beginNavigation(); this.tab = 0;
+      this.assistantExpanded = false; this.assistantMode = 'task';
+      this.controller.loadUrl($rawfile('eval/index.html'));
+    } catch (_) { this.failPage(); }
+  }
+
   private openObserverPage(): void {
     if (!this.attached) { return; }
     try {
@@ -718,6 +727,8 @@ struct Index {
               Text('以下为接线检查入口，模拟数据不会被当成真实模型或任务结果。').fontSize(11).fontColor('#71808B').width('100%')
               Button('D 执行验收', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
                 .backgroundColor('#087F72').fontColor(Color.White).enabled(this.attached).onClick(() => this.openExecutorPage())
+              Button('E 测试集入口', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
+                .backgroundColor('#087F72').fontColor(Color.White).enabled(this.attached).onClick(() => this.openEvalIndexPage())
               Button('接口演练', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')
                 .backgroundColor('#E1F4ED').fontColor('#087F72').enabled(this.attached).onClick(() => this.openDeveloperPage(true))
               Button('通信验收页', { type: ButtonType.Normal }).height(38).fontSize(12).width('100%')

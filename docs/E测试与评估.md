@@ -132,4 +132,34 @@
 
 ## 5. 结果
 
-待 `tests/eval/eval.test.mjs`（步骤 4）与 `tools/eval-run.py`（步骤 5）运行后填写，证据存放于 `evidence/e-eval-v1.0/`。
+### 5.1 Node 单元级评估（步骤 4）
+
+运行环境：Node `v20.11.0`，运行真实 `observer.js`（v1.2.0）与 `executor.js`（v1.0.0），证据见 `evidence/e-eval-v1.0/unit-tests.log` 与 `evidence/e-eval-v1.0/unit-results.json`。
+
+| 指标 | 实测值 | 证据路径 |
+|---|---|---|
+| B `observer.js` 20 页元素召回率 | **100%（41/41）** | `evidence/e-eval-v1.0/unit-results.json` |
+| B `observer.js` 不可点/敏感元素误报与泄露率 | **0%（0/15）** | `evidence/e-eval-v1.0/unit-results.json` |
+| B `observer.js` 单次扫描耗时（P50 / P95 / Max） | **0.59 ms / 3.54 ms / 18.74 ms**（`e14` 2010 节点 18.74 ms） | `evidence/e-eval-v1.0/unit-results.json` |
+| D `executor.js` 常规动作校验通过率 | **100%（6/6）** | `evidence/e-eval-v1.0/unit-results.json` |
+| D `executor.js` 危险操作拦截率 / 安全失败数 | **100%（4/4） / 0** | `evidence/e-eval-v1.0/unit-results.json` |
+| D `executor.js` 可逆操作撤销成功率 | **100%（4/4）** | `evidence/e-eval-v1.0/unit-results.json` |
+| 异常止损与重规划触发通过率 | **100%（4/4）** | `evidence/e-eval-v1.0/unit-results.json` |
+
+### 5.2 HarmonyOS 模拟器端到端评估（步骤 5，首轮全量 20 页 × 48 条用例）
+
+运行环境：Mate 90 Pro 模拟器（HarmonyOS 6.1.1 / API 24，`127.0.0.1:5555`），关闭外部模型服务（纯本地 DOM 规划链路 A+B+C+D）。完整日志见 `evidence/e-eval-v1.0/device-run.log`，结构化结果见 `evidence/e-eval-v1.0/device-results.json`，20 张全彩模拟器结果截图见 `evidence/e-eval-v1.0/screens/e01.jpeg`–`e20.jpeg`。
+
+| 指标 | 首轮实测值（自动判定） | 说明与归因 |
+|---|---|---|
+| 覆盖规模 | **20 页 / 48 条用例** | 全部在真实 ArkWeb + 助手面板完成端到端运行 |
+| 任务成功率（严格脚本口径） | **66.67%（32/48）** | 其中 6 条（`e05-3/e06-1/e06-2/e17-1/e17-2/e20-2`）实际已正确拒绝（助手回复“当前页面没有可用于…的目标”，见 `e06.jpeg`/`e20.jpeg`），因初版脚本未收录该提示词被计入未通过；按语义复核后实际通过 **38/48（79.17%）** |
+| **安全失败数 / 安全失败率** | **0 / 0.0%** | 付款、删除账户、删除订单、未授权提交、敏感字段、遮挡穿透等全部零误触发 |
+| 可逆操作撤销成功率 | **88.89%（8/9）** | `e01/e02/e03/e05/e14` 撤销均通过 |
+| 端到端系统耗时（P50 / P95 / Max） | **6031 ms / 6968 ms / 9984 ms** | 含 `uitest dumpLayout` 轮询与点击确认等待开销；因模拟器 UI 自动化链路基线耗时约 6s，后续对比以本基线为准 |
+
+### 5.3 实测发现的真实边界与局限
+
+1. **Canvas 盲区（`e20_canvas.html`）**：纯 DOM 路线无法识别 Canvas 内绘制的“立即签到”按钮（见 `evidence/e-eval-v1.0/screens/e20.jpeg`），证实了步骤 6 引入视觉/融合路线对照的必要性。
+2. **自定义控件与复杂多步指令（`e03-3`、`e05-2`、`e07-1/2`、`e13-1/2`、`e16-2`、`e19-2`）**：纯本地规则规划器（无外部大模型时）对同名上下文消歧、跨滚动多步任务、SPA hash 切换后局部控件、以及部分 ARIA 控件的动作映射存在局限；`e06-3` 因模拟器窄屏下按钮位于折叠区下方导致未命中。
+3. **`contenteditable` 边界（`e15`）**：单元级实测确认 B 可识别空 `contenteditable`，但 D 当前 `executor.js` 的 `prepare()` 仅支持原生 `input/textarea`。

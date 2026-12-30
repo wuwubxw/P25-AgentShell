@@ -1,9 +1,11 @@
 import url from '@ohos.url';
 
 export function isAllowedPage(value: string, localTests: boolean = false): boolean {
+  const base = value.split('#')[0];
   if (['resource://rawfile/demo.html', 'resource://rawfile/workspace.html',
     'resource://rawfile/assistant_fixture.html', 'resource://rawfile/executor_fixture.html',
-    'resource://rawfile/observer_fixture.html'].includes(value)) {
+    'resource://rawfile/observer_fixture.html'].includes(base) ||
+    /^resource:\/\/rawfile\/eval\/(?:index|e(?:0[1-9]|1[0-9]|20)_[a-z0-9_]+)\.html$/i.test(base)) {
     return true;
   }
   try {

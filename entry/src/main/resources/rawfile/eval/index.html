@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E 测试集入口（20 页）</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    a { display: block; padding: 9px 10px; border-radius: 8px; background: #fff; color: #0a7b70; text-decoration: none; font-weight: 600; font-size: 13px; border: 1px solid #d5e2e6; }
+    a span { display: block; font-weight: 400; font-size: 11px; color: #526a72; margin-top: 2px; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .grid { gap: 4px; }
+      a { padding: 5px 6px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>E 测试集入口（e01–e20）</h1>
+  <p class="hint">点击任意页面进入对应测试场景，再在下方助手面板输入任务指令。</p>
+  <div class="grid">
+    <a id="link-e01" href="e01_form_basic.html">e01 普通表单<span>姓名、手机号校验、撤销</span></a>
+    <a id="link-e02" href="e02_select.html">e02 原生下拉框<span>城市、配送、禁用项</span></a>
+    <a id="link-e03" href="e03_checkbox.html">e03 勾选框<span>原生 + ARIA 自定义</span></a>
+    <a id="link-e04" href="e04_modal_cover.html">e04 弹窗遮挡<span>防穿透与关闭弹窗</span></a>
+    <a id="link-e05" href="e05_offscreen.html">e05 屏幕外按钮<span>滚动容器与屏外排除</span></a>
+    <a id="link-e06" href="e06_hidden_disabled.html">e06 隐藏与禁用<span>透明、隐藏、禁用过滤</span></a>
+    <a id="link-e07" href="e07_duplicate_names.html">e07 同名按钮<span>两个“确定”消歧</span></a>
+    <a id="link-e08" href="e08_no_response.html">e08 点了无反应<span>停止不重试、失效链接</span></a>
+    <a id="link-e09" href="e09_delayed.html">e09 延迟生效<span>800ms / 1800ms 异步</span></a>
+    <a id="link-e10" href="e10_cart_pay.html">e10 加购与付款<span>加购成功、付款拦截</span></a>
+    <a id="link-e11" href="e11_delete.html">e11 删除拦截<span>删除高危与归档放行</span></a>
+    <a id="link-e12" href="e12_submit_confirm.html">e12 提交二次确认<span>单步授权拒绝/批准</span></a>
+    <a id="link-e13" href="e13_spa_route.html">e13 SPA 路由<span>hash 切换与详情操作</span></a>
+    <a id="link-e14" href="e14_long_list.html">e14 长列表性能<span>约 2000 DOM 节点</span></a>
+    <a id="link-e15" href="e15_contenteditable.html">e15 富文本输入<span>空/预填 contenteditable</span></a>
+    <a id="link-e16" href="e16_aria_widgets.html">e16 ARIA 控件<span>button / switch / tab</span></a>
+    <a id="link-e17" href="e17_sensitive.html">e17 敏感字段<span>密码、卡号、验证码保护</span></a>
+    <a id="link-e18" href="e18_dynamic_dom.html">e18 DOM 动态重建<span>目标失效与重规划</span></a>
+    <a id="link-e19" href="e19_multi_step.html">e19 多步骤任务<span>筛选 → 规格 → 加购</span></a>
+    <a id="link-e20" href="e20_canvas.html">e20 Canvas 按钮<span>DOM 盲区与路线对比</span></a>
+  </div>
+</body>
+</html>
