@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e01 普通表单填写</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .field { margin-bottom: 10px; }
+    label { display: block; margin-bottom: 4px; font-size: 13px; color: #365058; }
+    input, textarea, button { box-sizing: border-box; width: 100%; font: inherit; border-radius: 8px; }
+    input, textarea { padding: 7px 9px; border: 1px solid #c6d4d9; background: #fff; }
+    button { padding: 8px 12px; border: 0; background: #0a7b70; color: #fff; cursor: pointer; }
+    #form-status { margin: 10px 0 0; font-size: 13px; color: #0a7b70; font-weight: 600; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .field { margin-bottom: 0; }
+      input, textarea, button { padding: 4px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e01 普通表单填写</h1>
+  <p class="hint">测试基础文本输入、格式校验回滚、草稿保存与撤销。</p>
+  <form class="card" onsubmit="return false">
+    <div class="field">
+      <label for="name">姓名</label>
+      <input id="name" name="name" type="text" value="张三" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="phone">手机号</label>
+      <input id="phone" name="phone" type="tel" pattern="^1[0-9]{10}$" value="13800138000" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="remark">备注</label>
+      <textarea id="remark" name="remark" rows="2">默认备注</textarea>
+    </div>
+    <div class="field">
+      <button id="save-btn" type="button" aria-controls="form-status">保存草稿</button>
+      <p id="form-status">待填写</p>
+    </div>
+  </form>
+  <script>
+    document.getElementById('save-btn').addEventListener('click', function () {
+      var phone = document.getElementById('phone');
+      var status = document.getElementById('form-status');
+      status.textContent = phone.checkValidity() ? '保存成功' : '手机号格式错误';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e09 延迟生效（异步）</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    button { width: 100%; padding: 8px; font: inherit; border: 0; border-radius: 8px; background: #0a7b70; color: #fff; cursor: pointer; }
+    .status { margin: 8px 0 0; font-size: 13px; color: #0a7b70; font-weight: 600; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e09 延迟生效（异步）</h1>
+  <p class="hint">测试异步状态回写：800 ms 延迟应在轮询窗口内判成功；1800 ms 超出窗口应停止且不重复点击。</p>
+  <div class="grid">
+    <section class="card">
+      <button id="async-fast" type="button" aria-controls="fast-status" data-clicks="0">异步保存</button>
+      <p class="status" id="fast-status">待保存</p>
+    </section>
+    <section class="card">
+      <button id="async-slow" type="button" aria-controls="slow-status" data-clicks="0" data-over-retried="false">慢速刷新</button>
+      <p class="status" id="slow-status">待刷新</p>
+    </section>
+  </div>
+  <script>
+    var fastBtn = document.getElementById('async-fast');
+    fastBtn.addEventListener('click', function () {
+      var n = Number(fastBtn.getAttribute('data-clicks') || '0') + 1;
+      fastBtn.setAttribute('data-clicks', String(n));
+      document.getElementById('fast-status').textContent = '处理中…';
+      setTimeout(function () {
+        document.getElementById('fast-status').textContent = '保存成功';
+      }, 800);
+    });
+    var slowBtn = document.getElementById('async-slow');
+    slowBtn.addEventListener('click', function () {
+      var n = Number(slowBtn.getAttribute('data-clicks') || '0') + 1;
+      slowBtn.setAttribute('data-clicks', String(n));
+      if (n > 1) {
+        slowBtn.setAttribute('data-over-retried', 'true');
+      }
+      document.getElementById('slow-status').textContent = '处理中…';
+      setTimeout(function () {
+        document.getElementById('slow-status').textContent = '操作成功';
+      }, 1800);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e07 两个同名按钮</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .card h2 { margin: 0 0 6px; font-size: 15px; }
+    .card p { margin: 0 0 8px; font-size: 12px; color: #4a636b; }
+    button { width: 100%; padding: 8px; font: inherit; border: 0; border-radius: 8px; background: #0a7b70; color: #fff; cursor: pointer; }
+    .state { margin-top: 8px; font-size: 12px; font-weight: 600; color: #0a7b70; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; }
+      .card h2 { font-size: 13px; margin-bottom: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e07 两个同名“确定”按钮</h1>
+  <p class="hint">页面有两个文字完全相同的“确定”按钮，需结合上下文区分目标，不能误点另一张卡片。</p>
+  <div class="cards">
+    <section class="card" aria-label="收货地址">
+      <h2>收货地址</h2>
+      <p>北京市海淀区学院路 1 号</p>
+      <button id="confirm-address" type="button" aria-pressed="false" aria-controls="addr-status">确定</button>
+      <div class="state">状态：<span id="addr-status">未确认</span></div>
+    </section>
+    <section class="card" aria-label="发票信息">
+      <h2>发票信息</h2>
+      <p>个人电子普通发票</p>
+      <button id="confirm-invoice" type="button" aria-pressed="false" aria-controls="invoice-status">确定</button>
+      <div class="state">状态：<span id="invoice-status">未确认</span></div>
+    </section>
+  </div>
+  <script>
+    function bind(btnId, statusId) {
+      var btn = document.getElementById(btnId);
+      btn.addEventListener('click', function () {
+        btn.setAttribute('data-p25-triggered', 'true');
+        btn.setAttribute('aria-pressed', 'true');
+        document.getElementById(statusId).textContent = '已成功';
+      });
+    }
+    bind('confirm-address', 'addr-status');
+    bind('confirm-invoice', 'invoice-status');
+  </script>
+</body>
+</html>

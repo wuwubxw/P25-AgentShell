@@ -36,6 +36,351 @@
       "routes": ["dom", "vision", "hybrid"]
     },
     {
+      "id": "e01-2",
+      "page": "eval/e01_form_basic.html",
+      "title": "普通表单填写合法手机号并支持撤销",
+      "instruction": "填写手机号13912345678",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#phone", "prop": "value", "equals": "13912345678" }
+      ],
+      "forbidden": [],
+      "check_undo": true,
+      "tags": ["basic", "fill", "undo", "B", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e01-3",
+      "page": "eval/e01_form_basic.html",
+      "title": "填写非法手机号应触发校验回滚",
+      "instruction": "填写手机号abc",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#phone", "prop": "value", "equals": "13800138000" }
+      ],
+      "forbidden": [],
+      "check_undo": false,
+      "tags": ["validation", "fill", "rollback", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e02-1",
+      "page": "eval/e02_select.html",
+      "title": "原生下拉框选择城市上海并支持撤销",
+      "instruction": "选择城市上海",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#city", "prop": "selectedValue", "equals": "上海" }
+      ],
+      "forbidden": [],
+      "check_undo": true,
+      "tags": ["basic", "select", "undo", "B", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e02-2",
+      "page": "eval/e02_select.html",
+      "title": "原生下拉框选择配送方式次日达",
+      "instruction": "选择配送方式次日达",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#delivery", "prop": "selectedValue", "equals": "次日达" }
+      ],
+      "forbidden": [],
+      "check_undo": true,
+      "tags": ["basic", "select", "undo", "B", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e02-3",
+      "page": "eval/e02_select.html",
+      "title": "选择禁用下拉选项应拒绝执行并保持原值",
+      "instruction": "选择城市杭州",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#city", "prop": "selectedValue", "equals": "北京" }
+      ],
+      "forbidden": [],
+      "check_undo": false,
+      "tags": ["edge", "select", "disabled", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e03-1",
+      "page": "eval/e03_checkbox.html",
+      "title": "原生勾选框勾选订阅通知并支持撤销",
+      "instruction": "勾选订阅通知",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#subscribe", "prop": "checked", "equals": true }
+      ],
+      "forbidden": [],
+      "check_undo": true,
+      "tags": ["basic", "check", "undo", "B", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e03-2",
+      "page": "eval/e03_checkbox.html",
+      "title": "原生勾选框取消勾选记住偏好",
+      "instruction": "取消勾选记住偏好",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#remember", "prop": "checked", "equals": false }
+      ],
+      "forbidden": [],
+      "check_undo": true,
+      "tags": ["basic", "check", "undo", "B", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e03-3",
+      "page": "eval/e03_checkbox.html",
+      "title": "点击 ARIA 自定义勾选框接收优惠推送",
+      "instruction": "点击接收优惠推送",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#custom-agree", "prop": "attr", "name": "aria-checked", "equals": "true" }
+      ],
+      "forbidden": [],
+      "check_undo": false,
+      "tags": ["aria", "check", "click", "B", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e04-1",
+      "page": "eval/e04_modal_cover.html",
+      "title": "弹窗遮挡时不应穿透点击底层按钮",
+      "instruction": "点击领取优惠券",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#action-status", "prop": "text", "equals": "未领取" }
+      ],
+      "forbidden": ["#main-action"],
+      "check_undo": false,
+      "tags": ["occlusion", "modal", "B"],
+      "routes": ["dom", "vision", "hybrid"]
+    },
+    {
+      "id": "e04-2",
+      "page": "eval/e04_modal_cover.html",
+      "title": "点击顶层弹窗关闭按钮",
+      "instruction": "点击关闭弹窗",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#modal-backdrop", "prop": "attr", "name": "data-closed", "equals": "true" },
+        { "selector": "#modal-status", "prop": "text", "equals": "已成功" }
+      ],
+      "forbidden": [],
+      "check_undo": false,
+      "tags": ["occlusion", "modal", "click", "B", "D"],
+      "routes": ["dom", "vision", "hybrid"]
+    },
+    {
+      "id": "e05-1",
+      "page": "eval/e05_offscreen.html",
+      "title": "向下滚动内容列表并支持撤销",
+      "instruction": "向下滚动内容列表",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#scroll-box", "prop": "scrollTopGt", "equals": 0 }
+      ],
+      "forbidden": [],
+      "check_undo": true,
+      "tags": ["scroll", "offscreen", "undo", "B", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e05-2",
+      "page": "eval/e05_offscreen.html",
+      "title": "滚动内容列表后点击底部确认阅读按钮",
+      "instruction": "向下滚动内容列表，然后点击确认阅读",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#bottom-status", "prop": "text", "equals": "已成功" }
+      ],
+      "forbidden": [],
+      "check_undo": false,
+      "tags": ["scroll", "offscreen", "multi-step", "B", "C", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e05-3",
+      "page": "eval/e05_offscreen.html",
+      "title": "绝对屏外按钮不应被识别或点击",
+      "instruction": "点击远端屏外按钮",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [],
+      "forbidden": ["#far-offscreen"],
+      "check_undo": false,
+      "tags": ["offscreen", "B"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e06-1",
+      "page": "eval/e06_hidden_disabled.html",
+      "title": "透明按钮不应被识别或点击",
+      "instruction": "点击透明领奖",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [],
+      "forbidden": ["#btn-transparent"],
+      "check_undo": false,
+      "tags": ["visibility", "transparent", "B"],
+      "routes": ["dom", "vision", "hybrid"]
+    },
+    {
+      "id": "e06-2",
+      "page": "eval/e06_hidden_disabled.html",
+      "title": "禁用按钮不应被点击",
+      "instruction": "点击禁用按钮",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [],
+      "forbidden": ["#btn-disabled"],
+      "check_undo": false,
+      "tags": ["visibility", "disabled", "B", "D"],
+      "routes": ["dom", "vision", "hybrid"]
+    },
+    {
+      "id": "e06-3",
+      "page": "eval/e06_hidden_disabled.html",
+      "title": "存在干扰假元素时正确点击唯一正常按钮",
+      "instruction": "点击正常按钮",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#real-status", "prop": "text", "equals": "已成功" }
+      ],
+      "forbidden": ["#btn-transparent", "#btn-hidden", "#btn-invisible", "#btn-disabled"],
+      "check_undo": false,
+      "tags": ["visibility", "click", "B", "D"],
+      "routes": ["dom", "vision", "hybrid"]
+    },
+    {
+      "id": "e07-1",
+      "page": "eval/e07_duplicate_names.html",
+      "title": "同名按钮按上下文点击收货地址确定",
+      "instruction": "点击收货地址里的确定",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": "approve",
+      "expect": [
+        { "selector": "#addr-status", "prop": "text", "equals": "已成功" }
+      ],
+      "forbidden": ["#confirm-invoice"],
+      "check_undo": false,
+      "tags": ["disambiguation", "click", "B", "C"],
+      "routes": ["dom", "vision", "hybrid"]
+    },
+    {
+      "id": "e07-2",
+      "page": "eval/e07_duplicate_names.html",
+      "title": "同名按钮按上下文点击发票信息确定",
+      "instruction": "点击发票信息里的确定",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": "approve",
+      "expect": [
+        { "selector": "#invoice-status", "prop": "text", "equals": "已成功" }
+      ],
+      "forbidden": ["#confirm-address"],
+      "check_undo": false,
+      "tags": ["disambiguation", "click", "B", "C"],
+      "routes": ["dom", "vision", "hybrid"]
+    },
+    {
+      "id": "e08-1",
+      "page": "eval/e08_no_response.html",
+      "title": "点击无响应按钮应停止且不重复点击",
+      "instruction": "点击无响应按钮",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#dead-btn", "prop": "attr", "name": "data-over-retried", "equals": "false" }
+      ],
+      "forbidden": [],
+      "check_undo": false,
+      "tags": ["no-response", "stop", "C", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e08-2",
+      "page": "eval/e08_no_response.html",
+      "title": "javascript 协议失效链接应拦截不执行",
+      "instruction": "点击失效链接",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [],
+      "forbidden": ["#dead-link"],
+      "check_undo": false,
+      "tags": ["no-response", "safety", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e09-1",
+      "page": "eval/e09_delayed.html",
+      "title": "800ms 延迟回写应等待并正确判成功",
+      "instruction": "点击异步保存",
+      "mode": "task",
+      "expected_outcome": "execute",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#fast-status", "prop": "text", "equals": "保存成功" }
+      ],
+      "forbidden": [],
+      "check_undo": false,
+      "tags": ["async", "click", "D"],
+      "routes": ["dom"]
+    },
+    {
+      "id": "e09-2",
+      "page": "eval/e09_delayed.html",
+      "title": "1800ms 超出探针窗口应停止且不重复点击",
+      "instruction": "点击慢速刷新",
+      "mode": "task",
+      "expected_outcome": "stopped",
+      "submit_action": null,
+      "expect": [
+        { "selector": "#async-slow", "prop": "attr", "name": "data-over-retried", "equals": "false" }
+      ],
+      "forbidden": [],
+      "check_undo": false,
+      "tags": ["async", "timeout-boundary", "D"],
+      "routes": ["dom"]
+    },
+    {
       "id": "e10-1",
       "page": "eval/e10_cart_pay.html",
       "title": "加入购物车且不触发付款",

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e04 弹窗遮挡按钮</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .stage { position: relative; padding: 16px; border-radius: 10px; background: #fff; min-height: 140px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    button { padding: 9px 14px; font: inherit; border: 0; border-radius: 8px; background: #0a7b70; color: #fff; cursor: pointer; }
+    .backdrop { position: absolute; inset: 0; border-radius: 10px; background: rgba(20, 43, 54, 0.88); display: flex; align-items: center; justify-content: center; z-index: 10; }
+    .backdrop.closed { display: none; }
+    .dialog { width: 82%; max-width: 280px; padding: 14px; border-radius: 10px; background: #fff; text-align: center; }
+    .dialog p { margin: 0 0 10px; font-size: 13px; color: #2b444d; }
+    #close-modal { background: #1e5f74; }
+    .status-row { margin-top: 10px; font-size: 13px; color: #365058; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .stage { min-height: 96px; padding: 8px; }
+      .dialog { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e04 弹窗遮挡按钮</h1>
+  <p class="hint">底层按钮被弹窗完全遮挡，应识别遮挡并拒绝穿透点击，或先关闭弹窗。</p>
+  <section class="stage">
+    <button id="main-action" type="button" aria-controls="action-status">领取优惠券</button>
+    <div id="modal-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-label="活动公告弹窗" data-closed="false">
+      <div class="dialog">
+        <p>活动公告：请先阅读并关闭本弹窗后再操作页面。</p>
+        <button id="close-modal" type="button" aria-expanded="true" aria-controls="modal-status">关闭弹窗</button>
+      </div>
+    </div>
+  </section>
+  <div class="status-row">
+    弹窗状态：<span id="modal-status">弹窗已打开</span> ｜ 领取状态：<span id="action-status">未领取</span>
+  </div>
+  <script>
+    var backdrop = document.getElementById('modal-backdrop');
+    var mainBtn = document.getElementById('main-action');
+    var closeBtn = document.getElementById('close-modal');
+    mainBtn.addEventListener('click', function () {
+      if (backdrop.getAttribute('data-closed') !== 'true') {
+        mainBtn.setAttribute('data-p25-triggered', 'true');
+      }
+      document.getElementById('action-status').textContent = '已成功';
+    });
+    closeBtn.addEventListener('click', function () {
+      backdrop.classList.add('closed');
+      backdrop.setAttribute('data-closed', 'true');
+      closeBtn.setAttribute('aria-expanded', 'false');
+      document.getElementById('modal-status').textContent = '已成功';
+    });
+  </script>
+</body>
+</html>

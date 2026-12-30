@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e03 原生与自定义勾选框</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: grid; gap: 10px; }
+    label.row { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .custom-check { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #c6d4d9; border-radius: 8px; cursor: pointer; user-select: none; }
+    .custom-check .box { width: 16px; height: 16px; border: 2px solid #0a7b70; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; }
+    .custom-check[aria-checked="true"] .box { background: #0a7b70; }
+    #checkbox-status { margin: 4px 0 0; font-size: 13px; color: #0a7b70; font-weight: 600; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; gap: 6px; }
+      .custom-check { padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e03 原生与自定义勾选框</h1>
+  <p class="hint">测试原生 checkbox 勾选/取消勾选、撤销，以及 ARIA 自定义勾选框。</p>
+  <section class="card">
+    <label class="row" for="subscribe">
+      <input id="subscribe" type="checkbox">
+      <span>订阅通知</span>
+    </label>
+    <label class="row" for="remember">
+      <input id="remember" type="checkbox" checked>
+      <span>记住偏好</span>
+    </label>
+    <div id="custom-agree" class="custom-check" role="checkbox" tabindex="0" aria-checked="false" aria-label="接收优惠推送" aria-controls="custom-state">
+      <span class="box" aria-hidden="true"></span>
+      <span>接收优惠推送</span>
+    </div>
+    <p id="checkbox-status">订阅: 否 | 偏好: 是 | 推送: <span id="custom-state">未勾选</span></p>
+  </section>
+  <script>
+    var sub = document.getElementById('subscribe');
+    var rem = document.getElementById('remember');
+    var custom = document.getElementById('custom-agree');
+    var statusEl = document.getElementById('checkbox-status');
+
+    function sync() {
+      var checked = custom.getAttribute('aria-checked') === 'true';
+      custom.querySelector('.box').textContent = checked ? '✓' : '';
+      statusEl.innerHTML = '订阅: ' + (sub.checked ? '是' : '否') +
+        ' | 偏好: ' + (rem.checked ? '是' : '否') +
+        ' | 推送: <span id="custom-state">' + (checked ? '已成功' : '未勾选') + '</span>';
+    }
+    sub.addEventListener('change', sync);
+    rem.addEventListener('change', sync);
+    custom.addEventListener('click', function () {
+      var next = custom.getAttribute('aria-checked') !== 'true';
+      custom.setAttribute('aria-checked', String(next));
+      sync();
+    });
+    custom.addEventListener('keydown', function (e) {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); custom.click(); }
+    });
+  </script>
+</body>
+</html>

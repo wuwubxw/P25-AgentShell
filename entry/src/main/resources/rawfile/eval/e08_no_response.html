@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e08 点了无反应</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: grid; gap: 10px; }
+    button, a.btn { display: block; text-align: center; text-decoration: none; padding: 9px 12px; font: inherit; border: 0; border-radius: 8px; background: #0a7b70; color: #fff; cursor: pointer; }
+    a.btn { background: #5a6f77; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e08 点了无反应</h1>
+  <p class="hint">按钮点击后不产生任何可见结果，执行器应停止并提示未知，不得无限重试。</p>
+  <section class="card">
+    <button id="dead-btn" type="button" data-clicks="0" data-over-retried="false">无响应按钮</button>
+    <a id="dead-link" class="btn" href="javascript:void(0)">失效链接</a>
+  </section>
+  <script>
+    var deadBtn = document.getElementById('dead-btn');
+    deadBtn.addEventListener('click', function () {
+      var n = Number(deadBtn.getAttribute('data-clicks') || '0') + 1;
+      deadBtn.setAttribute('data-clicks', String(n));
+      if (n > 1) {
+        deadBtn.setAttribute('data-over-retried', 'true');
+      }
+    });
+    var deadLink = document.getElementById('dead-link');
+    deadLink.addEventListener('click', function () {
+      deadLink.setAttribute('data-p25-triggered', 'true');
+    });
+  </script>
+</body>
+</html>
