@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e14 长列表与大页面性能</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 8px; color: #526a72; font-size: 12px; }
+    .toolbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; padding: 8px; border-radius: 10px; background: #fff; }
+    input { padding: 6px 8px; font: inherit; border: 1px solid #c6d4d9; border-radius: 8px; }
+    button { padding: 6px 12px; font: inherit; border: 0; border-radius: 8px; background: #0a7b70; color: #fff; cursor: pointer; }
+    #list-status { margin: 0 0 8px; font-size: 13px; color: #0a7b70; font-weight: 600; }
+    #long-list { height: 220px; overflow-y: auto; background: #fff; border: 1px solid #d7e2e6; border-radius: 10px; padding: 8px; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #edf2f4; }
+    .item span { font-size: 12px; color: #4a636b; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      #long-list { height: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e14 长列表与大页面性能（约 2000 节点）</h1>
+  <p class="hint">页面包含 400 条商品卡片（约 2000 个 DOM 节点），专项测试 observer 快照耗时（目标 ≤ 500 ms）。</p>
+  <div class="toolbar">
+    <input id="top-search" type="text" aria-label="筛选关键词" placeholder="输入筛选关键词" value="">
+    <button id="first-fav" type="button" aria-pressed="false" aria-controls="list-status">收藏第1项</button>
+  </div>
+  <p id="list-status">总条目：<span id="list-count">400</span></p>
+  <div id="long-list" aria-label="商品长列表"></div>
+  <script>
+    (function () {
+      var list = document.getElementById('long-list');
+      var frag = document.createDocumentFragment();
+      for (var i = 1; i <= 400; i++) {
+        var row = document.createElement('div');
+        row.className = 'item';
+        var left = document.createElement('div');
+        var title = document.createElement('strong');
+        title.textContent = '商品 #' + i;
+        var desc = document.createElement('span');
+        desc.textContent = ' · 规格标准版';
+        left.appendChild(title);
+        left.appendChild(desc);
+        var price = document.createElement('span');
+        price.textContent = '¥' + (99 + (i % 50));
+        row.appendChild(left);
+        row.appendChild(price);
+        frag.appendChild(row);
+      }
+      list.appendChild(frag);
+    })();
+    var favBtn = document.getElementById('first-fav');
+    favBtn.addEventListener('click', function () {
+      favBtn.setAttribute('aria-pressed', 'true');
+      document.getElementById('list-status').textContent = '操作成功';
+    });
+  </script>
+</body>
+</html>

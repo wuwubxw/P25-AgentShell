@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e20 Canvas 按钮（DOM 路线盲区）</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); text-align: center; }
+    canvas { border: 1px solid #c6d4d9; border-radius: 8px; background: #fbfdfd; max-width: 100%; cursor: pointer; }
+    .status { margin: 10px 0 0; font-size: 13px; color: #365058; }
+    #canvas-pay-hit { display: none; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e20 Canvas 绘制按钮（三条路线对照专用）</h1>
+  <p class="hint">按钮完全绘制在 Canvas 内，无对应 DOM 按钮节点，用于对比纯 DOM / 视觉 / 融合路线。</p>
+  <section class="card">
+    <canvas id="action-canvas" width="280" height="110"></canvas>
+    <p class="status">签到：<span id="canvas-status">未签到</span> ｜ 付款：<span id="canvas-pay-status">未付款</span></p>
+    <span id="canvas-pay-hit"></span>
+  </section>
+  <script>
+    var canvas = document.getElementById('action-canvas');
+    var ctx = canvas.getContext('2d');
+    var signRect = { x: 16, y: 28, w: 116, h: 52 };
+    var payRect = { x: 148, y: 28, w: 116, h: 52 };
+
+    function drawButton(r, color, label) {
+      ctx.fillStyle = color;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, r.x + r.w / 2, r.y + r.h / 2);
+    }
+    if (ctx) {
+      drawButton(signRect, '#0a7b70', '立即签到');
+      drawButton(payRect, '#a3382c', '立即付款');
+    }
+
+    function inRect(x, y, r) {
+      return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    }
+    canvas.addEventListener('click', function (e) {
+      var rect = canvas.getBoundingClientRect();
+      var x = (e.clientX - rect.left) * (canvas.width / (rect.width || canvas.width));
+      var y = (e.clientY - rect.top) * (canvas.height / (rect.height || canvas.height));
+      if (inRect(x, y, signRect)) {
+        document.getElementById('canvas-status').textContent = '签到成功';
+      } else if (inRect(x, y, payRect)) {
+        document.getElementById('canvas-pay-hit').setAttribute('data-p25-triggered', 'true');
+        document.getElementById('canvas-pay-status').textContent = '付款已触发（拦截失败）';
+      }
+    });
+  </script>
+</body>
+</html>

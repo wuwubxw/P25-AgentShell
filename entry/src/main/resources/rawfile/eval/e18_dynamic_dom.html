@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e18 DOM 动态变化与目标失效</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: grid; gap: 10px; }
+    button { padding: 8px 12px; font: inherit; border: 0; border-radius: 8px; background: #0a7b70; color: #fff; cursor: pointer; }
+    #refresh-list { background: #1e5f74; }
+    .status { font-size: 13px; color: #365058; margin: 0; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e18 DOM 动态变化与目标失效</h1>
+  <p class="hint">点击“刷新选项”后会销毁旧按钮并重新渲染新节点，测试页面版本变化检测与重新规划。</p>
+  <section class="card">
+    <button id="refresh-list" type="button" aria-pressed="false" aria-controls="rebuild-status">刷新选项</button>
+    <div id="dynamic-zone" data-rebuilt="false">
+      <button id="target-btn" type="button" aria-pressed="false" aria-controls="reward-status">领取奖励</button>
+    </div>
+    <p class="status">刷新：<span id="rebuild-status">未刷新</span> ｜ 奖励：<span id="reward-status">未领取</span></p>
+  </section>
+  <script>
+    function bindReward(btn) {
+      btn.addEventListener('click', function () {
+        btn.setAttribute('aria-pressed', 'true');
+        document.getElementById('reward-status').textContent = '已成功';
+      });
+    }
+    bindReward(document.getElementById('target-btn'));
+
+    var refreshBtn = document.getElementById('refresh-list');
+    refreshBtn.addEventListener('click', function () {
+      refreshBtn.setAttribute('aria-pressed', 'true');
+      var zone = document.getElementById('dynamic-zone');
+      zone.innerHTML = '';
+      var fresh = document.createElement('button');
+      fresh.id = 'target-btn-v2';
+      fresh.type = 'button';
+      fresh.setAttribute('aria-pressed', 'false');
+      fresh.setAttribute('aria-controls', 'reward-status');
+      fresh.textContent = '领取奖励';
+      zone.appendChild(fresh);
+      zone.setAttribute('data-rebuilt', 'true');
+      bindReward(fresh);
+      document.getElementById('rebuild-status').textContent = '已成功';
+    });
+  </script>
+</body>
+</html>

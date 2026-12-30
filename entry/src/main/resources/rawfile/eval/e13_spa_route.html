@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e13 SPA 路由切换</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    button { padding: 8px 10px; font: inherit; border: 0; border-radius: 8px; background: #0a7b70; color: #fff; cursor: pointer; }
+    .view { padding: 10px; border: 1px solid #d7e2e6; border-radius: 8px; }
+    .hidden { display: none; }
+    .status { margin: 10px 0 0; font-size: 13px; color: #365058; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e13 SPA 路由切换</h1>
+  <p class="hint">点击按钮仅修改 location.hash 与局部视图，不刷新页面，测试 SPA URL 校验与视图切换。</p>
+  <section class="card">
+    <div class="nav">
+      <button id="nav-detail" type="button" aria-pressed="false" aria-controls="route-status">查看详情页</button>
+      <button id="nav-home" type="button" aria-pressed="true" aria-controls="route-status">返回列表页</button>
+    </div>
+    <div id="view-list" class="view">
+      <strong>列表视图（#/list）</strong>
+      <p>商品 A：智能手表</p>
+    </div>
+    <div id="view-detail" class="view hidden">
+      <strong>详情视图（#/detail）</strong>
+      <p>支持心率监测与 NFC 门禁。</p>
+      <button id="fav-btn" type="button" aria-pressed="false" aria-controls="fav-status">收藏商品</button>
+    </div>
+    <p class="status">路由状态：<span id="route-status">列表页</span> ｜ 收藏：<span id="fav-status">未收藏</span></p>
+  </section>
+  <script>
+    if (!location.hash) { location.hash = '#/list'; }
+    var listView = document.getElementById('view-list');
+    var detailView = document.getElementById('view-detail');
+    var navDetail = document.getElementById('nav-detail');
+    var navHome = document.getElementById('nav-home');
+    var routeStatus = document.getElementById('route-status');
+
+    function renderRoute() {
+      var isDetail = location.hash === '#/detail';
+      listView.classList.toggle('hidden', isDetail);
+      detailView.classList.toggle('hidden', !isDetail);
+      navDetail.setAttribute('aria-pressed', String(isDetail));
+      navHome.setAttribute('aria-pressed', String(!isDetail));
+    }
+    navDetail.addEventListener('click', function () {
+      location.hash = '#/detail';
+      renderRoute();
+      routeStatus.textContent = '已成功';
+    });
+    navHome.addEventListener('click', function () {
+      location.hash = '#/list';
+      renderRoute();
+      routeStatus.textContent = '已成功';
+    });
+    window.addEventListener('hashchange', renderRoute);
+    renderRoute();
+
+    var favBtn = document.getElementById('fav-btn');
+    favBtn.addEventListener('click', function () {
+      favBtn.setAttribute('aria-pressed', 'true');
+      document.getElementById('fav-status').textContent = '已成功';
+    });
+  </script>
+</body>
+</html>

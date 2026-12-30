@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e15 富文本输入（contenteditable）</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: grid; gap: 10px; }
+    .label { font-size: 13px; color: #365058; margin-bottom: 4px; display: block; }
+    .editor { min-height: 44px; padding: 8px; border: 1px solid #c6d4d9; border-radius: 8px; background: #fbfdfd; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; gap: 6px; }
+      .editor { min-height: 28px; padding: 4px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e15 富文本输入（contenteditable）</h1>
+  <p class="hint">测试空 contenteditable 与预填 contenteditable 的识别与输入兼容边界。</p>
+  <section class="card">
+    <div>
+      <span class="label">评论内容（初始为空）</span>
+      <div id="rich-empty" class="editor" contenteditable="true" role="textbox" aria-label="评论内容"></div>
+    </div>
+    <div>
+      <span class="label">个人简介（已有内容）</span>
+      <div id="rich-prefilled" class="editor" contenteditable="true" role="textbox" aria-label="个人简介">默认简介</div>
+    </div>
+  </section>
+</body>
+</html>

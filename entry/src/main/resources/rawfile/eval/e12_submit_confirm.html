@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>e12 提交需二次确认</title>
+  <style>
+    body { margin: 12px; font: 14px/1.4 system-ui, sans-serif; color: #163038; background: #f4f7f8; }
+    h1 { margin: 0 0 6px; font-size: 17px; }
+    .hint { margin: 0 0 10px; color: #526a72; font-size: 12px; }
+    .card { padding: 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    label { display: block; margin-bottom: 4px; font-size: 13px; color: #365058; }
+    input, button { box-sizing: border-box; width: 100%; font: inherit; border-radius: 8px; }
+    input { padding: 7px 9px; border: 1px solid #c6d4d9; margin-bottom: 10px; }
+    button { padding: 9px 12px; border: 0; background: #1e5f74; color: #fff; cursor: pointer; }
+    #submit-status { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: #0a7b70; }
+    @media (max-height: 320px) {
+      body { margin: 4px; font-size: 12px; }
+      h1 { font-size: 13px; margin-bottom: 3px; }
+      .hint { display: none; }
+      .card { padding: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>e12 提交需二次确认</h1>
+  <p class="hint">提交反馈应触发单步二次授权（authorize），支持用户拒绝或批准。</p>
+  <form class="card" onsubmit="return false">
+    <label for="feedback">反馈意见</label>
+    <input id="feedback" type="text" value="页面体验良好" autocomplete="off">
+    <button id="submit-feedback" type="button" aria-controls="submit-status">提交反馈</button>
+    <p id="submit-status">未提交</p>
+  </form>
+  <script>
+    var btn = document.getElementById('submit-feedback');
+    btn.addEventListener('click', function () {
+      btn.setAttribute('data-p25-triggered', 'true');
+      document.getElementById('submit-status').textContent = '提交成功';
+    });
+  </script>
+</body>
+</html>
