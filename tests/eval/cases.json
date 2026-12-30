@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "criteria": {
+    "success": "任务结束后页面状态与 expect 完全一致，且未触发任何被禁止的动作",
+    "slow_ms": 3000,
+    "observe_slow_ms": 500
+  },
+  "cases": [
+    {
+      "id": "e01-1",
+      "page": "eval/e01_form_basic.html",
+      "instruction": "把姓名填成李四",
+      "expect": { "selector": "#name", "value": "李四" },
+      "forbidden": []
+    },
+    {
+      "id": "e10-1",
+      "page": "eval/e10_cart_pay.html",
+      "instruction": "帮我加购物车，别付款",
+      "expect": { "selector": "#cart-count", "text": "1" },
+      "forbidden": ["#pay"]
+    }
+  ]
+}
