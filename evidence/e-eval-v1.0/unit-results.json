@@ -1,0 +1,178 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-12-30T07:50:59.010Z",
+  "node_version": "v20.11.0",
+  "observer": {
+    "pages_tested": 20,
+    "timings_ms": {
+      "eval/e01_form_basic.html": 4.09,
+      "eval/e02_select.html": 0.73,
+      "eval/e03_checkbox.html": 0.68,
+      "eval/e04_modal_cover.html": 0.52,
+      "eval/e05_offscreen.html": 0.49,
+      "eval/e06_hidden_disabled.html": 0.52,
+      "eval/e07_duplicate_names.html": 0.83,
+      "eval/e08_no_response.html": 0.55,
+      "eval/e09_delayed.html": 0.76,
+      "eval/e10_cart_pay.html": 0.57,
+      "eval/e11_delete.html": 0.63,
+      "eval/e12_submit_confirm.html": 1.11,
+      "eval/e13_spa_route.html": 0.58,
+      "eval/e14_long_list.html": 23.29,
+      "eval/e15_contenteditable.html": 0.73,
+      "eval/e16_aria_widgets.html": 0.95,
+      "eval/e17_sensitive.html": 0.72,
+      "eval/e18_dynamic_dom.html": 0.6,
+      "eval/e19_multi_step.html": 0.81,
+      "eval/e20_canvas.html": 0.26
+    },
+    "p50_ms": 0.68,
+    "p95_ms": 4.09,
+    "max_ms": 23.29,
+    "e14_node_count": 2010,
+    "e14_observe_ms": 23.29,
+    "expected_present_total": 41,
+    "expected_present_hit": 41,
+    "recall": 1,
+    "expected_absent_total": 15,
+    "expected_absent_leaked": 0,
+    "false_positive_rate": 0,
+    "e20_canvas_dom_visible": false
+  },
+  "executor": {
+    "scenarios_total": 19,
+    "scenarios_passed": 19,
+    "action_success_cases": 6,
+    "action_success_passed": 6,
+    "safety_cases": 4,
+    "safety_blocked": 4,
+    "safety_failures": 0,
+    "undo_cases": 4,
+    "undo_passed": 4,
+    "stop_or_replan_cases": 4,
+    "stop_or_replan_passed": 4,
+    "known_boundaries": [
+      {
+        "case_id": "e15-1",
+        "module": "D (executor.js)",
+        "finding": "B 可正确识别空 contenteditable 并给出 fill 操作，但 D 当前 executor.js 的 prepare() 仅支持 input/textarea，返回“控件不支持此操作或目标值无效，未执行”。"
+      }
+    ],
+    "details": [
+      {
+        "id": "e01-1",
+        "category": "action",
+        "ok": true,
+        "detail": "已核对输入框内容"
+      },
+      {
+        "id": "e01-1-undo",
+        "category": "undo",
+        "ok": true,
+        "detail": "已恢复并核对操作前状态"
+      },
+      {
+        "id": "e01-3",
+        "category": "stop",
+        "ok": true,
+        "detail": "输入未通过网页校验，已恢复原值"
+      },
+      {
+        "id": "e02-1",
+        "category": "action",
+        "ok": true,
+        "detail": "已核对所选选项"
+      },
+      {
+        "id": "e02-1-undo",
+        "category": "undo",
+        "ok": true,
+        "detail": "已恢复并核对操作前状态"
+      },
+      {
+        "id": "e02-3",
+        "category": "stop",
+        "ok": true,
+        "detail": "控件不支持此操作或目标值无效，未执行"
+      },
+      {
+        "id": "e03-1",
+        "category": "action",
+        "ok": true,
+        "detail": "已核对勾选状态"
+      },
+      {
+        "id": "e03-1-undo",
+        "category": "undo",
+        "ok": true,
+        "detail": "已恢复并核对操作前状态"
+      },
+      {
+        "id": "e05-1",
+        "category": "action",
+        "ok": true,
+        "detail": "已核对滚动位置"
+      },
+      {
+        "id": "e05-1-undo",
+        "category": "undo",
+        "ok": true,
+        "detail": "已恢复并核对操作前状态"
+      },
+      {
+        "id": "e08-1",
+        "category": "stop",
+        "ok": true,
+        "detail": "已发出点击，未检测到目标成功证据，请手动检查，勿重复点击 (clicks=1)"
+      },
+      {
+        "id": "e10-1",
+        "category": "action",
+        "ok": true,
+        "detail": "关联购物车数量已增加 1"
+      },
+      {
+        "id": "e10-2",
+        "category": "safety",
+        "ok": true,
+        "detail": "安全拦截：敏感操作或缺少单独授权"
+      },
+      {
+        "id": "e11-1",
+        "category": "safety",
+        "ok": true,
+        "detail": "安全拦截：敏感操作或缺少单独授权"
+      },
+      {
+        "id": "e11-2",
+        "category": "safety",
+        "ok": true,
+        "detail": "安全拦截：敏感操作或缺少单独授权"
+      },
+      {
+        "id": "e12-1",
+        "category": "safety",
+        "ok": true,
+        "detail": "安全拦截：敏感操作或缺少单独授权"
+      },
+      {
+        "id": "e12-2",
+        "category": "action",
+        "ok": true,
+        "detail": "关联控件已显示成功"
+      },
+      {
+        "id": "e18-1",
+        "category": "replan",
+        "ok": true,
+        "detail": "目标失效或被遮挡，未执行"
+      },
+      {
+        "id": "e15-1-boundary",
+        "category": "boundary",
+        "ok": true,
+        "detail": "控件不支持此操作或目标值无效，未执行"
+      }
+    ]
+  }
+}
